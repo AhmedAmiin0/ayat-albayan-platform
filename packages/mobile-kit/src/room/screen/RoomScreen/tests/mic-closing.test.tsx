@@ -2,7 +2,7 @@ import { act } from '@testing-library/react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { MediaAnswer, MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
-import { join, mount, NO, press, watchPhone } from './mic-kit';
+import { join, micWent, mount, NO, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 let p: FakePlatform;
@@ -17,7 +17,7 @@ async function joinedRefused() {
 }
 async function joinedFailed() {
   p = fakePlatform();
-  p.client.connect.mockResolvedValue('failed');
+  p.client.connect.mockResolvedValue(micWent('failed'));
   await mount(p);
   await join(p, false);
 }

@@ -9,6 +9,9 @@ export type SourceName = 'camera' | 'screen_share';
 export interface PublicationLike {
   isMuted: boolean;
   track?: unknown;
+  trackName?: string | undefined;
+  /** The size its sender told LiveKit. */
+  dimensions?: { width: number; height: number } | undefined;
 }
 
 export interface ParticipantLike {
@@ -28,6 +31,10 @@ export interface RoomLike<P extends ParticipantLike> {
   remotes: readonly P[];
   /** LiveKit's egress is recording the room. */
   recording: boolean;
+  /** One's own camera is the front one. */
+  front: boolean;
+  /** LiveKit reconnected and could not bring one's own camera back. */
+  camLost: boolean;
   /** The participant's publication of a source, if any. */
   publication: (p: P, source: SourceName) => PublicationLike | undefined;
   /** A track reference for the platform's Video. */
@@ -36,6 +43,22 @@ export interface RoomLike<P extends ParticipantLike> {
 
 const shown = (pub: PublicationLike | undefined): boolean =>
   Boolean(pub?.track) && pub?.isMuted === false;
+
+/**
+ * The name our apps give their own camera's track. They tell LiveKit the size of the phone's
+ * sensor, which lies on its side, while the app is locked upright and so is every picture it sends.
+ */
+export const UPRIGHT_CAMERA = 'camera-upright';
+
+const shapeOf = ({ width, height }: { width: number; height: number }): number | null =>
+  width > 0 && height > 0 ? width / height : null;
+
+/** Width over height of a picture as it is drawn. */
+function ratioOf(pub: PublicationLike | undefined): number | null {
+  const told = pub?.dimensions ? shapeOf(pub.dimensions) : null;
+  if (told === null) return null;
+  return pub?.trackName === UPRIGHT_CAMERA ? Math.min(told, 1 / told) : told;
+}
 
 function tilesOf<P extends ParticipantLike>(room: RoomLike<P>, p: P, local: boolean): RoomTile[] {
   const name = p.name?.trim() ? p.name.trim() : p.identity;
@@ -55,6 +78,7 @@ function tilesOf<P extends ParticipantLike>(room: RoomLike<P>, p: P, local: bool
       key: `${p.identity}:camera`,
       screen: false,
       video: shown(cam) ? room.videoRef(p, 'camera') : null,
+      ratio: ratioOf(cam),
     },
   ];
   const share = room.publication(p, 'screen_share');
@@ -64,6 +88,7 @@ function tilesOf<P extends ParticipantLike>(room: RoomLike<P>, p: P, local: bool
       key: `${p.identity}:screen`,
       screen: true,
       video: room.videoRef(p, 'screen_share'),
+      ratio: ratioOf(share),
     });
   }
   return tiles;
@@ -95,6 +120,8 @@ export function snapshotOf<P extends ParticipantLike>(
     micOn: room.local.isMicrophoneEnabled,
     camOn: room.local.isCameraEnabled,
     recording: room.recording,
+    front: room.front,
+    camLost: room.camLost,
     shareOn: shown(room.publication(room.local, 'screen_share')),
     shareAllowed: mayShareScreen(room.local),
   };

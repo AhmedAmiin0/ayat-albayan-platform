@@ -21,6 +21,12 @@ vi.mock('livekit-client', () => {
       trackPublications: new Map(),
       setMicrophoneEnabled: fake.mic,
       setCameraEnabled: fake.cam,
+      getTrackPublication: () => undefined,
+      // A first opening asks the browser here.
+      createTracks: async ({ audio, video }: { audio?: unknown; video?: unknown }) => {
+        await (audio ? fake.mic(audio) : fake.cam(video));
+        return [];
+      },
     };
     remoteParticipants = new Map();
     canPlaybackAudio = true;
@@ -33,7 +39,17 @@ vi.mock('livekit-client', () => {
     }
   }
   const RoomEvent = new Proxy({}, { get: (_t, k) => String(k) });
-  return { Room, RoomEvent, DisconnectReason: { DUPLICATE_IDENTITY: 'dup', CLIENT_INITIATED: 'client', ROOM_DELETED: 'deleted', ROOM_CLOSED: 'closed' }, Track: { Source: {} } };
+  return {
+    Room,
+    RoomEvent,
+    DisconnectReason: {
+      DUPLICATE_IDENTITY: 'dup',
+      CLIENT_INITIATED: 'client',
+      ROOM_DELETED: 'deleted',
+      ROOM_CLOSED: 'closed',
+    },
+    Track: { Source: {} },
+  };
 });
 
 describe('createLivekitRoom', () => {
@@ -54,9 +70,11 @@ describe('createLivekitRoom', () => {
     const denied = new Error('no');
     fake.mic.mockRejectedValue(denied);
     const c = createLivekitRoom();
-    const failures = await c.connect('wss://x', 'tok');
+    const failed = vi.fn();
+    c.onFailed(failed);
+    await c.connect('wss://x', 'tok');
     expect(fake.connect).toHaveBeenCalledWith('wss://x', 'tok');
-    expect(failures).toEqual([{ device: 'mic', error: denied }]);
+    expect(failed.mock.calls).toEqual([[{ device: 'mic', error: denied }]]);
     expect(c.snapshot().status).toBe('connected');
   });
 
@@ -72,10 +90,12 @@ describe('createLivekitRoom', () => {
 
   it('starts only what the device check left on, on the chosen device', async () => {
     const c = createLivekitRoom();
-    const failures = await c.connect('wss://x', 'tok', { mic: true, cam: false, micId: 'usb' });
-    expect(fake.mic).toHaveBeenCalledWith(true, { deviceId: 'usb' });
+    const failed = vi.fn();
+    c.onFailed(failed);
+    await c.connect('wss://x', 'tok', { mic: true, cam: false, micId: 'usb' });
+    expect(fake.mic).toHaveBeenCalledWith({ deviceId: 'usb' });
     expect(fake.cam).not.toHaveBeenCalled();
-    expect(failures).toEqual([]);
+    expect(failed).not.toHaveBeenCalled();
   });
 
   it('maps a room ended for everyone (ROOM_DELETED) to closed', () => {

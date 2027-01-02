@@ -7,5 +7,6 @@ export type CornerProps = Pick<ParticipantTileProps, 'tile' | 'actions'>;
 export interface CornerAction {
   label: string;
   onPress: () => void;
+  busy: boolean;
   Icon: ComponentType<{ color: string }>;
 }

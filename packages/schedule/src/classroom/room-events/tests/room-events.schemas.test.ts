@@ -24,6 +24,17 @@ describe('a room trace line', () => {
     expect(roomEventReportSchema.parse({ ...report, event }).event).toBe(event);
   });
 
+  it.each(['camera_failed', 'microphone_failed', 'camera_lost', 'microphone_lost'])(
+    'takes the device event %s with the reason alone',
+    (event) => {
+      const line = { ...report, event, reason: 'NotReadableError' };
+      expect(roomEventReportSchema.parse(line)).toEqual(line);
+      expect(roomEventReportSchema.safeParse({ ...line, device: 'Front camera' }).success).toBe(
+        false,
+      );
+    },
+  );
+
   it.each([
     ['an unknown event', { event: 'clicked' }],
     ['free text as a reason', { reason: 'it broke <b>badly</b>' }],

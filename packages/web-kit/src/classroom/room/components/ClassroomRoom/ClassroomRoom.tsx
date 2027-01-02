@@ -12,7 +12,7 @@ import {
 import type { AppSide as RoomVariant } from '@ab/catalog';
 import type { InAppSlot } from '@ab/web-kit/classroom/flow/InAppNotice';
 import { openRoomEngine } from '@ab/web-kit/classroom/room/engine';
-import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
+import { useRoom, type PressMemory } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { LiveRoom } from '@ab/web-kit/classroom/room/components/LiveRoom';
 import type { MediaChoice, RoomClient } from '@ab/web-kit/classroom/room/components/room-types';
 import type { BookRoomOptions } from '@ab/web-kit/classroom/room/books/room/room-books.types';
@@ -27,6 +27,8 @@ export interface ClassroomRoomProps {
   make?: () => RoomClient;
   /** After leaving, the parent asks for a fresh token to rejoin. */
   onRejoin?: () => void;
+  /** The page's memory (useKeptPresses): a room it opens again starts with the last presses. */
+  presses?: PressMemory;
   /** Staff (default) or the family portal: the family's extras (room-variant.ts). */
   variant?: RoomVariant;
   /** The lesson as the page knows it: the top line, the waiting note, who is inside. */
@@ -53,8 +55,9 @@ interface CallProps extends ClassroomRoomProps {
 }
 
 /** Connected (or connecting) with the chosen devices, until a closing screen takes over. */
-function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoin }: CallProps) {
-  const room = useRoom(join, make, { media, side: kit.variant });
+function Call(props: CallProps) {
+  const { join, make = openRoomEngine, kit, media, presses, onRejoin, onBack, rejoin } = props;
+  const room = useRoom(join, make, { media, presses, side: kit.variant });
   const { status } = room.snap;
   useForgetEndedMushaf({ status, room: join.room, options: kit.mushaf, books: kit.books });
   const endedForAll = rejoin?.endedForAll ?? false;
@@ -78,7 +81,7 @@ function Call({ join, make = openRoomEngine, kit, media, onRejoin, onBack, rejoi
 /** A removed person gets no rejoin since the API refuses it anyway. */
 export function ClassroomRoom(props: ClassroomRoomProps) {
   const kit = roomKit(props);
-  const entry = useRoomEntry(kit.features.deviceCheck);
+  const entry = useRoomEntry(kit.features.deviceCheck, props.presses);
   if (entry.media === null) {
     const { join, onBack } = props;
     return <DeviceCheck join={join} context={kit.context} onJoin={entry.choose} onBack={onBack} />;

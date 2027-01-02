@@ -5,7 +5,6 @@ export function liveControls(screen: RoomFlow) {
   const { controls } = screen.session;
   return {
     ...controls,
-    switchCamera: () => void controls.switchCamera(),
     nextOutput: () => void controls.nextOutput(),
     openChat: () => screen.chat?.open(),
     leave: () => screen.openSheet('leave'),

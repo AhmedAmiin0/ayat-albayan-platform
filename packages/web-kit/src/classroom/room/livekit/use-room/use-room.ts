@@ -1,18 +1,18 @@
 import { chatOpen, dropsChat, type RoomJoinResult } from '@ab/schedule';
-import { useCallback, useRef } from 'react';
-import { mediaErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
+import { useCallback, useState } from 'react';
+import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { shareErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
+import { useDeviceTroubles, useStaffClosed } from '@ab/web-kit/classroom/room/device-trouble';
 import type {
-  DataPacketIn,
   DataSendOptions,
   MediaDevice,
-  ModeratedEvent,
   RoomClient,
-  RoomPresence,
 } from '@ab/web-kit/classroom/room/components/room-types';
 import { requestScreenLock, useScreenAwake } from './screen-awake';
 import { useAudioUnlock } from './use-audio-unlock';
 import { usePressedDevices } from './use-pressed-devices';
 import { useRoomConnection } from './use-room-connection';
+import { useRoomWires } from './use-room-wires';
 import type { RoomController, RoomOptions } from './use-room.types';
 
 /**
@@ -23,51 +23,60 @@ export function useRoom(
   make: () => RoomClient,
   options: RoomOptions = {},
 ): RoomController {
-  const data = useRef(new Set<(packet: DataPacketIn) => void>());
-  const moderated = useRef(new Set<(e: ModeratedEvent) => void>());
-  const presence = useRef(new Set<(e: RoomPresence) => void>());
   // A trial lesson has no text chat: chat-topic data is neither delivered nor sent.
   const chat = chatOpen(join);
-  const wire = (c: RoomClient) => {
-    const offData = c.onData((packet) => {
-      if (!dropsChat(chat, packet.topic)) data.current.forEach((l) => l(packet));
-    });
-    const offModerated = c.onModerated((e) => moderated.current.forEach((l) => l(e)));
-    const offPresence = c.onPresence((e) => presence.current.forEach((l) => l(e)));
-    return () => {
-      offData();
-      offModerated();
-      offPresence();
-    };
-  };
-  const devices = usePressedDevices(options.media);
+  const [notes, setNotes] = useState<string[]>([]);
+  const trouble = useDeviceTroubles(join);
+  const staff = useStaffClosed();
+  const wires = useRoomWires({
+    chat,
+    onModerated: staff.add,
+    onFailed: trouble.failed,
+    onLost: trouble.lost,
+    onSnap: (next) => {
+      trouble.seen(next);
+      staff.seen(next);
+    },
+  });
+  const devices = usePressedDevices({ room: join.room, ...options });
   const connection = useRoomConnection({
     join,
     make,
-    wire,
+    wire: wires.wire,
     startWith: devices.over,
     ...options,
   });
-  const { client, snap, notes, setNotes, failure, reload } = connection;
+  const { client, snap, failure, reload } = connection;
   const audio = useAudioUnlock({ blocked: !snap.canPlayAudio, client, join });
   const awake = useScreenAwake({ status: snap.status, join, request: requestScreenLock });
 
-  const run = useCallback(
-    (job: (c: RoomClient) => Promise<void>, source: MediaDevice | 'share') => {
-      const c = client.current;
-      if (!c) return;
-      setNotes([]);
-      job(c).catch((error: unknown) => setNotes([mediaErrorText(source, error)]));
-    },
-    [client, setNotes],
-  );
+  const run = (job: (c: RoomClient) => void) => {
+    setNotes([]);
+    if (client.current) job(client.current);
+  };
+  const press = (device: MediaDevice) =>
+    run((c) => {
+      trouble.forget(device);
+      staff.forget(device);
+      devices.toggle(device, c).catch((error: unknown) => trouble.failed({ device, error }));
+    });
+  const share = (job: (c: RoomClient) => Promise<void>) =>
+    run((c) => {
+      job(c).catch((error: unknown) => setNotes([shareErrorText(error)]));
+    });
+  const notTurned = (c: RoomClient, error: unknown) => {
+    const failure = { device: 'cam', error } as const;
+    if (c.snapshot().camOn) {
+      trouble.trace('failed', failure);
+      setNotes([t.classroom.error.cam_turn]);
+    } else trouble.failed(failure);
+  };
 
   const attach = useCallback(
     (key: string, el: HTMLVideoElement) =>
       client.current?.attachVideo(key, el) ?? (() => undefined),
     [client],
   );
-
   const sendData = useCallback(
     (bytes: Uint8Array, opts: DataSendOptions) => {
       if (dropsChat(chat, opts.topic)) return;
@@ -75,38 +84,29 @@ export function useRoom(
     },
     [chat, client],
   );
-  const onData = useCallback((listener: (packet: DataPacketIn) => void) => {
-    data.current.add(listener);
-    return () => void data.current.delete(listener);
-  }, []);
-
-  const onModerated = useCallback((listener: (e: ModeratedEvent) => void) => {
-    moderated.current.add(listener);
-    return () => void moderated.current.delete(listener);
-  }, []);
-
   const participants = useCallback(() => client.current?.participants() ?? [], [client]);
-  const onPresence = useCallback((listener: (e: RoomPresence) => void) => {
-    presence.current.add(listener);
-    return () => void presence.current.delete(listener);
-  }, []);
 
   return {
     snap,
     sendData,
-    onData,
+    onData: wires.onData,
     participants,
-    onPresence,
-    onModerated,
-    setBoardTrack: (track) => run((c) => c.setBoardTrack(track), 'share'),
+    onPresence: wires.onPresence,
+    setBoardTrack: (track) => share((c) => c.setBoardTrack(track)),
     attach,
     notes,
+    troubles: trouble.troubles,
+    retryDevices: () => trouble.troubles.forEach(({ device }) => press(device)),
+    closeTroubles: trouble.close,
+    staffClosed: staff.devices,
+    forgetStaffClosed: staff.forget,
     failure,
     reload,
     audioFailed: audio.failed,
-    toggleMic: () => run((c) => devices.toggle('mic', c), 'mic'),
-    toggleCamera: () => run((c) => devices.toggle('cam', c), 'cam'),
-    toggleShare: () => run((c) => c.setShare(!c.snapshot().shareOn), 'share'),
+    toggleMic: () => press('mic'),
+    toggleCamera: () => press('cam'),
+    turnCamera: () => run((c) => void c.turnCamera().catch((e: unknown) => notTurned(c, e))),
+    toggleShare: () => share((c) => c.setShare(!c.snapshot().shareOn)),
     enableAudio: audio.play,
     leave: () => {
       awake.release();

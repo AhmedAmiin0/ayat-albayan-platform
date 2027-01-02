@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import type { AudioOutput } from '../model/audio-output';
-import type { CamMic, MediaAnswer, MicProblem } from '../model/mic';
+import type { CamMic, JoinProblems, MediaAnswer, MicProblem } from '../model/mic';
 import type { CamMicAnswer, RoomClient, RoomPlatform, RoomSnapshot } from '../model/room-types';
-import { useRoomCam, useRoomMic } from './devices';
+import { useByStaff, useRoomCam, useRoomMic } from './devices';
 import type { Wish } from './wish';
 
 interface ControlsInput {
@@ -11,22 +11,7 @@ interface ControlsInput {
   snap: RoomSnapshot;
   access: CamMic;
   wish: Pick<Wish, 'press' | 'cameraOn'>;
-}
-
-/**
- * Derived on the change, no effect; it clears once the microphone is on again, and on each join.
- * A mic that goes off with the connection (a leave or a drop) was not turned off by the staff.
- */
-function useMutedByStaff(micOn: boolean, connected: boolean) {
-  const [was, setWas] = useState(micOn);
-  const [selfOff, setSelfOff] = useState(false);
-  const [byStaff, setByStaff] = useState(false);
-  if (was !== micOn) {
-    setWas(micOn);
-    setByStaff(was && !selfOff && connected);
-    setSelfOff(false);
-  }
-  return { byStaff, mutingSelf: () => setSelfOff(true), clear: () => setByStaff(false) };
+  reportCam: (problem: MicProblem | null) => void;
 }
 
 type Rechecks = Record<'mic' | 'cam', { recheck: (answer: MediaAnswer) => void }>;
@@ -39,11 +24,8 @@ const recheckOf =
     devices.cam.recheck(answer.cam);
   };
 
-/**
- * Joining never forces an output; `reset` per join since each join starts on the front camera
- * and with no one's mute on it.
- */
-export function useRoomControls({ client, platform, snap, access, wish }: ControlsInput) {
+/** Joining never forces an output; `reset` per join, as each starts with no one's mute on it. */
+export function useRoomControls({ client, platform, snap, access, wish, ...cams }: ControlsInput) {
   const { audio, media } = platform;
   const { tellsRefusal } = media;
   const mic = useRoomMic({
@@ -53,25 +35,24 @@ export function useRoomControls({ client, platform, snap, access, wish }: Contro
     tellsRefusal,
     report: platform.reportMicOff,
   });
-  const cam = useRoomCam({ client, camOn: snap.camOn, access, wish, tellsRefusal });
+  const cam = useRoomCam({ client, snap, access, wish, tellsRefusal, report: cams.reportCam });
   const [output, setOutput] = useState<AudioOutput | null>(null);
-  const [front, setFront] = useState(true);
-  const muted = useMutedByStaff(snap.micOn, snap.status === 'connected');
+  const muted = useByStaff(snap.micOn, snap.status === 'connected');
   /** One's own try answers the staff's mute, so their notice goes and never returns with it. */
   const turnMicOn = () => {
     wish.press({ mic: true });
     muted.clear();
-    cam.controls.closeCamNotice();
+    cam.stepBack();
     void mic.turnOn();
   };
   const turnMicOff = () => {
     wish.press({ mic: false });
-    muted.mutingSelf();
+    muted.closingSelf();
     void client.setMic(false);
   };
   return {
     output,
-    front,
+    front: snap.front,
     mutedByStaff: muted.byStaff,
     micOff: mic.off,
     turnMicOn,
@@ -79,15 +60,16 @@ export function useRoomControls({ client, platform, snap, access, wish }: Contro
     closeMicNotice: mic.clear,
     toggleMic: snap.micOn ? turnMicOff : turnMicOn,
     ...cam.controls,
-    switchCamera: async () => setFront(await client.switchCamera()),
     nextOutput: async () => setOutput(await audio.next(output)),
     recheck: recheckOf({ mic, cam }),
-    joined: async (micOff: MicProblem | null) => {
-      mic.settle(micOff);
+    openLateCamera: cam.openLate,
+    reviveCamera: cam.revive,
+    joined: async (off: JoinProblems) => {
+      mic.settle(off.mic);
+      if (off.cam) cam.settle(off.cam);
       setOutput(await audio.current());
     },
     reset: () => {
-      setFront(true);
       muted.clear();
       mic.clear();
       cam.clear();

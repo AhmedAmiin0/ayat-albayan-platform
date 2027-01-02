@@ -89,7 +89,7 @@ test('the caption is a solid inverse chip with onInverse ink (#bug: 2.3–3.4:1 
   });
 });
 
-test('muted by the teacher: «كتمك المعلم» and how to turn it back on; one’s own «كتم» is quiet', async () => {
+test('muted by the staff: told, with how to turn it back on; one’s own «كتم» is quiet', async () => {
   await live();
   const line = `${t.classroom.mute.byStaff}\n${R.mutedHint}`;
   await act(async () => p.client.push({ micOn: false }));
@@ -113,15 +113,16 @@ test('one’s own camera is mirrored again after a rejoin with the back camera (
   const me = tile({ key: 'me:camera', local: true, camOn: true, video: {} });
   await act(async () => p.client.push({ tiles: [me] }));
   await press(R.controls.switchCamera);
+  await act(async () => p.client.push({ front: false }));
   expect(await screen.findByTestId('video-cover')).toBeTruthy();
-  await act(async () => p.client.push({ status: 'dropped' }));
+  await act(async () => p.client.push({ status: 'dropped', front: true }));
   await press(t.classroom.rejoin);
   await press(R.preview.join);
   await act(async () => p.client.push({ status: 'connected' }));
   expect(await screen.findByTestId('video-mirrored')).toBeTruthy();
 });
 
-test('a drop with the mic on, then a rejoin with it off: no false «كتمك المعلم»', async () => {
+test('a drop with the mic on, then a rejoin with it off: no false word of a mute', async () => {
   await live();
   const line = `${t.classroom.mute.byStaff}\n${R.mutedHint}`;
   await act(async () => p.client.push({ status: 'dropped', micOn: false }));

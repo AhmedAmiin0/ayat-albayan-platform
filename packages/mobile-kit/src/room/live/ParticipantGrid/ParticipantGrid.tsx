@@ -12,21 +12,24 @@ import { useParticipantGrid } from './use-participant-grid';
  */
 export function ParticipantGrid({ tiles, Video, actions }: ParticipantGridProps) {
   const { color } = useTheme();
-  const { big, rows, alone, tileActions, back } = useParticipantGrid({ tiles, actions });
+  const { big, rows, gap, onLayout, waiting, ...grid } = useParticipantGrid({ tiles, actions });
   return (
-    <View testID="room-grid" style={{ flex: 1, gap: 8, paddingHorizontal: 8 }}>
-      {big ? <Button variant="secondary" label={t.classroom.video.back} onPress={back} /> : null}
+    <View testID="room-grid" onLayout={onLayout} style={{ flex: 1, gap, paddingHorizontal: gap }}>
+      {big ? (
+        <Button variant="secondary" label={t.classroom.video.back} onPress={grid.back} />
+      ) : null}
       {rows.map((row) => (
         <View
-          key={row.map((x) => x.key).join('|')}
-          style={{ flex: row[0]?.screen ? 2 : 1, flexDirection: 'row', gap: 8 }}
+          key={row.key}
+          testID="room-row"
+          style={{ flex: row.flex, flexDirection: row.stacked ? 'column' : 'row', gap }}
         >
-          {row.map((tile) => (
-            <ParticipantTile key={tile.key} tile={tile} Video={Video} actions={tileActions} />
+          {row.tiles.map((tile) => (
+            <ParticipantTile key={tile.key} tile={tile} Video={Video} actions={grid.tileActions} />
           ))}
         </View>
       ))}
-      {alone && !big ? (
+      {waiting ? (
         <AppText
           accessibilityLiveRegion="polite"
           style={{ textAlign: 'center', fontSize: type.size.sm, color: color.coverInk }}

@@ -8,6 +8,7 @@ export const NO_PICTURE: Readonly<Record<Exclude<ProbeState['status'], 'on'>, st
   starting: C.starting,
   off: t.mobileRoom.preview.camOff,
   denied: C.camDenied,
+  busy: C.camBusy,
   missing: t.mobileRoom.preview.camOff,
 };
 

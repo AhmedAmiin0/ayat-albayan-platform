@@ -14,6 +14,7 @@ export const tile = (over: Partial<RoomTile> & Pick<RoomTile, 'identity'>): Room
   camOn: false,
   speaking: false,
   video: null,
+  ratio: null,
   ...over,
 });
 

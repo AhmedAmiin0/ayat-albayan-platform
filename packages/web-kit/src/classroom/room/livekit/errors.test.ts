@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '@ab/web-kit/lib/http/api';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
-import { classroomErrorKey, classroomErrorText, mediaErrorText, opensAtOf } from './errors';
+import { classroomErrorKey, classroomErrorText, opensAtOf, shareErrorText } from './errors';
 
 const named = (name: string) => Object.assign(new Error(name), { name });
 
@@ -27,16 +27,18 @@ describe('classroom error mapping', () => {
     expect(classroomErrorText(new ApiError(500, null))).toBe(t.classroom.error.unknown);
   });
 
-  it('words a denied or missing device, per device', () => {
-    expect(mediaErrorText('mic', named('NotAllowedError'))).toBe(t.classroom.error.mic_denied);
-    expect(mediaErrorText('cam', named('NotAllowedError'))).toBe(t.classroom.error.cam_denied);
-    expect(mediaErrorText('cam', named('NotFoundError'))).toBe(t.classroom.error.device_missing);
-    expect(mediaErrorText('share', named('NotAllowedError'))).toBe(t.classroom.error.share_failed);
-    expect(mediaErrorText('mic', 'weird')).toBe(t.classroom.error.device_missing);
+  it('words a screen that could not be shared, or is not there', () => {
+    expect(shareErrorText(named('NotAllowedError'))).toBe(t.classroom.error.share_failed);
+    expect(shareErrorText(named('NotFoundError'))).toBe(t.classroom.error.device_missing);
+    expect(shareErrorText('weird')).toBe(t.classroom.error.share_failed);
   });
 
   it('reads opens_at off a 403 body', () => {
-    expect(opensAtOf(new ApiError(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' }))).toBe('2026-10-03T15:45:00.000Z');
+    expect(
+      opensAtOf(
+        new ApiError(403, { code: 'join_not_open_yet', opens_at: '2026-10-03T15:45:00.000Z' }),
+      ),
+    ).toBe('2026-10-03T15:45:00.000Z');
     expect(opensAtOf(new ApiError(403, null))).toBeNull();
   });
 });

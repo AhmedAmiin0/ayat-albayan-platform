@@ -184,11 +184,6 @@
       "count": 1
     }
   },
-  "src/room/model/room-grid.ts": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/ui/connecting/ConnectingBar/ConnectingBar.test.tsx": {
     "typescript/no-unnecessary-boolean-literal-compare": {
       "count": 1

@@ -39,11 +39,17 @@ test('the preview: the stream url and a stop; none when the camera cannot open',
   const cam = await openPreview(
     lkWith(async () => ({ mediaStream: { toURL: () => 'stream-1' }, stop })),
   );
-  expect(cam?.streamUrl).toBe('stream-1');
-  cam?.stop();
+  if (!cam || cam === 'refused') throw new Error('no camera');
+  expect(cam.streamUrl).toBe('stream-1');
+  cam.stop();
   expect(stop).toHaveBeenCalled();
   expect(await openPreview(lkWith(async () => ({ mediaStream: undefined, stop })))).toBeNull();
-  expect(await openPreview(lkWith(async () => Promise.reject(new Error('NotAllowed'))))).toBeNull();
+  expect(await openPreview(lkWith(async () => Promise.reject(new Error('busy'))))).toBeNull();
+});
+
+test('the preview on an iPhone that refuses the camera: told apart from one that did not start', async () => {
+  const refusal = Object.assign(new Error('Permission denied.'), { name: 'SecurityError' });
+  expect(await openPreview(lkWith(() => Promise.reject(refusal)))).toBe('refused');
 });
 
 test('the microphone alone: one Android question; iOS asks inside getUserMedia', async () => {

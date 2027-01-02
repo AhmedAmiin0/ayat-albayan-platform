@@ -1,7 +1,6 @@
 import type { RoomEventReport, RoomJoinResult } from '@ab/schedule';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import type { MediaFailure } from '@ab/web-kit/classroom/room/components/room-types';
 import { fakeClient, type FakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
 import { installRoomEvents } from '@ab/web-kit/classroom/room/livekit/room-events';
 import { useRoom } from '@ab/web-kit/classroom/room/livekit/use-room';
@@ -21,7 +20,7 @@ export const rejecting = (): FakeClient => {
   return c;
 };
 
-type Stalled = FakeClient & { finish: (fails: MediaFailure[]) => void };
+type Stalled = FakeClient & { finish: () => void };
 
 /** connect() does not settle until `finish`, as if the media connected late. */
 export const stalled = (): Stalled => {
@@ -29,7 +28,7 @@ export const stalled = (): Stalled => {
   const handle: Stalled = { ...c, finish: () => undefined };
   c.connect.mockImplementation(
     () =>
-      new Promise<MediaFailure[]>((ok) => {
+      new Promise<void>((ok) => {
         handle.finish = ok;
       }),
   );
@@ -71,7 +70,7 @@ export const leavable = (): FakeClient => {
   let cancel: (error: Error) => void = () => undefined;
   c.connect.mockImplementation(
     () =>
-      new Promise<MediaFailure[]>((_ok, no) => {
+      new Promise<void>((_ok, no) => {
         cancel = no;
       }),
   );

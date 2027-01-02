@@ -2,7 +2,7 @@ import { act, screen } from '@testing-library/react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
-import { allow, comeBack, connected, join, mount, NO, press, watchPhone } from './mic-kit';
+import { allow, comeBack, connected, join, micWent, mount, NO, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 const STAFF_MUTE = `${t.classroom.mute.byStaff}\n${R.mutedHint}`;
@@ -16,7 +16,7 @@ beforeEach(() => {
 const micNotice = () => screen.queryByTestId(/^room-mic-/);
 
 async function startedLate() {
-  p.client.connect.mockResolvedValue('failed');
+  p.client.connect.mockResolvedValue(micWent('failed'));
   await mount(p);
   await join(p, false);
   expect(screen.getByTestId('room-mic-failed')).toBeTruthy();
@@ -48,7 +48,7 @@ test('it started late, then one mutes oneself: no notice', async () => {
 });
 
 test('a try that says failed while the mic is on shows nothing', async () => {
-  p.client.connect.mockResolvedValue('failed');
+  p.client.connect.mockResolvedValue(micWent('failed'));
   await mount(p);
   await join(p, false);
   let turned: (turn: MicTurn) => void = () => undefined;

@@ -8,12 +8,14 @@ const S = t.classroom.stage;
 const zoomAction = ({ tile, actions }: CornerProps): CornerAction => ({
   label: actions.zoomed === tile.key ? S.minimize : S.maximize,
   onPress: () => actions.zoom(tile.key),
+  busy: false,
   Icon: ExpandIcon,
 });
 
 const switchAction = ({ actions }: CornerProps): CornerAction => ({
   label: t.mobileRoom.controls.switchCamera,
   onPress: actions.switchCamera,
+  busy: actions.switching,
   Icon: SwitchCameraIcon,
 });
 

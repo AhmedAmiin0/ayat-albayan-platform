@@ -3,7 +3,7 @@ import type { RoomJoinResult } from '@ab/schedule';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { call, portalApi } from '@ab/web-kit';
-import { warmRoomEngine } from '@ab/web-kit/room';
+import { useKeptPresses, warmRoomEngine } from '@ab/web-kit/room';
 import type { MeetingJoin } from './FamilyChat.types';
 
 /**
@@ -13,6 +13,7 @@ import type { MeetingJoin } from './FamilyChat.types';
 export function useMeetingJoin(studentId: string) {
   const client = useQueryClient();
   const [room, setRoom] = useState<RoomJoinResult | null>(null);
+  const presses = useKeptPresses();
   const [refusedAtMs, setRefusedAtMs] = useState(0);
   const { queryKey } = runningMeetingQueryOptions(call, studentId);
   const readAgain = () => void client.invalidateQueries({ queryKey });
@@ -30,5 +31,5 @@ export function useMeetingJoin(studentId: string) {
     setRoom(null);
     readAgain();
   };
-  return { meeting, joinMeeting, refusedAtMs, room, leave };
+  return { meeting, joinMeeting, refusedAtMs, room, presses, leave };
 }

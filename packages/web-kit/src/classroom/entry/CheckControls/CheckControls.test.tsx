@@ -23,7 +23,7 @@ function control(kind: MediaDevice, devices: MediaDeviceInfo[], id?: string): De
     device: kind,
     on: true,
     id,
-    problem: null,
+    trouble: null,
     toggle: vi.fn(),
     choose: vi.fn(),
     state: { status: 'on', track: track('b'), devices },
@@ -33,6 +33,8 @@ function control(kind: MediaDevice, devices: MediaDeviceInfo[], id?: string): De
 const check = (mic: DeviceControl, cam: DeviceControl) => ({
   mic,
   cam,
+  troubles: [],
+  asking: false,
   retry: vi.fn(),
   choice: vi.fn(),
 });

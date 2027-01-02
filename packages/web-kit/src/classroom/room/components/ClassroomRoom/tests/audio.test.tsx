@@ -68,7 +68,7 @@ describe('ClassroomRoom while the browser holds the sound back', () => {
     expect(await screen.findByText(t.classroom.error.audio_failed)).toBeTruthy();
     expect(screen.getAllByText(t.classroom.error.audio_failed)).toHaveLength(1);
     expect(screen.getAllByRole('alert').map((a) => a.textContent)).toEqual([
-      t.classroom.error.mic_denied,
+      `${t.classroom.error.mic_denied}${t.classroom.deviceHelp.chrome}`,
     ]);
   });
 

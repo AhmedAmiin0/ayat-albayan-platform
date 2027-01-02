@@ -74,6 +74,7 @@ test('the connection dropped (#476): «ادخل مرة أخرى» joins again, i
   p.client.connect.mockImplementationOnce(async () => {
     p.client.push({ micOn: true });
     p.client.push({ status: 'connected' });
+    return { mic: 'done', cam: 'done' };
   });
   await press(t.classroom.rejoin);
   await press(R.preview.join);

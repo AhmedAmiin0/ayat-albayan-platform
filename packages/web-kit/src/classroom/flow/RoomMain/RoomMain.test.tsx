@@ -18,7 +18,6 @@ const main = (layout: RoomLayout, on: boolean) => (
     slots={slots}
     board={<p>the board</p>}
     waiting={{ on, joining: false, note: <span>in 5 minutes</span> }}
-    wideStrip={false}
   />
 );
 

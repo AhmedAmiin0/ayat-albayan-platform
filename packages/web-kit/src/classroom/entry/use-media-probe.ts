@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
-import type { MediaDevice } from '@ab/web-kit/classroom/room/components/room-types';
-import { canProbe, constraintsOf, inputsOf, problemOf, type ProbeState } from './media-probe';
+import { useEffect, useEffectEvent, useState } from 'react';
+import type { MediaDevice, MediaFailure } from '@ab/web-kit/classroom/room/components/room-types';
+import { mediaFault } from '@ab/web-kit/classroom/room/device-trouble';
+import { canProbe, constraintsOf, inputsOf, type ProbeState } from './media-probe';
 
 export interface ProbeInput {
   device: MediaDevice;
@@ -9,6 +10,8 @@ export interface ProbeInput {
   deviceId: string | undefined;
   /** Bumped by retry to ask again. */
   attempt: number;
+  /** The browser did not open it. */
+  onFault?: ((failure: MediaFailure) => void) | undefined;
 }
 
 const OFF: ProbeState = { status: 'off' };
@@ -27,13 +30,9 @@ async function withDevices(device: MediaDevice, stream: MediaStream): Promise<Pr
 }
 
 async function start(device: MediaDevice, deviceId: string | undefined): Promise<ProbeState> {
-  if (!canProbe()) return { status: 'missing' };
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia(constraintsOf(device, deviceId));
-    return await withDevices(device, stream);
-  } catch (error) {
-    return { status: problemOf(error) };
-  }
+  if (!canProbe()) throw new DOMException('no mediaDevices', 'NotFoundError');
+  const stream = await navigator.mediaDevices.getUserMedia(constraintsOf(device, deviceId));
+  return withDevices(device, stream);
 }
 
 /**
@@ -41,17 +40,23 @@ async function start(device: MediaDevice, deviceId: string | undefined): Promise
  * switched off, changed or the check closes, so the room can open the device next). The answer
  * is kept with the request it answers, so a stale one never shows.
  */
-export function useMediaProbe({ device, enabled, deviceId, attempt }: ProbeInput): ProbeState {
+export function useMediaProbe(input: ProbeInput): ProbeState {
+  const { device, enabled, deviceId, attempt } = input;
   const key = `${device}|${deviceId ?? ''}|${attempt}`;
   const [answer, setAnswer] = useState<{ key: string; state: ProbeState } | null>(null);
+  const faulted = useEffectEvent((error: unknown) => input.onFault?.({ device, error }));
   useEffect(() => {
     if (!enabled) return undefined;
     let live = true;
     let track: MediaStreamTrack | null = null;
-    void start(device, deviceId).then((state) => {
+    const answered = (state: ProbeState) => {
       track = state.status === 'on' ? state.track : null;
       if (live) setAnswer({ key, state });
       else track?.stop();
+    };
+    start(device, deviceId).then(answered, (error: unknown) => {
+      if (live) faulted(error);
+      answered({ status: mediaFault(error) });
     });
     return () => {
       live = false;

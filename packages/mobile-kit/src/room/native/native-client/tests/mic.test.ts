@@ -15,18 +15,27 @@ const refusal = { name: 'SecurityError', message: 'Permission denied.' };
 
 test('joining tells how the microphone went, and never fails for it', async () => {
   const { client, local } = setup();
-  await expect(client.connect(JOIN, { mic: true, cam: false })).resolves.toBe('done');
+  await expect(client.connect(JOIN, { mic: true, cam: false })).resolves.toEqual({
+    mic: 'done',
+    cam: 'done',
+  });
   local.setMicrophoneEnabled.mockRejectedValueOnce(refusal);
-  await expect(client.connect(JOIN, { mic: true, cam: false })).resolves.toBe('refused');
+  await expect(client.connect(JOIN, { mic: true, cam: false })).resolves.toMatchObject({
+    mic: 'refused',
+  });
   local.setMicrophoneEnabled.mockRejectedValueOnce(new Error('publish timed out'));
-  await expect(client.connect(JOIN, { mic: true, cam: false })).resolves.toBe('failed');
+  await expect(client.connect(JOIN, { mic: true, cam: false })).resolves.toMatchObject({
+    mic: 'failed',
+  });
   expect(client.snapshot().status).toBe('connected');
   expect(local.setCameraEnabled).not.toHaveBeenCalled();
 });
 
 test('joining with the microphone off never touches it', async () => {
   const { client, local } = setup();
-  await expect(client.connect(JOIN, { mic: false, cam: false })).resolves.toBe('done');
+  await expect(client.connect(JOIN, { mic: false, cam: false })).resolves.toMatchObject({
+    mic: 'done',
+  });
   expect(local.setMicrophoneEnabled).not.toHaveBeenCalled();
 });
 

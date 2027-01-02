@@ -3,7 +3,7 @@ import { AccessibilityInfo, Platform } from 'react-native';
 import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
-import { comeBack, join, mount, press, visitSettings, watchPhone } from './mic-kit';
+import { comeBack, join, micWent, mount, press, visitSettings, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 let p: FakePlatform;
@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 
 async function joinedWith(turn: MicTurn) {
-  p.client.connect.mockResolvedValue(turn);
+  p.client.connect.mockResolvedValue(micWent(turn));
   await mount(p);
   await join(p, false);
   p.client.setMic.mockImplementation(() => new Promise((r) => (turned = r)));

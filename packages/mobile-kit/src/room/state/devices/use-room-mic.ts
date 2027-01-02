@@ -5,6 +5,7 @@ import { mediaRefusal, problemAfter, problemOf } from '../../model/mic';
 import type { CamMic, MediaAnswer, MicOff, MicOffWhy, MicProblem } from '../../model/mic';
 import { closedBy } from '../../model/room-phase';
 import type { RoomClient, RoomPlatform } from '../../model/room-types';
+import { useReportOnce } from './use-report-once';
 
 interface RoomMicInput {
   client: RoomClient;
@@ -39,16 +40,6 @@ const isRefusal = (off: Off) => mediaRefusal.safeParse(off?.problem).success;
 /** Another question may have been answered since: a second «no» leaves only the settings. */
 const problemNow = (problem: MicOffWhy, mic: MediaAnswer): MicOffWhy =>
   problem === 'denied' && mic === 'blocked' ? 'blocked' : problem;
-
-/** Each reason once per visit, however often it is met. */
-function useReportOnce(report: RoomMicInput['report']) {
-  const reported = useRef(new Set<MicProblem>());
-  return (next: MicProblem | null) => {
-    if (!next || reported.current.has(next)) return;
-    reported.current.add(next);
-    report(next);
-  };
-}
 
 /** Why it is off. On or off since, that is over, so a later mute never brings it back. */
 function useOff(micOn: boolean, report: RoomMicInput['report']) {

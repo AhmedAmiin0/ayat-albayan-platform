@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { fakeClient } from '@ab/web-kit/testing';
@@ -50,6 +50,22 @@ describe('GuestJoinPage', () => {
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe('http://api.test/public/join/tok-1');
     expect(JSON.parse(init.body as string)).toEqual({ name: 'سهيلة' });
+  });
+
+  it('joining again from the left room keeps the camera closed that was closed', async () => {
+    reply(200, { url: 'wss://lk', token: 'g', room: 'lesson-1', role: 'guest' });
+    const client = open();
+    submit('سهيلة');
+    await waitFor(() => expect(client.connect).toHaveBeenCalledOnce());
+    act(() => client.push({ camOn: true }));
+    fireEvent.click(screen.getByRole('button', { name: t.classroom.camOff }));
+    fireEvent.click(screen.getByRole('button', { name: t.classroom.leave }));
+    fireEvent.click(await screen.findByRole('button', { name: t.classroom.rejoin }));
+    await screen.findByLabelText(new RegExp(t.classroom.guest.name));
+    reply(200, { url: 'wss://lk', token: 'g2', room: 'lesson-1', role: 'guest' });
+    submit('سهيلة');
+    const kept = { mic: true, cam: false };
+    await waitFor(() => expect(client.connect).toHaveBeenLastCalledWith('wss://lk', 'g2', kept));
   });
 
   it('finds the name again after a reload of the page', async () => {

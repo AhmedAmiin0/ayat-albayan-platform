@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 import { autoOutput, knownOutputs, nextOutput, type AudioOutput } from '../model/audio-output';
-import type { RoomAudio } from '../model/room-types';
+import type { RoomAudio } from '../model/room-ports.types';
 import type { LiveKitNative } from './livekit-native';
 
 const quiet = (p: Promise<unknown>): Promise<void> =>

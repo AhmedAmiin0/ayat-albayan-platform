@@ -103,8 +103,17 @@ names no package, so it serves the fork as well.
     A press on it then scrolls to a new row, as far as that row needs and never past the one after «المزيد»;
     folded, the button that stops a running share is the one in sight (`ShareRows/use-rows-scroll.ts`).
     iOS tells only when the microphone is turned on, so there only this card says that it is off.
-  - a camera the phone refuses, once its button was pressed, gets the same kind of card in the same place,
-    with the same limits; it stands before the microphone's until it is closed or the microphone is pressed.
+  - a camera that was asked for but is off gets the same kind of card in the same place, with the same limits:
+    refused by the phone once its button was pressed, or not started after a press, at the join, on a change of
+    sides or on the return to the app, or not brought back by LiveKit with a full reconnect
+    (`native-local/native-lost-camera.ts`). «إعادة المحاولة» tries again and shows that it runs. After a press it
+    stands before the microphone's, until it is closed or the microphone is pressed; otherwise the microphone's
+    stands first, as not being heard is worse. Android answers that the camera is open before it is, so one that
+    another app holds can still show a black picture with no card.
+  - the staff can turn one's microphone or camera off; one notice says which, and how to turn it on again. Its
+    words name the administration and the teacher, as only an admin can do it to a teacher. The share rows make
+    room for it as for the card, and it takes 30 % of the room at most, where its words scroll. With the camera
+    alone off it has a cross, as one may leave it off.
   - without a card the staff's rows give way too, over the videos as over a page or the board, «المزيد» open or
     closed: the books and their hide button can take two lines (docs/82 §4), and a request and the ring button
     stand in the same column. The rows give up only what is missing, down to one button, after the stage has
@@ -126,12 +135,21 @@ names no package, so it serves the fork as well.
     tell «ask every time» from blocked; before joining, the line then offers «allow» again. Allowed any other way, such as for a voice note in the
     chat, it stays off until the button is pressed.
   - a microphone held by a phone call or another app is not noticed: the room shows it on.
-  - the app's error report gets the reason alone (`room microphone off: blocked`); the family app sends no
-    reports, so there it stays on the phone.
-  - a preview of one's own camera, with mic and camera toggles, before «انضم».
+  - the app's error report gets the reason alone (`room microphone off: blocked`, `room camera off: failed`),
+    each once a visit; the family app sends no reports, so there it stays on the phone.
+  - a preview of one's own camera, with mic and camera toggles, before «انضم». It says when the camera is
+    opening, and when it did not start: its button is then off, and pressing it tries again. «انضم» goes in
+    with what the buttons show.
   - in the room: كتم / الكاميرا / تبديل الكاميرا / مكبر الصوت ↔ السماعة / مغادرة (red).
-  - a participant grid with names (one column for one or two, two columns above that). A shared screen is
-    shown first and full width (viewing only).
+  - front ↔ back is one change at a time: the button shows that it runs and takes no tap meanwhile. The mirror
+    follows the side the phone really opened (a phone without a back camera opens its front one again). Where
+    the other side does not open, the one before is opened again.
+  - a participant grid with names. Two people stand side by side or one over the other, whichever shows more of
+    the picture that is cut most in the room that is left (`model/room-grid.ts`): two phones held upright stand
+    side by side, two laptops stack. One has the whole grid, three and more stand in twos. A shared screen is
+    shown first and full width (viewing only). Our apps name their camera's track `camera-upright`: they tell
+    LiveKit the size of the phone's sensor, which lies on its side, though every picture they send is upright. An
+    app from before that name counts as wide, as a laptop does.
   - «جارٍ إعادة الاتصال…» while LiveKit reconnects. Separate screens for ended, removed and «opened
     elsewhere» (duplicate identity). A failed connect offers «حاول مرة أخرى».
   - **«فتح في المتصفح»** on every state of the screen: it leaves the room and opens the web page.
@@ -156,10 +174,24 @@ names no package, so it serves the fork as well.
 
 - **Android**: the app has no foreground service (`FOREGROUND_SERVICE`, declared by
   `@livekit/react-native` for screen share, is blocked in `app.json`). The remote audio keeps
-  playing while Android keeps the process alive. From Android 9 the microphone is silenced in the background, and the camera always is.
-  Back in the foreground everything resumes in the same room. A foreground service
-  (`FOREGROUND_SERVICE_MICROPHONE`, e.g. through notifee) is a follow-up native change.
-- **iOS**: no `UIBackgroundModes: audio`, so iOS suspends the audio in the background. Same follow-up.
+  playing while Android keeps the process alive. From Android 9 the microphone is silenced in the background,
+  and the camera is closed: a minute after the app went out of sight, on newer versions sooner, and at once when
+  another app opens it. A foreground service (`FOREGROUND_SERVICE_MICROPHONE`, e.g. through notifee) is a
+  follow-up native change.
+- **Back in the foreground** the room and the microphone resume by themselves. **The camera does not**, and nothing
+  tells the app: its track still reads as live, while the others see a frozen picture. So after an absence of
+  three seconds or more the app opens a camera that was on once more, on its side, in the room and in the
+  preview (`state/absence`; `RoomClient.reviveCamera`, LiveKit's own restart of the track):
+  - not after one of the phone's own boxes, unless it stood for a minute. From its answer on the three seconds
+    count: the box that asks to share the screen can lead straight into the app that is to be shared;
+  - not under a press or a change of sides that still runs, and not in a room that is over;
+  - while LiveKit reconnects it waits, as a full reconnect opens the camera itself;
+  - if it cannot open, the camera is turned off and its card says so. The same card shows when LiveKit itself
+    could not open or send it again with a full reconnect, also without an absence.
+
+  Frames sent are no sign of a lost camera: with nobody watching, LiveKit sends none (dynacast).
+- **iOS**: no `UIBackgroundModes: audio`, so iOS suspends the audio in the background. Same follow-up. The system
+  should give the camera back by itself; the app opens it again there too.
 
 ## 6. Tests
 

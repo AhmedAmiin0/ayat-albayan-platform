@@ -1,40 +1,22 @@
 import { z } from 'zod';
-import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { MediaDevice } from '@ab/web-kit/classroom/room/components/room-types';
-
-/** Why the device check could not start a device: refused by the person/browser, or none there. */
-export type ProbeProblem = 'denied' | 'missing';
+import {
+  mediaFaultSchema,
+  type DeviceTrouble,
+  type MediaFault,
+} from '@ab/web-kit/classroom/room/device-trouble';
 
 /** One device in the check: starting, live (with its track), switched off, or a problem. */
 export type ProbeState =
   | { status: 'starting' }
   | { status: 'on'; track: MediaStreamTrack; devices: MediaDeviceInfo[] }
   | { status: 'off' }
-  | { status: ProbeProblem };
+  | { status: MediaFault };
 
-const DENIED: ReadonlySet<string> = new Set([
-  'NotAllowedError',
-  'SecurityError',
-  'PermissionDeniedError',
-]);
-
-// A getUserMedia rejection is a DOMException; only its name matters here.
-const errorName = z.object({ name: z.string() });
-
-/** NotAllowedError (and kin) is a refusal; anything else means no usable device. */
-export function problemOf(error: unknown): ProbeProblem {
-  const parsed = errorName.safeParse(error);
-  return parsed.success && DENIED.has(parsed.data.name) ? 'denied' : 'missing';
-}
-
-const TEXT: Readonly<Record<MediaDevice, Readonly<Record<ProbeProblem, string>>>> = {
-  mic: { denied: t.classroom.error.mic_denied, missing: t.classroom.error.device_missing },
-  cam: { denied: t.classroom.error.cam_denied, missing: t.classroom.error.device_missing },
-};
-
-/** The alert line for a device's problem; null while it is fine. */
-export function problemText(device: MediaDevice, state: ProbeState): string | null {
-  return state.status === 'denied' || state.status === 'missing' ? TEXT[device][state.status] : null;
+/** What keeps a device of the check from opening; null while it is fine. */
+export function troubleOf(device: MediaDevice, { status }: ProbeState): DeviceTrouble | null {
+  const kind = mediaFaultSchema.safeParse(status);
+  return kind.success ? { device, kind: kind.data } : null;
 }
 
 const KIND: Readonly<Record<MediaDevice, 'audio' | 'video'>> = { mic: 'audio', cam: 'video' };

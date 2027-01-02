@@ -9,7 +9,8 @@ const S = t.classroom.stage;
 const { Video } = fakePlatform();
 
 function draw(shown: RoomTile, over: Partial<TileActions> = {}) {
-  const actions = { front: true, switchCamera: jest.fn(), zoom: jest.fn(), zoomed: null, ...over };
+  const taps = { switchCamera: jest.fn(), zoom: jest.fn() };
+  const actions = { front: true, switching: false, zoomed: null, ...taps, ...over };
   return render(<ParticipantTile tile={shown} Video={Video} actions={actions} />).then(
     () => actions,
   );

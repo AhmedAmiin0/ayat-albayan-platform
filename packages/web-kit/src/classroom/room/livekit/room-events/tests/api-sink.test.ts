@@ -36,6 +36,18 @@ describe('the room trace sink', () => {
     });
   });
 
+  it('an api older than this page refuses the new event: the line is dropped, nothing breaks', async () => {
+    const { events, trace } = await load();
+    trace.enableRoomEvents();
+    publicCall.mockRejectedValueOnce(Object.assign(new Error('bad_request'), { status: 400 }));
+    expect(() => events.reportRoomEvent(JOIN, 'camera_lost', 'NotReadableError')).not.toThrow();
+    // A rejection nobody caught surfaces here, and Vitest fails the run on it.
+    await flush();
+    expect(publicCall.mock.calls[0]?.[0]).toMatchObject({
+      body: { event: 'camera_lost', reason: 'NotReadableError' },
+    });
+  });
+
   it('prefers a sink a test installs over the API', async () => {
     const { events, trace } = await load();
     const send = vi.fn(() => Promise.resolve());

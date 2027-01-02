@@ -69,7 +69,7 @@ describe('ClassroomRoom «كتم الميكروفون» / «إيقاف الكا�
     expect(screen.queryByRole('button', { name: M.all })).toBeNull();
   });
 
-  it('a guest sees no mute actions, and «كتمك المعلم» when a staff member mutes them', async () => {
+  it('a guest sees no mute actions, and is told when a staff member mutes them', async () => {
     const c = open('guest');
     expect(screen.queryByRole('button', { name: M.micOf.replace('{name}', 'مريم') })).toBeNull();
     act(() => c.moderate({ source: 'microphone' }));

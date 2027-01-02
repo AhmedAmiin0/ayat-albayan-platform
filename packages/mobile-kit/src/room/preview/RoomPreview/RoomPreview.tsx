@@ -4,6 +4,7 @@ import { shape, space, type, useTheme } from '../../../theme';
 import { CameraButton } from '../CameraButton';
 import { MicButton } from '../MicButton';
 import { PreviewNotice } from '../PreviewNotice';
+import { PreviewPicture } from './PreviewPicture';
 import type { RoomPreviewProps } from './RoomPreview.types';
 import { cameraMin, R } from './room-preview.helpers';
 
@@ -28,20 +29,14 @@ export function RoomPreview({ PreviewVideo, preview, remembers, onJoin }: RoomPr
         <View
           testID="room-preview-camera"
           style={{
-            flex: 1,
+            flexGrow: 1,
             minHeight: cameraMin(refusal !== null),
             borderRadius: shape.radius.lg,
             overflow: 'hidden',
             backgroundColor: color.leatherDeep,
           }}
         >
-          {preview.streamUrl ? (
-            <PreviewVideo streamUrl={preview.streamUrl} />
-          ) : (
-            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <AppText style={{ color: color.coverInk }}>{R.preview.camOff}</AppText>
-            </View>
-          )}
+          <PreviewPicture PreviewVideo={PreviewVideo} camera={preview.camera} />
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'center', gap: space[5] }}>
           <MicButton on={on.mic} onPress={preview.toggleMic} />

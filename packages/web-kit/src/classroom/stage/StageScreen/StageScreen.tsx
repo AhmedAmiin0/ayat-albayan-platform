@@ -7,7 +7,7 @@ import type { StageScreenProps } from './StageScreen.types';
 import { useStageScreen } from './use-stage-screen';
 
 /** Never cropped; maximize falls back to a fixed overlay where only <video> goes fullscreen. */
-export function StageScreen({ screen, strip, attach, actionFor }: StageScreenProps) {
+export function StageScreen({ screen, strip, attach, turn }: StageScreenProps) {
   const { box, max, pip, name, pipLabel, onKey, togglePip } = useStageScreen();
   return (
     <div
@@ -58,13 +58,7 @@ export function StageScreen({ screen, strip, attach, actionFor }: StageScreenPro
               className="absolute inset-e-2 bottom-8 flex max-h-[45%] flex-col gap-1.5 overflow-y-auto"
             >
               {strip.map((tile) => (
-                <VideoTile
-                  key={tile.key}
-                  tile={tile}
-                  attach={attach}
-                  action={actionFor(tile)}
-                  className="aspect-video min-h-0 w-28 shrink-0 sm:w-40"
-                />
+                <VideoTile key={tile.key} tile={tile} attach={attach} turn={turn} strip />
               ))}
             </ul>
           )}

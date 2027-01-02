@@ -11,6 +11,8 @@ export interface FakeClient extends RoomClient {
   setMic: jest.Mock;
   setCamera: jest.Mock;
   switchCamera: jest.Mock;
+  reviveCamera: jest.Mock;
+  asking: jest.Mock;
   sendData: jest.Mock;
   /** A data packet arrives from another participant. */
   deliver: (packet: DataPacketIn) => void;
@@ -46,7 +48,7 @@ export function fakeClient(): FakeClient {
       snap = { ...snap, ...next };
       listeners.forEach((l) => l());
     },
-    connect: jest.fn(() => Promise.resolve('done')),
+    connect: jest.fn(() => Promise.resolve({ mic: 'done', cam: 'done' })),
     disconnect: jest.fn(),
     close: jest.fn(),
     snapshot: () => snap,
@@ -56,7 +58,9 @@ export function fakeClient(): FakeClient {
     },
     setMic: jest.fn(() => Promise.resolve('done')),
     setCamera: jest.fn(() => Promise.resolve('done')),
-    switchCamera: jest.fn(() => Promise.resolve(false)),
+    switchCamera: jest.fn(() => Promise.resolve('done')),
+    reviveCamera: jest.fn(() => Promise.resolve('done')),
+    asking: jest.fn(() => null),
     setScreenShare: jest.fn(() => Promise.resolve(true)),
     ...fakeData(),
   };

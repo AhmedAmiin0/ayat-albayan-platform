@@ -1,24 +1,26 @@
 import type { AppSide } from '@ab/catalog';
 import type { RoomJoinResult } from '@ab/schedule';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { RefObject } from 'react';
+import type { DeviceTrouble } from '@ab/web-kit/classroom/room/device-trouble';
 import type {
   DataPacketIn,
   DataSendOptions,
   MediaChoice,
   MediaDevice,
-  MediaFailure,
-  ModeratedEvent,
   RoomClient,
   RoomPresence,
   RoomSender,
   RoomSnapshot,
 } from '@ab/web-kit/classroom/room/components/room-types';
+import type { PressMemory } from './press-memory';
 
 export interface RoomOptions {
   /** The device check's choice; none: the client's default, both on. */
   media?: MediaChoice | undefined;
   /** Whose app this is (staff by default): a failed join is worded for it. */
   side?: AppSide;
+  /** The page's memory of the last presses: a room it opens again starts with them. */
+  presses?: PressMemory | undefined;
 }
 
 /** The device choice a join is given; empty: the client's default, both on. */
@@ -32,8 +34,18 @@ export interface PressedDevices {
 
 export interface RoomController {
   snap: RoomSnapshot;
-  /** Soft problems (mic denied, share failed): the call goes on. */
+  /** Soft problems (share failed, camera not turned): the call goes on. */
   notes: string[];
+  /** What keeps one's own microphone or camera shut, if anything. */
+  troubles: readonly DeviceTrouble[];
+  /** Presses the troubled devices on again. */
+  retryDevices: () => void;
+  /** Goes on without them. */
+  closeTroubles: () => void;
+  /** One's own devices a staff member closed, until they are on again. */
+  staffClosed: readonly MediaDevice[];
+  /** Puts the notice of one away. */
+  forgetStaffClosed: (device: MediaDevice) => void;
   /** The join itself failed, after its automatic retry. */
   failure: string | null;
   /** The call's SDK did not load: only a page reload fetches it again for sure. */
@@ -42,6 +54,7 @@ export interface RoomController {
   audioFailed: boolean;
   toggleMic: () => void;
   toggleCamera: () => void;
+  turnCamera: () => void;
   toggleShare: () => void;
   enableAudio: () => void;
   leave: () => void;
@@ -52,8 +65,6 @@ export interface RoomController {
   /** The other participants now, then each who connects or leaves (survives a client swap). */
   participants: () => RoomSender[];
   onPresence: (listener: (e: RoomPresence) => void) => () => void;
-  /** A staff member muted my microphone or camera. */
-  onModerated: (listener: (e: ModeratedEvent) => void) => () => void;
   /** The whiteboard's canvas track as the screen share; null stops it. */
   setBoardTrack: (track: MediaStreamTrack | null) => void;
 }
@@ -62,13 +73,11 @@ export interface RoomController {
 export type JoinFault = { kind: 'timeout' } | { kind: 'error'; error: unknown };
 
 export interface ConnectWatch {
-  connect: () => Promise<MediaFailure[]>;
+  connect: () => Promise<void>;
   /** Starts the deadline: the time an engine's SDK takes to download is not the server's. */
   whenOpen: (arm: () => void) => void;
   /** Asked at the deadline: is the join still waiting for the server? */
   stalled: () => boolean;
-  /** Connected; the mic and camera that could not start. */
-  onJoined: (fails: MediaFailure[]) => void;
   /** At most once per attempt. */
   onFault: (fault: JoinFault) => void;
 }
@@ -85,8 +94,6 @@ export interface ConnectionInput extends RoomOptions {
 export interface RoomConnection {
   client: RefObject<RoomClient | null>;
   snap: RoomSnapshot;
-  notes: string[];
-  setNotes: Dispatch<SetStateAction<string[]>>;
   failure: string | null;
   reload: boolean;
   /** Ends this attempt's watch first: a join cancelled by leaving is not a failure to retry. */

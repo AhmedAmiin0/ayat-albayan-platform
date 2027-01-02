@@ -1,23 +1,25 @@
 import { CamNotice } from '../CamNotice';
 import { MicNotice } from '../MicNotice';
 import type { RoomLiveProps } from '../RoomLive.types';
+import { cardShown } from './device-card.helpers';
 
-/** One notice at a time: the camera's stands first, as pressing the microphone clears it. */
+/** One notice at a time. */
 export function DeviceCard({ controls }: Pick<RoomLiveProps, 'controls'>) {
-  if (controls.camOff) {
+  const { cam, mic } = cardShown(controls);
+  if (cam) {
     return (
       <CamNotice
-        off={controls.camOff}
+        off={cam}
         onFix={controls.turnCamOn}
         onSettings={controls.openCamSettings}
         onClose={controls.closeCamNotice}
       />
     );
   }
-  if (!controls.micOff) return null;
+  if (!mic) return null;
   return (
     <MicNotice
-      off={controls.micOff}
+      off={mic}
       onFix={controls.turnMicOn}
       onSettings={controls.openMicSettings}
       onClose={controls.closeMicNotice}

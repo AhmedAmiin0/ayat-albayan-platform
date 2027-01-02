@@ -1,5 +1,6 @@
 import {
   snapshotOf,
+  UPRIGHT_CAMERA,
   type ParticipantLike,
   type PublicationLike,
   type RoomLike,
@@ -24,6 +25,8 @@ const roomOf = (local: P, remotes: P[]): RoomLike<P> => ({
   local,
   remotes,
   recording: false,
+  front: true,
+  camLost: false,
   publication: (p, s) => p.pubs[s],
   videoRef: (p, s) => `${p.identity}/${s}`,
 });
@@ -97,5 +100,28 @@ describe('one’s own screen share (docs/78 Part 3)', () => {
     expect(allowedFor(guest, perm([1, 2, 3]))).toBe(true);
     expect(allowedFor(guest, perm([1, 2]))).toBe(false);
     expect(allowedFor(staff, perm([], false))).toBe(false);
+  });
+});
+
+describe('the shape of a picture, as it is drawn', () => {
+  const shapeOf = (camera: PublicationLike) =>
+    snapshotOf(roomOf(person('me', { pubs: { camera } }), []), 'connected').tiles[0]?.ratio;
+  const LYING = { width: 1280, height: 720 };
+  const STANDING = { width: 720, height: 1280 };
+
+  it('is the one its sender told LiveKit: a browser tells it as it stands', () => {
+    expect(shapeOf({ ...on, dimensions: LYING })).toBeCloseTo(16 / 9);
+    expect(shapeOf({ ...on, dimensions: STANDING })).toBeCloseTo(9 / 16);
+  });
+
+  it('is upright from our apps, which tell the size of the sensor lying in the phone', () => {
+    const ours = { ...on, trackName: UPRIGHT_CAMERA };
+    expect(shapeOf({ ...ours, dimensions: LYING })).toBeCloseTo(9 / 16);
+    expect(shapeOf({ ...ours, dimensions: STANDING })).toBeCloseTo(9 / 16);
+  });
+
+  it('is not known without a size', () => {
+    expect(shapeOf(on)).toBeNull();
+    expect(shapeOf({ ...on, dimensions: { width: 0, height: 0 } })).toBeNull();
   });
 });

@@ -1883,6 +1883,16 @@
       "tryingSpoken": "Turning on the microphone…",
       "allow": "Allow"
     },
+    "cam": {
+      "failed": "The camera could not start, so no one can see you. Check the internet connection, close any other app that is using the camera, then try again.",
+      "failedPreview": "The camera could not start. Press the camera button to try again.",
+      "opening": "Turning on the camera…",
+      "trying": "Turning on…",
+      "on": "Your camera is on.",
+      "bothByStaff": "Academy staff turned off your camera and microphone",
+      "reopenHint": "Press «Camera» to turn it on.",
+      "reopenBothHint": "Press «Mute» and «Camera» to turn them on."
+    },
     "preview": {
       "title": "Before you join",
       "camOff": "Camera off",
@@ -6048,6 +6058,13 @@
       "copied": "Link copied, paste it in the phone's browser",
       "copyFailed": "Could not copy automatically; press and hold the link to copy it, then paste it in your browser"
     },
+    "deviceHelp": {
+      "label": "Camera and microphone",
+      "chrome": "Tap the icon beside the page address, then “Permissions”, allow the camera and microphone, then press “Try again”.",
+      "safari": "Tap the page icon in the address bar, then “Website Settings”, allow the camera and microphone, then press “Try again”.",
+      "inApp": "This is a browser inside another app, which may block the camera and microphone. Open this page in Chrome or Safari, then allow both.",
+      "question": "If the browser asks about the camera or microphone, choose Allow so others can see and hear you."
+    },
     "you": "You",
     "speaking": "Speaking",
     "participants": "{n} in the room",
@@ -6110,8 +6127,9 @@
       "forbidden": "You are not allowed to join this lesson",
       "student_not_in_lesson": "This student is not in this lesson",
       "duplicate": "You joined from another window, so this one was closed",
-      "mic_denied": "Microphone is blocked, allow it in the browser settings",
-      "cam_denied": "Camera is blocked, allow it in the browser settings",
+      "mic_denied": "Microphone is not allowed",
+      "cam_denied": "Camera is not allowed",
+      "mic_cam_denied": "Camera and microphone are not allowed",
       "device_missing": "No camera or microphone found",
       "share_failed": "Could not start screen sharing",
       "connect_failed": "Could not connect to the lesson, try again",
@@ -6132,6 +6150,11 @@
       "server_unreachable": "The classroom server could not be reached. Check your connection; if it keeps happening, ask the administrators to check the server settings",
       "cannot_mute": "You cannot mute this participant",
       "audio_failed": "Could not play the lesson sound on this device, tap anywhere to try again",
+      "mic_busy": "Another app is using the microphone, close it and try again",
+      "cam_busy": "Another app is using the camera, close it and try again",
+      "mic_lost": "The microphone stopped on this device. If another app is using it, close it, then try again",
+      "cam_lost": "The camera stopped on this device. If another app is using it, close it, then try again",
+      "cam_turn": "Could not switch the camera, try again",
       "lesson_on_meet": "This lesson is held on Google Meet: send the family the Meet link saved on the lesson instead of a platform room link"
     },
     "admin": {
@@ -6256,8 +6279,8 @@
       "micDone": "{name}’s microphone was muted",
       "camDone": "{name}’s camera was turned off",
       "allDone": "The students’ microphones were muted",
-      "byStaff": "The teacher muted you",
-      "camByStaff": "The teacher turned off your camera"
+      "byStaff": "Academy staff muted you",
+      "camByStaff": "Academy staff turned off your camera"
     },
     "boardRequest": {
       "title": "Participants’ requests",
@@ -11346,6 +11369,7 @@
       "hint": "Try your camera and microphone, then join.",
       "starting": "Starting the camera and microphone…",
       "camDenied": "Camera not allowed",
+      "camBusy": "Another app is using the camera",
       "micPick": "Microphone",
       "camPick": "Camera"
     },

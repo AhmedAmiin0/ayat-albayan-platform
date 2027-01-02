@@ -1,8 +1,7 @@
-import type { TileView } from '@ab/web-kit/classroom/room/components/room-types';
+import type { VideoTileProps } from '@ab/web-kit/classroom/room/components/VideoTile/VideoTile.types';
 
-export interface TileEnlargeProps {
-  tile: TileView;
+export interface TileEnlargeProps extends Pick<VideoTileProps, 'tile' | 'enlarge'> {
   /** The tile's spoken name. */
   name: string;
-  enlarge: { focused: string | null; toggle: (key: string) => void } | undefined;
+  strip: boolean;
 }

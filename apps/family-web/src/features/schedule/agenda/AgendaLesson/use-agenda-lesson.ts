@@ -3,6 +3,7 @@ import type { RoomJoinResult } from '@ab/schedule';
 import { clockOf } from '@ab/time';
 import { useState } from 'react';
 import { useClock, useNow, useViewerTz } from '@ab/web-kit';
+import { useKeptPresses } from '@ab/web-kit/room';
 import type { AgendaLessonProps } from './AgendaLesson.types';
 
 /** The join button lights up by itself when the window opens. */
@@ -13,8 +14,9 @@ export function useAgendaLesson({ entry }: Pick<AgendaLessonProps, 'entry'>) {
   const tz = useViewerTz();
   const clock = { ...useClock(), tz };
   const [room, setRoom] = useState<RoomJoinResult | null>(null);
+  const presses = useKeptPresses();
   const open = lessonWait(lesson, now) === null;
   const [from, to] = [lesson.starts_at, lesson.ends_at].map((at) => clockOf(new Date(at), clock));
   const range = `${from ?? ''} – ${to ?? ''}`;
-  return { lesson, student, now, tz, room, setRoom, open, range };
+  return { lesson, student, now, tz, room, setRoom, presses, open, range };
 }

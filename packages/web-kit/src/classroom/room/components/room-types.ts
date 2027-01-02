@@ -1,6 +1,16 @@
-import type { JoinRole, MuteSource } from '@ab/schedule';
+import type { JoinRole } from '@ab/schedule';
+import type {
+  DataPacketIn,
+  DataSendOptions,
+  ModeratedEvent,
+  RoomPresence,
+  RoomSender,
+} from './room-wire.types';
 
-/** What the room UI knows about a call. livekit-client stays behind RoomClient so tests inject a fake. */
+export type { DataPacketIn, DataSendOptions, ModeratedEvent, RoomPresence, RoomSender };
+
+// What the room UI knows about a call: livekit-client stays behind RoomClient, so tests inject a
+// fake one.
 
 /** `closed`: the room was ended for everyone, or by the server's closer. */
 export type RoomStatus =
@@ -28,6 +38,8 @@ export interface TileView {
   hasVideo: boolean;
   /** Changes when the underlying video track changes, so the <video> re-attaches. */
   videoRev: string;
+  /** One's own front camera shows as in a mirror; the back one would show a page reversed. */
+  mirrored: boolean;
   /** A screen tile that carries someone's shared whiteboard, not their screen. */
   isBoard: boolean;
   /** Their token, or a staff grant, lets them publish a screen share. */
@@ -49,7 +61,13 @@ export interface RoomSnapshot {
   isRecording: boolean;
   /** Staff always; a guest after a grant. */
   shareAllowed: boolean;
+  /** One's own microphone or camera was asked for and the browser has not answered yet. */
+  opening: boolean;
+  /** One's own camera can turn from the front to the back (a phone with both), or is turning. */
+  camTurn: CamTurn;
 }
+
+export type CamTurn = 'none' | 'ready' | 'busy';
 
 export type MediaDevice = 'mic' | 'cam';
 
@@ -70,10 +88,10 @@ export interface MediaFailure {
 
 export interface RoomClient {
   /**
-   * Joins; mic and camera that could not start come back as failures (the call still works).
-   * `media` (default both on) is the device check's choice.
+   * Joins, then opens the microphone and camera of `media`, the device check's choice (default both
+   * on). One that does not open is told by `onFailed`; the call still works.
    */
-  connect(url: string, token: string, media?: MediaChoice): Promise<MediaFailure[]>;
+  connect(url: string, token: string, media?: MediaChoice): Promise<void>;
   /** Runs `job` once the engine's SDK is here, never if it does not load; absent: it is here. */
   whenOpen?(job: () => void): void;
   disconnect(): void;
@@ -81,6 +99,8 @@ export interface RoomClient {
   subscribe(listener: (snap: RoomSnapshot) => void): () => void;
   setMic(on: boolean): Promise<void>;
   setCamera(on: boolean): Promise<void>;
+  /** From the front camera to the back one, or back again. */
+  turnCamera(): Promise<void>;
   setShare(on: boolean): Promise<void>;
   startAudio(): Promise<void>;
   /** Shows the tile's video in `el`; the returned function detaches it. */
@@ -93,36 +113,14 @@ export interface RoomClient {
   setBoardTrack(track: MediaStreamTrack | null): Promise<void>;
   /** A staff member muted my mic or camera; returns the unsubscribe. */
   onModerated(listener: (e: ModeratedEvent) => void): () => void;
+  /** A device the join asked for did not open, told at once; returns the unsubscribe. */
+  onFailed(listener: (failure: MediaFailure) => void): () => void;
+  /** My mic or camera stopped by itself and did not open again; returns the unsubscribe. */
+  onLost(listener: (loss: MediaFailure) => void): () => void;
   /** The other participants now. */
   participants(): RoomSender[];
   /** Each participant who connects or disconnects from now on; returns the unsubscribe. */
   onPresence(listener: (e: RoomPresence) => void): () => void;
-}
-
-/** Another participant: the LiveKit identity and the role from its token metadata. */
-export interface RoomSender {
-  identity: string;
-  role: JoinRole | null;
-}
-
-export interface RoomPresence {
-  t: 'joined' | 'left';
-  who: RoomSender;
-}
-
-export interface ModeratedEvent {
-  source: MuteSource;
-}
-
-export interface DataSendOptions {
-  topic: string;
-  to?: string[];
-}
-
-export interface DataPacketIn {
-  bytes: Uint8Array;
-  topic: string | undefined;
-  from: RoomSender;
 }
 
 export const EMPTY_SNAPSHOT: RoomSnapshot = {
@@ -136,4 +134,6 @@ export const EMPTY_SNAPSHOT: RoomSnapshot = {
   boardShareOn: false,
   isRecording: false,
   shareAllowed: false,
+  opening: false,
+  camTurn: 'none',
 };

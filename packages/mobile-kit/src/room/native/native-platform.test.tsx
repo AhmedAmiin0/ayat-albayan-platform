@@ -39,11 +39,15 @@ test("the video tiles use the SDK's VideoTrack, the preview the fork's RTCView (
   expect(screen.getByTestId('rtc-s1')).toBeTruthy();
 });
 
-test("a microphone that stays off reaches the app's error report, with the reason alone", async () => {
+test("a microphone or camera that stays off reaches the app's error report, with the reason alone", async () => {
   mockNative = { sdk: { AudioSession: {} }, rtc: {}, lk: {} };
   const report = jest.fn();
   reportCrashesWith(report);
   const p = await nativeRoomPlatform();
   p?.reportMicOff('blocked');
-  expect(report.mock.calls).toEqual([[new Error('room microphone off: blocked')]]);
+  p?.reportCamOff('failed');
+  expect(report.mock.calls).toEqual([
+    [new Error('room microphone off: blocked')],
+    [new Error('room camera off: failed')],
+  ]);
 });

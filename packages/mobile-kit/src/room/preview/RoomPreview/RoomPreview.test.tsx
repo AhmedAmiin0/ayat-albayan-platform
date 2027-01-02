@@ -10,13 +10,14 @@ const C = R.controls;
 const PreviewVideo = ({ streamUrl }: { streamUrl: string }) => <Text>{`video ${streamUrl}`}</Text>;
 
 const preview = (part: Partial<RoomPreviewProps['preview']> = {}) => ({
-  streamUrl: null,
+  camera: { state: 'off' as const, streamUrl: null },
   on: { mic: true, cam: false },
   refusal: null,
   toggleMic: jest.fn(),
   toggleCam: jest.fn(),
   allow: jest.fn(),
   openSettings: jest.fn(),
+  revive: jest.fn(),
   ...part,
 });
 
@@ -24,7 +25,7 @@ const draw = (shown: RoomPreviewProps['preview'], onJoin = jest.fn()) =>
   render(<RoomPreview PreviewVideo={PreviewVideo} preview={shown} remembers onJoin={onJoin} />);
 
 test('with a stream: the video, no recording claim, the toggles and joining', async () => {
-  const shown = preview({ streamUrl: 'cam-1' });
+  const shown = preview({ camera: { state: 'on', streamUrl: 'cam-1' } });
   const onJoin = jest.fn();
   await draw(shown, onJoin);
   expect(screen.getByText('video cam-1')).toBeTruthy();

@@ -1,8 +1,10 @@
 import { PermissionsAndroid, Platform, type Permission } from 'react-native';
 import { camMicFromAndroid, fromAndroid } from '../model/cam-mic';
-import type { CamMicAnswer, PreviewCamera, RoomPlatform } from '../model/room-types';
+import type { PreviewAnswer } from '../model/room-ports.types';
+import type { CamMicAnswer, RoomPlatform } from '../model/room-types';
 import type { MediaAnswer } from '../model/mic';
 import type { LiveKitNative } from './livekit-native';
+import { turnOf } from './native-local';
 
 const P = PermissionsAndroid.PERMISSIONS;
 const GRANTED: CamMicAnswer = { mic: 'granted', cam: 'granted' };
@@ -41,8 +43,8 @@ export const nativeMedia = (): RoomPlatform['media'] => ({
   askCam: () => askOne(P.CAMERA),
 });
 
-/** One's own front camera before joining; null when it cannot open (refused, busy, none). */
-export async function openPreview({ lk }: LiveKitNative): Promise<PreviewCamera | null> {
+/** One's own front camera before joining; null when it cannot open (busy, none). */
+export async function openPreview({ lk }: LiveKitNative): Promise<PreviewAnswer> {
   try {
     const track = await lk.createLocalVideoTrack({ facingMode: 'user' });
     const stream = track.mediaStream as unknown as { toURL?: () => string } | undefined;
@@ -52,7 +54,7 @@ export async function openPreview({ lk }: LiveKitNative): Promise<PreviewCamera 
       return null;
     }
     return { streamUrl, stop: () => track.stop() };
-  } catch {
-    return null;
+  } catch (e) {
+    return turnOf(e) === 'refused' ? 'refused' : null;
   }
 }

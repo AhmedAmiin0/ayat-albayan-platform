@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react';
 
-export type IconButtonVariant = 'ghost' | 'filled';
+export type IconButtonVariant = 'ghost' | 'filled' | 'inverse';
 
 export interface IconButtonProps {
   /** The spoken name: the icon itself is hidden from screen readers. */
   label: string;
   onPress: () => void;
-  /** ghost: lapis wash when pressed (a header action). filled: the lapis circle (send). */
+  /**
+   * ghost: lapis wash when pressed (a header action). filled: the lapis circle (send). inverse:
+   * ghost on a Notice, whose ink the wash would hide.
+   */
   variant?: IconButtonVariant;
   disabled?: boolean;
   /** A toggle: announced as selected or not (pair it with `filled` for its on look). */

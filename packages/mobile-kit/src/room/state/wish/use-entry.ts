@@ -10,7 +10,7 @@ interface EntryInput {
   /** What the preview shows as on, and what it names as refused. */
   preview: { on: MediaWish; refusal: Refusal | null };
   /** The phone's question is still open: its «allow» counts for this join. */
-  asking: () => boolean;
+  asking: () => Promise<unknown> | null;
   join: (wanted: MediaWish) => Promise<void>;
 }
 
@@ -28,7 +28,7 @@ export function useEntry({ phase, wish, preview, asking, join }: EntryInput) {
   });
   return () => {
     wish.confirm(preview.on.cam);
-    const cam = preview.on.cam || (asking() && wish.wanted.cam);
+    const cam = preview.on.cam || (asking() !== null && wish.wanted.cam);
     return enter({ ...wish.wanted, cam });
   };
 }

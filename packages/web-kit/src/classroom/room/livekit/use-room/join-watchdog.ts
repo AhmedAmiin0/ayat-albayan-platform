@@ -5,7 +5,7 @@ import {
   connectFailureText,
   type ConnectFailure,
 } from '@ab/web-kit/classroom/room/livekit/connect-failure';
-import type { MediaFailure, RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
+import type { RoomSnapshot } from '@ab/web-kit/classroom/room/components/room-types';
 import type { ConnectWatch, JoinFault } from './use-room.types';
 
 /** livekit-client's own socket timeout is 15 s too, but it is armed after steps that can stall. */
@@ -41,9 +41,7 @@ export function watchConnect(watch: ConnectWatch): () => void {
   watch.whenOpen(() => {
     if (!over) timer = setTimeout(deadline, CONNECT_TIMEOUT_MS);
   });
-  // A join that ends after the stop or a fault is not this attempt's any more.
-  const joined = (fails: MediaFailure[]) => over || watch.onJoined(fails);
-  watch.connect().then(joined, (error: unknown) => fault({ kind: 'error', error }));
+  watch.connect().catch((error: unknown) => fault({ kind: 'error', error }));
   return () => {
     over = true;
     clearTimeout(timer);

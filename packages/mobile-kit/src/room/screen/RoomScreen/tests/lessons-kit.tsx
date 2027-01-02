@@ -1,9 +1,10 @@
 import { waitFor } from '@testing-library/react-native';
 import { CREDS, fakePlatform, LESSON, type FakePlatform } from '../../../state/room-test-kit';
 import type { DeviceChoice } from '../../../model/device-memory.types';
+import type { JoinTurns } from '../../../model/mic';
 import type { CamMicAnswer, MediaWish } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
-import { mount, press, watchPhone } from './mic-kit';
+import { micWent, mount, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 export const NO_CAM: CamMicAnswer = { mic: 'granted', cam: 'denied' };
@@ -42,9 +43,9 @@ export const meeting = (check: CamMicAnswer) =>
 
 /** The room connects when the test says so. */
 export function slowConnect(p: FakePlatform): (turn: 'done') => void {
-  let end: (turn: 'done') => void = () => undefined;
+  let end: (turns: JoinTurns) => void = () => undefined;
   p.client.connect.mockImplementation(() => new Promise((r) => (end = r)));
-  return (turn) => end(turn);
+  return (turn) => end(micWent(turn));
 }
 
 export const entersWith = (p: FakePlatform, wish: MediaWish) =>

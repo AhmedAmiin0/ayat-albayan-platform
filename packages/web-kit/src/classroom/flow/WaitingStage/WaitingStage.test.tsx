@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { tile } from '@ab/web-kit/testing';
@@ -32,5 +32,13 @@ describe('WaitingStage', () => {
     const me = tile({ key: 'me', name: 'Yusuf', isLocal: true });
     render(<WaitingStage me={me} attach={attach()} />);
     expect(screen.getByRole('list')).toBeTruthy();
+  });
+
+  it('lets the person turn the camera while they wait', () => {
+    const me = tile({ key: 'me', isLocal: true, hasVideo: true });
+    const press = vi.fn();
+    render(<WaitingStage me={me} attach={attach()} turn={{ state: 'ready', press }} />);
+    fireEvent.click(screen.getByRole('button', { name: t.mobileRoom.controls.switchCamera }));
+    expect(press).toHaveBeenCalledOnce();
   });
 });
