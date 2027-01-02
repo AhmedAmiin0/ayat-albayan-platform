@@ -4,7 +4,7 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { ReopenPick } from '@/modules/messaging/whatsapp';
 import { MessageViews } from '@/modules/messaging/whatsapp/messages/message.views';
 import { assertPhone, type TeacherScope } from './teacher-scope';
-import { visibleToTeacher } from './teacher-money';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 import { forTeacher, teacherPeople } from './teacher-threads';
 import { TeacherThreadsRepo } from './teacher-threads.repo';
 import { toThreadView, type ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';

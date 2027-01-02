@@ -1,6 +1,6 @@
 import { maskBody, maskPhones } from '@/common/rules/phone-mask';
 import { shownBody } from '@/common/infra/crm-history/crm-history-link';
-import { visibleToTeacher } from '@/modules/messaging/inbox/teacher-threads/teacher-money';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 import type { SearchRow } from './chat-search.repo';
 
 const masked = (mask: (text: string) => string, text: string | null): string | null =>

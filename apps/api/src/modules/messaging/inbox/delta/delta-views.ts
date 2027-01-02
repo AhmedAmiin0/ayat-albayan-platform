@@ -4,7 +4,7 @@ import {
   visibleToSales,
   withoutLinks,
 } from '@/modules/messaging/inbox/sales-threads/sales-threads';
-import { visibleToTeacher } from '@/modules/messaging/inbox/teacher-threads/teacher-money';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 
 type Readable = Pick<ThreadMessageRow, 'template_key' | 'body'>;
 interface Reading {

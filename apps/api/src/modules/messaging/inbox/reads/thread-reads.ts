@@ -13,7 +13,7 @@ import {
   type ThreadDeltaQuery,
 } from '@/modules/messaging/inbox/delta/thread-delta.service';
 import { READING } from '@/modules/messaging/inbox/delta/delta-views';
-import { visibleToTeacher } from '@/modules/messaging/inbox/teacher-threads/teacher-money';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 import {
   TeacherScopes,
   type TeacherScope,

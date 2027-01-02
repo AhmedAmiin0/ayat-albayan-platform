@@ -6,6 +6,7 @@ import { can } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { forbidden, notFound } from '@/common/http/errors';
 import { ThreadRefs } from '@/common/infra/crypto/thread-ref';
+import { visibleToTeacher } from '@/common/rules/teacher-money';
 import { CrmInboxRepo } from '@/modules/messaging/numbers/crm/inbox/store';
 import type { CrmViewer } from './access.types';
 import { ownerFor } from './crm-inbox-owner';
@@ -46,15 +47,17 @@ export class CrmInboxAccess {
   /** A list row as this viewer may get it: a teacher's names the chat by its ref (503 without
    * TEACHER_THREAD_REF_SECRET), says that a colleague holds it but not who, drops a name that is
    * only a number and masks every number in the last message's free text (its text, file type and
-   * template key). */
+   * template key). A text about a payment is not hers to read at all. */
   row(viewer: CrmViewer, row: CrmInboxRow): CrmInboxRow {
     if (!viewer.masked) return row;
+    const last = { template_key: row.last_template_key ?? null, body: row.last_preview };
+    const isHers = visibleToTeacher(last);
     return {
       ...row,
       ...ownerFor(viewer, row.assignee),
       thread: this.refs.ref(row.thread),
       display_name: teacherName(row.display_name),
-      last_preview: teacherPreview(row.last_preview),
+      last_preview: isHers ? teacherPreview(row.last_preview) : null,
       last_media_mime: teacherPreview(row.last_media_mime ?? null),
       last_template_key: teacherPreview(row.last_template_key ?? null),
     };
