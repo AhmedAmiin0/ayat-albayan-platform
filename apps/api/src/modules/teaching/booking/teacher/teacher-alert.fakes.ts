@@ -19,6 +19,8 @@ type AlertOver = {
   approved?: boolean;
   v3?: boolean;
   v4?: boolean;
+  /** null: the api has no public address, so the alert has no /join/ address to write. */
+  joinUrl?: null;
   settings?: Partial<AcademySettings>;
   rules?: Omit<FakePolicyInput, 'settings'>;
 };
@@ -47,7 +49,7 @@ export function fakeTeacherAlert(over: AlertOver = {}) {
   const links = {
     forLesson: vi.fn(async (l: { id: string }) => ({
       join: `join-${l.id}`,
-      joinUrl: `https://api.example/join/join-${l.id}`,
+      joinUrl: over.joinUrl === null ? null : `https://api.example/join/join-${l.id}`,
       meet: `meet-${l.id}`,
       report: { suffix: l.id, url: `https://app.example/teacher/report/${l.id}` },
     })),

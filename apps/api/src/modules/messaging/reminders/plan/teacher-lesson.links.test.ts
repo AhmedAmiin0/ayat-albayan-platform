@@ -42,12 +42,16 @@ describe('teacherReminderCrm with direct links (the WABA {{2}} on either driver)
     expect(line).not.toContain('/classroom/');
   });
 
-  it('our classroom without signed links (no secret, a failure): its web page, as before', () => {
+  it('our classroom without a signed address (no secret, no api address): its web page', () => {
     const page = `${ORIGIN}/classroom/L1`;
-    for (const meeting_link of [page, null]) {
-      const lesson = { ...LESSON, meeting_link };
-      const crm = teacherReminderCrm({ teacher: TEACHER, lesson, origin: ORIGIN });
-      expect(crm?.body?.[1]).toContain(`رابط الحلقة: ${page} · `);
+    const base = { teacher: TEACHER, origin: ORIGIN };
+    for (const given of [{}, { links: { ...links, joinUrl: null } }]) {
+      const room = { ...LESSON, meeting_link: page };
+      const none = { ...LESSON, meeting_link: null };
+      for (const lesson of [room, none]) {
+        const crm = teacherReminderCrm({ ...base, ...given, lesson });
+        expect(crm?.body?.[1]).toContain(`رابط الحلقة: ${page} · `);
+      }
     }
   });
 

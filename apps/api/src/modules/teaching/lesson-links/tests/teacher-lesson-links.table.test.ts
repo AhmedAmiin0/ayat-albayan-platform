@@ -19,9 +19,9 @@ const LESSON = {
 };
 const button = (template: string, suffix: string): string => template.replace('{{1}}', suffix);
 
-async function tokensOf(secret: string | null = SECRET) {
+async function tokensOf(secret: string | null = SECRET, api = 'https://api.ayatalbayan.com') {
   vi.stubEnv('WEB_ORIGIN', 'https://app.ayatalbayan.com,https://family.ayatalbayan.com');
-  vi.stubEnv('API_PUBLIC_URL', 'https://api.ayatalbayan.com');
+  vi.stubEnv('API_PUBLIC_URL', api);
   return new TeacherLessonLinks(new TeacherReportLinks(), { secret }).forLesson(LESSON);
 }
 
@@ -45,6 +45,14 @@ describe("the teacher's lesson links against the links table", () => {
     const tokens = await tokensOf();
     expect(tokens?.joinUrl).toBe(button(TEACHER_JOIN_BUTTON_URL, tokens?.join ?? '-'));
     expect(linkRowOf(tokens?.joinUrl ?? '')).toMatchObject({ app: 'staff', claimed: true });
+  });
+
+  it('no public https address of the api: none to write in a text, never this machine’s own', async () => {
+    for (const address of ['', 'http://api.ayatalbayan.com']) {
+      const tokens = await tokensOf(SECRET, address);
+      expect(tokens?.join).toHaveLength(71);
+      expect(tokens?.joinUrl).toBeNull();
+    }
   });
 
   it('the join link outlives a move of the lesson, the Meet button closes with it', async () => {

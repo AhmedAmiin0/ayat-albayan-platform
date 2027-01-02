@@ -1,6 +1,6 @@
 import { meetingLinkPath, staffMeetingLinkPath } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
-import { apiPublicOrigin } from '@/common/http/public-origin';
+import { apiLinkOrigin } from '@/common/http/public-origin';
 import {
   CLASSROOM_WEB_ORIGIN,
   FAMILY_WEB_ORIGIN,
@@ -34,11 +34,13 @@ export class MeetingLinks {
 
   /**
    * A teacher's: under the api host, whose /join/ the installed staff app claims (docs/72 Part 6).
-   * null for everyone else: until its next script that app opens /join/ for a teacher alone.
+   * null for everyone else, as an app without the newest script opens /join/ for a teacher alone,
+   * and while the api has no public address.
    */
   async staff(invitee: StaffOwner, token: string): Promise<string | null> {
-    const teacher = await this.people.isTeacher(invitee);
-    return teacher ? `${apiPublicOrigin()}${staffMeetingLinkPath(token)}` : null;
+    const origin = apiLinkOrigin();
+    const opens = origin !== null && (await this.people.isTeacher(invitee));
+    return opens ? `${origin}${staffMeetingLinkPath(token)}` : null;
   }
 
   /**

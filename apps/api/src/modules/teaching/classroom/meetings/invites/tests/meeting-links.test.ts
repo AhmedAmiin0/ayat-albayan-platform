@@ -65,6 +65,13 @@ describe('MeetingLinks for a teacher (docs/72 Part 6)', () => {
     expect(isTeacher.mock.calls).toEqual([[picked], [typed]]);
   });
 
+  it('no public address of the api: no link of their own, a typed number keeps /m/', async () => {
+    vi.stubEnv('API_PUBLIC_URL', '');
+    isTeacher.mockResolvedValue(true);
+    expect(await links(true).staff(picked, TOKEN)).toBeNull();
+    expect(await links(true).personal(typed, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
+  });
+
   it('any other staff member: no link of their own, since their app opens none', async () => {
     expect(await links(true).staff(picked, TOKEN)).toBeNull();
   });

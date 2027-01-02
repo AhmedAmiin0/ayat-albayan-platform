@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { apiPublicOrigin } from '@/common/http/public-origin';
+import { apiLinkOrigin } from '@/common/http/public-origin';
 import {
   TEACHER_LINK_CONFIG,
   TeacherReportLinks,
@@ -17,8 +17,9 @@ export interface TeacherLessonTokens {
   /**
    * GET /join/<token> as a whole address, for a text that names our classroom: the installed staff
    * app claims it, so the phone opens the room there and a browser goes on to the classroom page.
+   * null while the api has no public address: the text then names that page.
    */
-  joinUrl: string;
+  joinUrl: string | null;
   /** GET /meet/<token> (teacher_lesson_v4), its own purpose; valid until the end + 2 h. */
   meet: string;
 }
@@ -53,6 +54,7 @@ export class TeacherLessonLinks {
     const pair = { lessonId: lesson.id, teacherId: lesson.teacherId };
     const join = signTeacherJoin(secret, { ...pair, exp: movedExpiry(lesson.ends_at) });
     const meet = signTeacherMeet(secret, { ...pair, exp: joinExpiry(lesson.ends_at) });
-    return { report, join, joinUrl: `${apiPublicOrigin()}/join/${join}`, meet };
+    const origin = apiLinkOrigin();
+    return { report, join, joinUrl: origin && `${origin}/join/${join}`, meet };
   }
 }

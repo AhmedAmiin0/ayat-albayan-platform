@@ -60,8 +60,9 @@ x-shared-env: &shared-env
   # only (test = sandbox keys only). «التكاملات» lists the Stripe group (the keys, the switch). Nothing
   # takes real money until an admin saves a live key and the live webhook secret there and turns on
   # «خدمة الدفع الإلكتروني» (STRIPE_ENABLED): until then every Stripe route but the signed webhook is
-  # 404 and GET /stripe/feature says off. To switch Stripe off: delete these two lines and redeploy
-  # (docs/09). API_PUBLIC_URL is the host of the family's /pay/<token> pages.
+  # 404 and GET /stripe/feature says off. To switch Stripe off: delete the FEATURE_STRIPE line and
+  # redeploy (docs/09). API_PUBLIC_URL is the host of the family's /pay/<token> pages and of the
+  # teachers' /join/<token> links, which open the staff app: keep it.
   FEATURE_STRIPE: live
   API_PUBLIC_URL: https://api.ayatalbayan.com
 

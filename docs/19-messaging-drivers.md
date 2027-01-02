@@ -400,12 +400,10 @@ The teacher alert's CRM values are built by `teacherLessonCrm`, the teacher remi
 (both `reminders/plan/teacher-lesson.crm.ts`; the reminder read adds `students.code`), into `template_params.crm`
 beside the Meta values (the alert's {{1}}–{{3}}, the reminder's {{1}}–{{2}} and Meet code; the Meta path is
 unchanged). The reminder's line is one line for Meta (no newline, no tab, never 4 spaces in a row); its texts are
-`templates.teacherReminderCrm` / `teacherReminderCrmStudent` in ar.json; `<join>` is the lesson's own link as the
-reminders send it (Meet, the teacher's fixed link, our classroom when LiveKit runs it), else our classroom, and
-`<report>` the teacher's no-login report link for that lesson, shortened (`<API>/r/<code>`, «Teacher report link»);
-our own classroom page is shortened too (a Meet or a teacher's fixed link is sent as it is). Without the secret or
-the web origin, or when a short link fails, the long pages go (`<WEB_ORIGIN>/classroom/<id>`,
-`<WEB_ORIGIN>/teacher/report/<id>`, login required). The same one-line {{2}} goes on the crm driver and on the
+`templates.teacherReminderCrm` / `teacherReminderCrmStudent` in ar.json; `<join>` is the lesson's own link (Meet,
+the teacher's fixed link) as it is, or for our own classroom the signed `<API>/join/<token>` that the staff app
+opens (docs/72 Part 6), and `<report>` the signed-in report page. Without the secret the classroom page goes
+(`<WEB_ORIGIN>/classroom/<id>`, login required). The same one-line {{2}} goes on the crm driver and on the
 meta driver's WABA path (#622), since both send `params.crm.body` for `teacher_lesson_reminder`; an empty `buttons` sends no `buttonParams` (not even the Meet code). The old script's default
 name carries the CRM values even when it equals `meta_name` (`teacher_lesson_reminder`). A row without its `crm`
 part (queued before this change, or a value missing: no teacher name, a student without a name or code, no web
@@ -545,15 +543,16 @@ same-origin path (`/…`, not `//` or `/\`) is followed. Tokens sent before keep
 answering links already sent; `short_links` stays; the report PDF's feedback link still uses it).
 `teacher_lesson_v3` (migration `20261106001300`, UTILITY, ar, notifications line, not_submitted until the admin
 submits it): body {{1}} teacher, {{2}} students, {{3}} codes, {{4}} time in the teacher's tz, {{5}} duration,
-{{6}} the meeting link (also in the text; a platform lesson names `/classroom/<id>`, then its stored
-link as «الرابط الاحتياطي», and so do the older reminder's {{2}} and the CRM line: `withBackup`); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
+{{6}} the meeting link (also in the text; a platform lesson names our classroom alone, as the same
+`<API>/join/<token>` its button opens, and so do the older reminder's {{2}} and the CRM line); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
 «تقرير الحلقة» `https://app.ayatalbayan.com/teacher-report/{{1}}` (a button only; {{1}} = the lesson id since 2026-11-14). Definition:
 `packages/shared/src/messaging/templates/teacher-lesson-v3.ts`; a send fills each URL button from
 `template_params.buttons` by URL order. Once approved, the same-day teacher reminder and the new-student alert
 go as it (their dedup keys unchanged); until then they keep their templates with direct links.
-`GET <API>/join/:token`: a pair token (context `teacher-join|`, the lesson's end + 2 h) → 302 to the lesson's own
-room (its stored http(s) link, or `/classroom/<id>` for a platform lesson or none), only while the lesson is
-still the token's teacher's and not cancelled/moved; else the `shortLinks.notFound` page. `GET <API>/report-link/
+`GET <API>/join/:token`: a pair token (context `teacher-join|`, signed for 90 days past the planned end) → 302 to
+the lesson's own room (its stored http(s) link, or `/classroom/<id>` for a platform lesson or none), only while the
+lesson is still the token's teacher's, not cancelled/moved and not over for 2 h; else the `shortLinks.notFound` page.
+`/join/<43 characters>.meeting` is a teacher's meeting invitation: → 302 to `/m/<token>` (docs/72 Part 6). `GET <API>/report-link/
 legacy/*` (the old Vercel redirector forwards `/r/<path>` there): `teacher/report/<lessonId>` or the old Apps
 Script's `<AB-code>/<teacher name>/<…>` (the pair's lesson started in the last 24 h, else its next one today) →
 302 to that lesson's signed-in report page (`/teacher/report/<id>`, since 2026-11-14); anything else the same «invalid link» page. Rate-limited per IP a

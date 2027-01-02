@@ -29,7 +29,13 @@ const lessons: AlertLesson[] = [
   },
 ];
 const STUDENTS = [{ id: 's1', name: 'سهيلة', code: 'AB-0101' }];
-const run = async (over: { v3?: boolean; approved?: boolean; auto?: boolean }) => {
+interface Over {
+  v3?: boolean;
+  approved?: boolean;
+  auto?: boolean;
+  joinUrl?: null;
+}
+const run = async (over: Over) => {
   vi.stubEnv('WEB_ORIGIN', 'https://app.example');
   const { auto = false, ...flags } = over;
   const fake = fakeTeacherAlert({ lessons, ...flags });
@@ -66,6 +72,12 @@ describe('TeacherAlert with teacher_lesson_v3', () => {
       buttons: ['join-L1', 'L1'],
     });
     expect(JSON.stringify(rows[0]?.template_params)).not.toContain('meet.google.com');
+  });
+
+  it('no api address to send: {{6}} is our classroom page, as before', async () => {
+    const { queries } = await run({ v3: true, approved: false, auto: true, joinUrl: null });
+    const rows = (queries.queue.mock.calls[0]?.[0] ?? []) as readonly { template_params: object }[];
+    expect(rows[0]?.template_params).toMatchObject({ '6': 'https://app.example/classroom/L1' });
   });
 
   it('not approved: teacher_new_student as before, no links made', async () => {
