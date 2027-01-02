@@ -1,4 +1,5 @@
 import {
+  fieldSetter,
   reportEntryValues,
   sendChecked,
   useDraftSave,
@@ -78,10 +79,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   useEntryPhase({ report, studentProgram, values, submit, mode });
   const saveState = useEntryDraft(report, values, submit.isPending);
 
-  const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
-    setProblem(null);
-    setValues((v) => ({ ...v, [key]: value }));
-  };
+  const set = fieldSetter<FormValues>(setValues, () => setProblem(null));
   const setGrade = (rubric: Rubric, grade: Grade) =>
     set('grades', { ...values.grades, [rubric]: grade });
   // One request at a time: a second tap or Enter while pending does nothing (the guard).

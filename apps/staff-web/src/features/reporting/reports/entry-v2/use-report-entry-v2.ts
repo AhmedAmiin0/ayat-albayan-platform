@@ -1,4 +1,5 @@
 import {
+  fieldSetter,
   sendChecked,
   useDraftSave,
   useStudentForm,
@@ -87,10 +88,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
     save: (body) => api.saveDraftV2({ id: report.id, body }),
   });
 
-  const set = <K extends keyof V2Values>(key: K, value: V2Values[K]) => {
-    setProblem(null);
-    setValues((v) => ({ ...v, [key]: value }));
-  };
+  const set = fieldSetter<V2Values>(setValues, () => setProblem(null));
   const setContent = (change: (c: ReportContent) => ReportContent) => {
     setProblem(null);
     setValues((v) => ({ ...v, content: change(keep(v.content)) }));

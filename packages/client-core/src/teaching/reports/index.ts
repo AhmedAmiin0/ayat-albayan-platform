@@ -1,5 +1,6 @@
 export * from './group-report';
 export { reportEntryValues } from './entry-values';
+export { fieldSetter } from './field-setter';
 export { reportErrorCode, reportErrorWords, type ReportErrorText } from './errors';
 export { fillSlots, rangeLabel, rangeMeta, rangePages, rangeSummary, type RangeWords } from './v2-text';
 export { reportV2Lines, type ReportLine, type ReportV2Text, type ReportV2Words } from './v2-lines';

@@ -1,4 +1,5 @@
 import {
+  fieldSetter,
   reportEntryValues,
   sendChecked,
   useDraftSave,
@@ -96,10 +97,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   useEntryPhase({ report, studentProgram, values, submit, mode });
   const saveState = useEntryDraft(report, values, submit.isPending);
 
-  const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
-    setProblem(null);
-    setValues((v) => ({ ...v, [key]: value }));
-  };
+  const set = fieldSetter<FormValues>(setValues, () => setProblem(null));
   const program = values.program ?? studentProgram;
   const setGrade = (rubric: Rubric, grade: Grade) =>
     set('grades', { ...values.grades, [rubric]: grade });
