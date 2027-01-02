@@ -11,10 +11,6 @@ vi.hoisted(() => {
   process.env.FEATURE_STRIPE = 'test';
   process.env.API_PUBLIC_URL = 'https://api.test.example';
 });
-vi.mock('@/modules/finance/stripe/renewals/plan', async (load) => ({
-  ...(await load<object>()),
-  renewalInput: () => ({ tier: 'weekly', duration: 90, discount: 0 }),
-}));
 
 const PAGE = `https://api.test.example/pay/${TOKEN}`;
 /** Past midnight in Riyadh, still the day before in UTC. */

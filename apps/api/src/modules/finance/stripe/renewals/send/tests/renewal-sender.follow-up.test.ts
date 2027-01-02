@@ -14,7 +14,6 @@ import { DAY_END, senderWorld } from './sender.fakes';
 vi.hoisted(() => {
   process.env.API_PUBLIC_URL = 'https://api.test.example';
 });
-vi.mock('@/modules/finance/stripe/renewals/plan', () => ({ dayEnd: () => DAY_END }));
 
 const NOW = new Date('2027-01-02T09:00:00Z');
 const facts = renewalFacts();

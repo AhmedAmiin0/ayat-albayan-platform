@@ -21,10 +21,6 @@ vi.hoisted(() => {
   process.env.FEATURE_STRIPE = 'test';
   process.env.API_PUBLIC_URL = 'https://api.test.example';
 });
-vi.mock('@/modules/finance/stripe/renewals/plan', async (load) => ({
-  ...(await load<object>()),
-  renewalInput: () => ({ tier: 'weekly', duration: 90, discount: 0 }),
-}));
 
 describe('the payment of a renewal link', () => {
   let app: NestFastifyApplication;

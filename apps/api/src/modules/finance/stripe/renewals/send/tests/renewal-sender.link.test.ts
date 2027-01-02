@@ -17,10 +17,6 @@ import { DAY_END, MAKER, senderWorld } from './sender.fakes';
 vi.hoisted(() => {
   process.env.API_PUBLIC_URL = 'https://api.test.example';
 });
-vi.mock('@/modules/finance/stripe/renewals/plan', () => ({
-  dayEnd: (tz: string, now: Date) =>
-    tz === 'Asia/Riyadh' && now.toISOString().startsWith('2027-01-02') ? DAY_END : 'wrong',
-}));
 
 const NOW = new Date('2027-01-02T09:00:00Z');
 const row = renewalRow();

@@ -5,9 +5,8 @@ import {
   renewalRow,
   SAUDI_QUOTE,
 } from '@/modules/finance/stripe/testing/renewal.fakes';
-import { DAY_END, senderWorld } from './sender.fakes';
+import { senderWorld } from './sender.fakes';
 
-vi.mock('@/modules/finance/stripe/renewals/plan', () => ({ dayEnd: () => DAY_END }));
 
 const NOW = new Date('2027-01-02T09:00:00Z');
 const row = renewalRow();
