@@ -66,9 +66,13 @@ when it is installed, a staff link opens the staff app, a shared link always ope
   own join holds (most reminders come an hour ahead). The app says when the room opens, asks again at
   that time while its screen is in front, and lets the teacher in; an app whose script does not read
   the field opens that page in a browser tab.
-- **A link screen acts once, and only in front.** Left under another screen it opens nothing; a reader
-  who leaves while the join is on its way stays where they went. No answer (no connection, a 5xx) says
-  the lesson could not be opened and offers to try again; only the api's refusal calls a link old.
+- **A link screen acts once, and only in front.** Another screen of the app above it (an answered
+  call's room, a chat, another link) uses it up: it opens nothing any more, and uncovered it is the
+  reader's landing. The phone's background and lock screen cover nothing: a waiting teacher is let in
+  on return. A reader who leaves while the join is on its way stays where they went. The link pressed
+  again, or its reader back in the app, asks again about a room that did not open. No answer (no
+  connection, a 5xx) says the lesson or the meeting could not be opened and offers to try again; only
+  the api's refusal calls a lesson's link old, or opens a meeting's web page.
 - **An invited teacher's meeting link** is `<API>/join/<key>.meeting`. For a teacher picked from the
   staff (a link and a text to copy, beside the notification) the key is the meeting's id: it opens
   nothing without a staff sign-in, so the table keeps no token for them and a forwarded link gives
