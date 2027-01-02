@@ -20,6 +20,7 @@ const list = {
       text: 'نص الرسالة',
     },
   ],
+  total: 1,
 };
 
 describe('renewalPreviewQuery', () => {
