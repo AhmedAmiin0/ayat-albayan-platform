@@ -29,3 +29,18 @@ export function meetingLinkOf(url: string): MeetingLink | null {
   const ids = { meetingId: valueOf(query, 'm'), studentId: valueOf(query, 's') };
   return { token: token.data, ref: portalMeetingRefSchema.safeParse(ids).data ?? null };
 }
+
+/**
+ * A staff member's own way into a meeting, under the api host, whose /join/ the staff app claims.
+ * The mark gives it a join token's shape: an installed app that knows no meetings then asks
+ * teacherJoinRoutes.target about it and is sent to the meeting's web page.
+ */
+const STAFF_MARK = '.meeting';
+
+export const staffMeetingLinkPath = (token: string): string => `/join/${token}${STAFF_MARK}`;
+
+/** The meeting's token in that link's last segment; null for a lesson's join token. */
+export function staffMeetingTokenOf(segment: string): string | null {
+  if (!segment.endsWith(STAFF_MARK)) return null;
+  return meetingLinkToken.safeParse(segment.slice(0, -STAFF_MARK.length)).data ?? null;
+}

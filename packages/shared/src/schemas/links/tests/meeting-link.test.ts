@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { claimedRows, linkRowOf } from '../link-match';
-import { meetingLinkOf, meetingLinkPath, meetingLinkToken } from '../meeting-link';
+import {
+  meetingLinkOf,
+  meetingLinkPath,
+  meetingLinkToken,
+  staffMeetingLinkPath,
+  staffMeetingTokenOf,
+} from '../meeting-link';
+import { teacherJoinTokenSchema } from '../teacher-join.schemas';
 
 const TOKEN = 'Ab_-0123456789012345678901234567890123456789'.slice(0, 43);
 const M = '33333333-3333-4333-8333-333333333333';
@@ -49,5 +56,35 @@ describe('a family’s meeting link /join/<token>?m=…&s=…', () => {
     expect(meetingLinkOf(`${HOST}/lesson/${TOKEN}?m=${M}&s=${S}`)).toBeNull();
     expect(meetingLinkOf(`${HOST}/join/${TOKEN}/more?m=${M}&s=${S}`)).toBeNull();
     expect(meetingLinkOf('')).toBeNull();
+  });
+});
+
+describe('a staff member’s meeting link /join/<token>.meeting', () => {
+  const STAFF_HOST = 'https://api.ayatalbayan.com';
+  const segment = staffMeetingLinkPath(TOKEN).slice('/join/'.length);
+
+  it('is built and read back by one shape, on a link the staff app claims', () => {
+    expect(staffMeetingLinkPath(TOKEN)).toBe(`/join/${TOKEN}.meeting`);
+    expect(staffMeetingTokenOf(segment)).toBe(TOKEN);
+    const row = linkRowOf(`${STAFF_HOST}${staffMeetingLinkPath(TOKEN)}`);
+    expect(claimedRows('staff')).toContainEqual(row);
+  });
+
+  it('passes for a join token, so an app that knows no meetings asks the api about it', () => {
+    expect(teacherJoinTokenSchema.safeParse(segment).success).toBe(true);
+  });
+
+  it.each([
+    ['a lesson’s signed join token', `${'a'.repeat(48)}.${'b'.repeat(22)}`],
+    ['the bare token', TOKEN],
+    ['42 characters', `${TOKEN.slice(1)}.meeting`],
+    ['44 characters', `${TOKEN}a.meeting`],
+    ['a character outside base64url', `${TOKEN.slice(1)}/.meeting`],
+    ['something after the mark', `${TOKEN}.meetings`],
+    ['a second mark', `${TOKEN}.meeting.meeting`],
+    ['a line break', `${TOKEN}.meeting\n`],
+    ['nothing', ''],
+  ])('%s is no meeting', (_name, other) => {
+    expect(staffMeetingTokenOf(other)).toBeNull();
   });
 });
