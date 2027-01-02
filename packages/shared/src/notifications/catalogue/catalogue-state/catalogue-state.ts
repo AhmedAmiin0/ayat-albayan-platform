@@ -26,11 +26,11 @@ export interface CatalogueInputs {
   classroom?: boolean;
 }
 
-/** The row's own switch: the effective rule when known, else today's legacy switch. */
+/** The row's own switch: the effective rule when known, else its legacy switch or default. */
 function rowOn(entry: NotificationEntry, inputs: CatalogueInputs): boolean {
   const rule = inputs.rules?.get(entry.key);
   if (rule) return rule.enabled;
-  return !entry.rowSwitch || entry.rowSwitch.isOn(inputs.settings);
+  return entry.rowSwitch?.isOn(inputs.settings) ?? entry.defaults.enabled;
 }
 
 /**

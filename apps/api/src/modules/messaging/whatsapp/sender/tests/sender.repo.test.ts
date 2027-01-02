@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { MessagesRepo } from '@/modules/messaging/whatsapp/messages/messages.repo';
-import { AUTOMATIC_KEYS } from '@/modules/messaging/whatsapp/sender/send-stale';
+import { AUTOMATIC_KEYS } from '@/modules/messaging/whatsapp/sender/automatic';
 import { dueMessage } from '@/modules/messaging/whatsapp/sender/sender.fakes';
 import { SenderRepo } from '@/modules/messaging/whatsapp/sender/sender.repo';
 

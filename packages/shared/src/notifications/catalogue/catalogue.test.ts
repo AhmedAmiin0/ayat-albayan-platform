@@ -46,8 +46,23 @@ describe('NOTIFICATION_CATALOGUE matches today', () => {
     for (const e of NOTIFICATION_CATALOGUE) {
       if ('rowSwitch' in e)
         expect(e.rowSwitch.isOn(SETTING_DEFAULTS), e.key).toBe(e.defaults.enabled);
-      else expect(e.defaults.enabled, e.key).toBe(true);
+      else expect(e.defaults.enabled, e.key).toBe(e.key !== 'package_renewal');
     }
+  });
+
+  it('the package renewal goes to the family on WhatsApp and is off until an admin turns it on', () => {
+    const entry = notificationEntry('package_renewal');
+    expect(entry).toMatchObject({
+      audience: 'guardian',
+      channels: ['whatsapp'],
+      templates: ['academy_package_renewal_link_v1', 'package_finished'],
+      automatic: true,
+      manual: false,
+      locked: false,
+      defaults: { enabled: false },
+    });
+    expect(entry.rowSwitch).toBeUndefined();
+    expect(entry.timing).toBeUndefined();
   });
 
   it('automatic = the sender’s AUTOMATIC_KEYS rows (reminders, join link, follow-ups, renewal, rating)', () => {
@@ -60,6 +75,7 @@ describe('NOTIFICATION_CATALOGUE matches today', () => {
       'renewal_due',
       'follow_up_slots',
       'lesson_rating',
+      'package_renewal',
     ]);
   });
 

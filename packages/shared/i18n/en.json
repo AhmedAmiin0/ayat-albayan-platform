@@ -4394,6 +4394,8 @@
       "lesson_cancelled": "Lesson cancelled",
       "course_paused": "Lessons paused",
       "course_resumed": "Lessons resumed",
+      "academy_package_renewal_link_v1": "Package renewal with a payment link",
+      "package_finished": "Package finished",
       "trial_reschedule": "Reschedule the trial lesson",
       "free_trial_invite": "Free trial lesson invitation",
       "welcome_greeting": "Welcome message",
@@ -4833,7 +4835,7 @@
       "notNow": "This message can no longer be sent from WhatsApp. Refresh the chat."
     },
     "retryRefusal": {
-      "stale": "This message no longer fits: the lesson time changed or it was cancelled",
+      "stale": "This message no longer fits",
       "uncertain_checking": "The message may have arrived, and we are checking it now. Try again in a few minutes"
     }
   },
@@ -8446,6 +8448,10 @@
         "name": "Lesson rating buttons",
         "trigger": "After the lesson ends"
       },
+      "package_renewal": {
+        "name": "Package finished: renewal link",
+        "trigger": "When a package's lessons are finished, once per package. Switched on from the website after reading the list"
+      },
       "lesson_join_link_manual": {
         "name": "Join link by hand",
         "trigger": "When a staff member sends it from the lesson page"
@@ -10253,6 +10259,48 @@
       "renewal_overlaps_current": "This student has a package that has not ended, so a new one cannot start before it. If it is unpaid, choose «Pay this package»; otherwise keep today's date.",
       "used_before_on_renewal": "A renewal carries no lessons used before. If the student has an unpaid package, choose «Pay this package»; otherwise set the used lessons to zero.",
       "generic": "Could not create the link; try again."
+    },
+    "auto": {
+      "noticeTitle": "A renewal needs your follow-up",
+      "why": {
+        "price": "finished; check the renewal price before a link is sent",
+        "owes": "finished with money still owed, so no renewal link was sent",
+        "unpaid_package": "finished; the next package is not paid yet",
+        "paused": "finished during a pause, so the renewal message does not go by itself",
+        "maybe_written": "finished; a renewal message went to this family without a readable name, check the chat",
+        "opted_out": "finished; the family asked to stop messages",
+        "lesson_open": "finished; the last lesson is not confirmed yet",
+        "not_ready": "finished; the payment link could not be made or sent",
+        "not_delivered": "finished; the renewal message is not confirmed as delivered",
+        "no_answer": "finished; the family has not answered yet",
+        "sent_file": "finished; the family sent a photo or file that may be a receipt, check the chat",
+        "sent_voice": "finished; the family answered with a voice note, check the chat",
+        "says_paid": "finished; the family says it has paid, check the chat",
+        "said_no": "finished; the family answered that it does not want to renew, check the chat",
+        "in_talk": "finished; you are already talking with the family, so the link will not go by itself",
+        "came_back": "got a lesson back after it had finished, check the chat",
+        "part_paid": "part of the new package was paid another way, so the payment link was closed",
+        "unpaid": "the payment link ended unpaid",
+        "pay_failed": "the family tried to pay and the payment page did not open"
+      },
+      "preview": {
+        "title": "Before you switch it on: who gets the message",
+        "intro": "Packages that finished in the last 30 days and what the platform would have done. Nobody whose package finished before you switch it on gets anything.",
+        "send": "Gets the message",
+        "renewed": "Already renewed",
+        "left": "The student left",
+        "already_written": "Already written to",
+        "lastPrice": "Last price",
+        "newPrice": "Renewal price",
+        "text": "Message text",
+        "empty": "No package finished in the last 30 days",
+        "problems": {
+          "payments_off": "Online payment is off",
+          "link_template": "The renewal template is not approved or its blanks changed",
+          "finished_template": "The finished template is not approved or its blanks changed",
+          "messages_off": "Sending or automatic messages are off"
+        }
+      }
     },
     "web": {
       "agreed": "Agreed amount",

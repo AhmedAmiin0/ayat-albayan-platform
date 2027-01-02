@@ -43,6 +43,13 @@ describe('entryView with the effective rules (docs/23b)', () => {
     expect(view('lesson_reminder_24h', { settings, rules: rulesOf({ lesson_reminder_24h: { enabled: true } }, settings) }).blocker).toBeNull();
   });
 
+  it('a row without a switch of its own is as its default says while its rule is not known', () => {
+    expect(view('package_renewal')).toMatchObject({ state: 'off', blocker: 'row_off' });
+    expect(view('lesson_reminder')).toMatchObject({ state: 'on', blocker: null });
+    const rules = rulesOf({ package_renewal: { enabled: true } });
+    expect(view('package_renewal', { rules })).toMatchObject({ state: 'on', blocker: null });
+  });
+
   it('classroom_off holds only lesson_join_link, after row_off and before the template', () => {
     expect(view('lesson_join_link', { classroom: false }).blocker).toBe('classroom_off');
     expect(view('lesson_reminder', { classroom: false }).blocker).toBeNull();

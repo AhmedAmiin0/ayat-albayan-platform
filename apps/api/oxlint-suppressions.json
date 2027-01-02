@@ -1622,7 +1622,7 @@
   },
   "src/modules/finance/subscriptions/alerts/alerts.repo.ts": {
     "stylistic/max-len": {
-      "count": 5
+      "count": 3
     },
     "ab/module-boundaries": {
       "count": 1
@@ -4102,10 +4102,10 @@
   },
   "src/modules/messaging/whatsapp/sender/send-stale.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     },
     "ab/module-boundaries": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/messaging/whatsapp/sender/sender.due.ts": {
