@@ -3,7 +3,7 @@ import { fillSlots } from '../v2-text';
 import type { NameForms, NameWords } from './step-text.types';
 
 /** One name alone, two joined by «and», more as a list. */
-export function nameList(names: readonly string[], { pair, separator }: NameWords): string {
+function nameList(names: readonly string[], { pair, separator }: NameWords): string {
   const [first = '', second = ''] = names;
   return names.length === 2 ? fillSlots(pair, { first, second }) : names.join(separator);
 }
