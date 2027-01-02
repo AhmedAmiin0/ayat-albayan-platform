@@ -2,20 +2,20 @@ import { teacherConfirmed, type StaffTree } from '@ab/client-core';
 import { isRunningLesson } from '@ab/shared';
 import { View } from 'react-native';
 import { t, StatusChip, useNow } from '@ab/mobile-kit';
-import { missingReportChip } from '@/core/lib/reports';
+import { heldReportChip } from '@/core/lib/reports';
 import { LessonStatusChip } from '@/core/ui/feedback/LessonStatusChip';
 import { Tag } from '@/calendar/agenda/Tag';
 import type { DetailsLesson } from './details-text';
 
-/** R-SCH-09/10/11 tags; the teacher's attendance confirmation never changes status (docs/46 C4). */
 interface DetailsHeadProps {
   lesson: DetailsLesson;
   role: StaffTree;
 }
 
+/** R-SCH-09/10/11 tags; the teacher's attendance confirmation never changes status (docs/46 C4). */
 export function DetailsHead({ lesson, role }: DetailsHeadProps) {
   const now = useNow();
-  const left = role === 'teacher' ? missingReportChip(lesson) : null;
+  const left = role === 'teacher' ? heldReportChip(lesson) : null;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
       {left ? <StatusChip {...left} /> : <LessonStatusChip status={lesson.status} full />}

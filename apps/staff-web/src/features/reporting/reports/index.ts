@@ -20,6 +20,6 @@ export { StudentReportsBody, type StudentReportsBodyProps } from './history/Stud
 export { TeacherReportLinkPage } from './link/TeacherReportLinkPage';
 export { reportFormSearch } from './report-search.schemas';
 export { linkLessonId } from './link/link-lesson';
-export { missingReport, missingReportChip } from './missing-report';
+export { heldReportChip, missingReport, missingReportChip } from './missing-report';
 export { REPORT_STAGE_LABEL, reportFormHref, reportHistoryHref, reportOpen } from './paths';
 export { RowWindow } from './send/WindowLines';

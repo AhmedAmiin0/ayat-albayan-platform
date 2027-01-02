@@ -35,6 +35,24 @@ const waiting = held.students[1]?.id ?? '';
 const LEFT = `بقي تقرير: ${jana.name}`;
 const HELD = t.enums.lessonStatus.completed;
 
+test.each(['day', 'week'] as const)(
+  'her %s: held with no report yet names both',
+  async (period) => {
+    const none = { ...held, students: held.students.map((s) => ({ ...s, report: null })) };
+    mockApi.onRead(({ path }) =>
+      Promise.resolve(path.startsWith('/teachers/me/lessons') ? [none] : []),
+    );
+    await open(period);
+    const both = new RegExp(`بقي تقرير: ${yusuf.name}، ${jana.name}`);
+    const found = {
+      day: () => screen.findByText(both),
+      week: () => screen.findByRole('button', { name: both }),
+    };
+    expect(await found[period]()).toBeTruthy();
+    expect(screen.queryByText(HELD)).toBeNull();
+  },
+);
+
 async function open(period: SchedulePeriod) {
   teacherScheduleView.setState({ period });
   await renderWithQuery(<TeacherScheduleScreen />);

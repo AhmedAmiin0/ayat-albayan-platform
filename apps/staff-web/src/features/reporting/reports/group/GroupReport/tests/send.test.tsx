@@ -66,6 +66,8 @@ describe('sending the reports of a lesson with two students', () => {
     fireEvent.click(screen.getByRole('button', { name: g.leave.stay }));
     await waitFor(() => expect(dialog()).toBeNull());
     expect(shown()).toBe(form('آية'));
+    const heading = screen.getByRole('heading', { level: 2, name: form('آية') });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
   });
 
   it('«later» leaves at once', async () => {

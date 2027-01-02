@@ -18,11 +18,14 @@ interface LessonWord {
 
 type NamedLesson = Parameters<typeof missingReport.left>[0];
 
-/** The word in place of the lesson's own status; null while nobody is singled out. */
-export function missingReportChip(lesson: NamedLesson): LessonWord | null {
-  const label = missingReport.left(lesson);
-  return label === null ? null : { label, tone: 'act', glyph: 'half' };
-}
+const chip = (label: string | null): LessonWord | null =>
+  label === null ? null : { label, tone: 'act', glyph: 'half' };
+
+/** In place of «write» or «continue»; null while nobody is singled out. */
+export const missingReportChip = (lesson: NamedLesson) => chip(missingReport.left(lesson));
+
+/** In place of the lesson's status in her schedule, which says «held» with reports missing. */
+export const heldReportChip = (lesson: NamedLesson) => chip(missingReport.held(lesson));
 
 type TargetLesson = Pick<SeatedLesson<{ id: string }>, 'status' | 'students'> & { id: string };
 

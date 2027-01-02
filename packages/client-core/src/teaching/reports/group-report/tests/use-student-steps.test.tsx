@@ -60,6 +60,17 @@ describe('useStudentSteps', () => {
     expect(result.current.asks).toBe(false);
   });
 
+  it('the open student taken off the lesson: another form shows, never an empty page', () => {
+    const all = [entry('a'), entry('b'), entry('c')];
+    const { result, rerender } = renderHook(
+      ({ entries }) => useStudentSteps({ entries, asked: 'b' }),
+      { initialProps: { entries: all } },
+    );
+    expect(result.current.current).toBe('b');
+    rerender({ entries: [entry('a'), entry('c')] });
+    expect(result.current.current).toBe('a');
+  });
+
   it('«write it now» opens the one who is missing', () => {
     const { result } = open([entry('a', 'submitted'), entry('b')], 'a');
     act(() => result.current.writeMissing());

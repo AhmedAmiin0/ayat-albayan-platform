@@ -9,8 +9,11 @@ export const missingReport = missingReportWords(() => ({
   separator: t.common.listSeparator,
 }));
 
-/** The chip in place of the lesson's own status; null while nobody is singled out. */
-export function missingReportChip(lesson: LessonView): LessonStatusChip | null {
-  const label = missingReport.left(lesson);
-  return label === null ? null : { tone: 'act', glyph: 'half', label };
-}
+const chip = (label: string | null): LessonStatusChip | null =>
+  label === null ? null : { tone: 'act', glyph: 'half', label };
+
+/** In place of «write» or «continue»; null while nobody is singled out. */
+export const missingReportChip = (lesson: LessonView) => chip(missingReport.left(lesson));
+
+/** In place of the lesson's status in her schedule, which says «held» with reports missing. */
+export const heldReportChip = (lesson: LessonView) => chip(missingReport.held(lesson));

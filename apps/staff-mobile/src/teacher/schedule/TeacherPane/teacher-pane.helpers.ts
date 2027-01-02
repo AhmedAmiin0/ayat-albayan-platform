@@ -1,7 +1,7 @@
 import type { LessonView } from '@ab/schedule';
 import { teacherName } from '@ab/schedule';
 import { locale } from '@ab/mobile-kit';
-import { missingReportChip } from '@/core/lib/reports';
+import { heldReportChip } from '@/core/lib/reports';
 import { calendarProps } from '@/calendar';
 import type { TeacherPaneProps } from './TeacherPane.types';
 
@@ -14,5 +14,5 @@ export const ownCalendar = (s: TeacherPaneProps['s']) =>
     read: s.lessons,
     lessons: s.shown,
     teacher: ownName,
-    word: missingReportChip,
+    word: heldReportChip,
   });

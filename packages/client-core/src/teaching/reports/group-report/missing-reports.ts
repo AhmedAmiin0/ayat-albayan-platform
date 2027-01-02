@@ -1,4 +1,4 @@
-import { isClosedLesson } from '@ab/schedule';
+import { isClosedLesson, isOpenLesson } from '@ab/schedule';
 import { fillSlots } from '../v2-text';
 import type {
   MissingReportText,
@@ -19,6 +19,19 @@ export function missingReports<S extends ReportSeat>(lesson: SeatedLesson<S>): S
   return started ? lesson.students.filter((s) => !isSent(s)) : [];
 }
 
+const isGroup = (lesson: SeatedLesson<ReportSeat>): boolean => lesson.students.length > 1;
+const isHeld = ({ status }: SeatedLesson<ReportSeat>): boolean =>
+  !isOpenLesson(status) && !isClosedLesson(status);
+
+/**
+ * Everybody missing in a lesson with several students whose status already says it was held: a
+ * lesson is settled by the clock too, before any report is sent.
+ */
+function missingOnceHeld<S extends ReportSeat>(lesson: SeatedLesson<S>): S[] {
+  const settled = isGroup(lesson) && isHeld(lesson);
+  return settled ? lesson.students.filter((s) => !isSent(s)) : missingReports(lesson);
+}
+
 /** Whose form the lesson's one report button opens; undefined lets the form choose. */
 export const reportStudentId = (lesson: SeatedLesson<ReportSeat>): string | undefined =>
   missingReports(lesson)[0]?.id;
@@ -26,11 +39,13 @@ export const reportStudentId = (lesson: SeatedLesson<ReportSeat>): string | unde
 /** `text` is read on every call: the bundle may be switched. */
 export function missingReportWords(text: () => MissingReportText): MissingReportWords {
   const names = (lesson: SeatedLesson<NamedSeat>) => missingReports(lesson).map((s) => s.name);
+  const line = (seats: readonly NamedSeat[]) => {
+    const waiting = seats.map((s) => s.name).join(text().separator);
+    return waiting ? fillSlots(text().left, { names: waiting }) : null;
+  };
   return {
-    left: (lesson) => {
-      const waiting = names(lesson).join(text().separator);
-      return waiting ? fillSlots(text().left, { names: waiting }) : null;
-    },
+    left: (lesson) => line(missingReports(lesson)),
+    held: (lesson) => line(missingOnceHeld(lesson)),
     write: (lesson) => {
       const [name] = names(lesson);
       return name ? fillSlots(text().write, { name }) : null;

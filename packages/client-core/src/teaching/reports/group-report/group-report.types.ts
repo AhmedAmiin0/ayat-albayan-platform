@@ -66,10 +66,12 @@ export interface MissingReportText {
   separator: string;
 }
 
-/** Both are null unless one student's report is sent and another's is not. */
+/** `left` and `write` are null unless one student's report is sent and another's is not. */
 export interface MissingReportWords {
   left: (lesson: SeatedLesson<NamedSeat>) => string | null;
   write: (lesson: SeatedLesson<NamedSeat>) => string | null;
+  /** In place of a status that says «held»: also while no report at all is sent. */
+  held: (lesson: SeatedLesson<NamedSeat>) => string | null;
 }
 
 /** `t.reports.group` and the list separator. */

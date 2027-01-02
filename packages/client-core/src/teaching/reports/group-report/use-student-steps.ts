@@ -34,7 +34,8 @@ export function useStudentSteps({ entries, asked }: StudentStepsInput): StudentS
   };
   return {
     steps,
-    current: open.current,
+    // The open student may have been taken off the lesson since: never an empty page.
+    current: firstStep(steps, open.current)?.id,
     sentCount: steps.length - missing.length,
     missing,
     notice: open.notice,

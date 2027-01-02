@@ -60,8 +60,11 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
     mockApi.reset('read');
   });
 
-  it('one of two reports sent: the block names who is left, not «held»', async () => {
-    const report = { id: 'r', status: 'submitted' as const };
+  it.each([
+    ['none', null, /بقي تقرير: .*آية/],
+    ['one', { id: 'r', status: 'submitted' as const }, /بقي تقرير: آية/],
+  ])('%s of two reports sent: the block names who is left, not «held»', async (...args) => {
+    const [, report, left] = args;
     const students = [
       { ...SUHAILA, id: 's-1', report },
       { ...SUHAILA, id: 's-2', name: 'آية', report: null },
@@ -70,7 +73,7 @@ describe('«جدولي» — my week (R-TCH-03, R-SCH-08)', () => {
     mockApi.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : [held]));
     renderWithClient(<MyWeek />);
     const grid = await screen.findByTestId('calendar-week');
-    expect(within(grid).getByRole('button', { name: /بقي تقرير: آية/ })).toBeTruthy();
+    expect(within(grid).getByRole('button', { name: left })).toBeTruthy();
   });
 
   it('this Riyadh week from my own lessons; a lesson opens my lesson card', async () => {

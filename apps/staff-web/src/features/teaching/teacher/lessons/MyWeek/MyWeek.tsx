@@ -1,6 +1,6 @@
 import { Cartouche, Drawer, EmptyState, PageHead, t, Toast } from '@ab/web-kit';
 import { LessonWeek, PeriodSteps, studentNames, ViewState } from '@/features/teaching/schedule';
-import { missingReportChip } from '@/features/reporting/reports';
+import { heldReportChip } from '@/features/reporting/reports';
 import { LoadRetry } from '@/features/teaching/teacher/LoadRetry';
 import { TeacherLessonCard } from '@/features/teaching/teacher/lessons/TeacherLessonCard';
 import type { MyWeekProps } from './MyWeek.types';
@@ -38,7 +38,7 @@ export function MyWeek(props: MyWeekProps) {
             lessons={w.lessons.data ?? []}
             date={w.week}
             now={w.now}
-            word={missingReportChip}
+            word={heldReportChip}
             onOpen={w.openLesson}
             onDay={w.openDay}
           />

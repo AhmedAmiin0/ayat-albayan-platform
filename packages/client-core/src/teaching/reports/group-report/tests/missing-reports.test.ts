@@ -52,6 +52,18 @@ describe('missingReportWords: the lesson’s own words while somebody waits', ()
     expect(words.write(named(SENT, null, DRAFT))).toBe('write S-2');
   });
 
+  it('held: a lesson already counted as held names everybody missing, from 0 of 2 on', () => {
+    expect(words.held(named(null, null))).toBe('left: S-1, S-2');
+    expect(words.held(named(SENT, null))).toBe('left: S-2');
+    expect(words.held(named(SENT, SENT))).toBeNull();
+  });
+
+  it('held: one still ahead or under way, one student alone and a cancelled one keep their status', () => {
+    expect(words.held({ ...named(null, null), status: 'scheduled' })).toBeNull();
+    expect(words.held({ ...named(null, null), status: 'cancelled_by_admin' })).toBeNull();
+    expect(words.held(named(null))).toBeNull();
+  });
+
   it('null for 0 of 2 and 2 of 2, so the usual words stay', () => {
     expect(words.left(named(null, null))).toBeNull();
     expect(words.write(named(SENT, SENT))).toBeNull();
