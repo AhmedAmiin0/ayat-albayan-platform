@@ -27,6 +27,8 @@ export interface OutboundRow {
   leads: { name: string | null } | null;
   /** Who wrote it and where it left: a window refusal holds only a staff chat text. */
   line: Tables<'messages'>['line'];
+  /** What queued it (with created_by null: which job); a renewal's failure is its job's affair. */
+  dedup_key: string | null;
   created_by: string | null;
   sent_by_teacher_id: string | null;
   interactive_payload: Json | null;
