@@ -62,7 +62,7 @@ describe('TeacherAlert with teacher_lesson_v3', () => {
     const { queries } = await run({ v3: true, approved: false, auto: true });
     const rows = (queries.queue.mock.calls[0]?.[0] ?? []) as readonly { template_params: object }[];
     expect(rows[0]?.template_params).toMatchObject({
-      '6': 'https://app.example/classroom/L1',
+      '6': 'https://api.example/join/join-L1',
       buttons: ['join-L1', 'L1'],
     });
     expect(JSON.stringify(rows[0]?.template_params)).not.toContain('meet.google.com');

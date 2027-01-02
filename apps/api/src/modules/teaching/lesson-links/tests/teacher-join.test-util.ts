@@ -1,0 +1,48 @@
+import { vi } from 'vitest';
+import { TeacherJoin } from '@/modules/teaching/lesson-links/join.service';
+import { movedExpiry, signTeacherJoin } from '@/modules/teaching/lesson-links/join-token';
+import type { LessonLinksRepo } from '@/modules/teaching/lesson-links/lesson-links.repo';
+import type { LessonLinksSettings } from '@/modules/teaching/lesson-links/lesson-links.settings';
+
+const SECRET = 's'.repeat(40);
+export const LESSON_ID = '00000000-0000-4000-8000-0000000000d1';
+export const ORIGIN = 'https://app.ayatalbayan.com';
+const TEACHER_ID = '00000000-0000-4000-8000-0000000000b1';
+const PROFILE_ID = '00000000-0000-4000-8000-0000000000a1';
+
+/** A lesson of 12:00 to 12:30 in our classroom, as the join link reads it. */
+const LESSON = {
+  ...{ id: LESSON_ID, teacher_id: TEACHER_ID, status: 'confirmed', package: null },
+  ...{ starts_at: '2026-11-06T12:00:00Z', ends_at: '2026-11-06T12:30:00Z' },
+  ...{ meeting_link: null, meeting_mode: 'platform', room_opened_at: null },
+};
+
+/** The link as it was sent, for the lesson's first time. */
+export const SENT = signTeacherJoin(SECRET, {
+  ...{ lessonId: LESSON_ID, teacherId: TEACHER_ID },
+  exp: movedExpiry(LESSON.ends_at),
+});
+
+/** TeacherJoin over the lesson as it stands now; `over` is what changed since the link was sent. */
+export function joinOf(over: Partial<Record<keyof typeof LESSON, string | null>> = {}) {
+  vi.stubEnv('WEB_ORIGIN', `${ORIGIN},https://family.ayatalbayan.com`);
+  const lesson = { ...LESSON, ...over };
+  const repo = {
+    joinLesson: vi.fn().mockResolvedValue(lesson),
+    roomTimes: vi.fn().mockResolvedValue(lesson),
+  };
+  const switches = { meeting_link_auto: false, trial_lessons_platform: false };
+  const settings = { read: () => Promise.resolve(switches) };
+  const join = new TeacherJoin(
+    repo as unknown as LessonLinksRepo,
+    settings as unknown as LessonLinksSettings,
+    { secret: SECRET },
+    { idByProfile: () => Promise.resolve(TEACHER_ID) },
+  );
+  return {
+    repo,
+    browser: (at: string, token = SENT) => join.target(token, new Date(at)),
+    app: (at: string, token = SENT) =>
+      join.forTeacher({ token, profileId: PROFILE_ID }, new Date(at)),
+  };
+}

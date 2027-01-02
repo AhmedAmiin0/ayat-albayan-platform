@@ -111,17 +111,26 @@ interface TeacherReminderInput {
 /** The teacher's signed links of one lesson (lesson-links, no short links). */
 export type TeacherLinks = TeacherLessonTokens;
 
-/** <join>: the lesson's own link (Meet, a fixed link, our classroom), else our classroom. */
-export const ownJoin = (
+/**
+ * <join>: the lesson's own link (Meet, a fixed link) as it is. Our classroom, also of a lesson
+ * with no link, goes as the signed link the installed staff app opens (docs/72 Part 6); its web
+ * page when there are no signed links.
+ */
+export function ownJoin(
   lesson: { id: string; meeting_link: string | null },
   origin: string,
-): string => lesson.meeting_link?.trim() || classroomUrl(origin, lesson.id);
+  links?: TeacherLinks,
+): string {
+  const page = classroomUrl(origin, lesson.id);
+  const own = lesson.meeting_link?.trim() || page;
+  return own === page ? (links?.joinUrl ?? page) : own;
+}
 
 /** <join> and <report>: the lesson's own link, and the signed-in portal report page. */
 function lineLinks(input: TeacherReminderInput): { join: string; report: string } {
   const { origin, links, lesson } = input;
   const report = links?.report.url ?? teacherReportUrl(origin, lesson.id);
-  return { join: ownJoin(lesson, origin), report };
+  return { join: ownJoin(lesson, origin, links), report };
 }
 
 /** Direct links, no short links; null when a value is missing (Meta values only). */

@@ -41,7 +41,7 @@ const url = (t = token) => `/teacher/join-links/${t}`;
 
 describe('GET /teacher/join-links/:token (the staff app)', () => {
   let app: NestFastifyApplication;
-  const repo = { joinLesson: vi.fn() };
+  const repo = { joinLesson: vi.fn(), roomTimes: vi.fn() };
   const teachers = { idByProfile: vi.fn() };
   const get = (who: string | null, path = url()) =>
     app.inject({
@@ -75,6 +75,7 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
   });
   beforeEach(() => {
     repo.joinLesson.mockResolvedValue(row());
+    repo.roomTimes.mockResolvedValue({ starts_at: new Date().toISOString(), ends_at: ENDS });
     teachers.idByProfile.mockImplementation(async (id: string) =>
       id === USERS.teacher?.id ? T : 'tX',
     );
@@ -95,6 +96,24 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
       lesson_id: LESSON,
       url: null,
     });
+  });
+
+  it('200 the classroom page, outside the app, while the room is not open yet', async () => {
+    repo.joinLesson.mockResolvedValue(row({ meeting_mode: 'platform' }));
+    const starts_at = new Date(Date.now() + 40 * 60_000).toISOString();
+    repo.roomTimes.mockResolvedValue({ starts_at, ends_at: ENDS });
+    const page = `https://app.ayatalbayan.com/classroom/${LESSON}`;
+    expect((await get('teacher')).json()).toEqual({
+      ...{ where: 'external', lesson_id: LESSON, url: page },
+    });
+  });
+
+  it('200 the meeting page for a meeting link, asked by an app that knows no meetings', async () => {
+    const meeting = 'm'.repeat(43);
+    const res = await get('teacher', url(`${meeting}.meeting`));
+    const page = `https://app.ayatalbayan.com/m/${meeting}`;
+    expect([res.statusCode, res.json()]).toMatchObject([200, { where: 'external', url: page }]);
+    expect((await get('guardian', url(`${meeting}.meeting`))).statusCode).toBe(403);
   });
 
   it('the same 404 for a foreign, forged, unknown or cancelled lesson', async () => {

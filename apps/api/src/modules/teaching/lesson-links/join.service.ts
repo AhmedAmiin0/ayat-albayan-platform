@@ -8,14 +8,17 @@ import { joinTarget, meetTarget, teacherTarget } from './join-target';
 import { verifyTeacherJoin, verifyTeacherMeet } from './join-token';
 import { LessonLinksRepo } from './lesson-links.repo';
 import { LessonLinksSettings } from './lesson-links.settings';
+import { beforeOpening, meetingPage, meetingTarget } from './targets';
 
 type Read = Parameters<typeof joinTarget>;
+
+const webOrigin = (): string => firstOrigin(loadEnv().WEB_ORIGIN);
 
 /**
  * GET /join/:token and GET /meet/:token: the signed token's lesson, still its teacher's, read now;
  * the answer is that lesson's own room (joinTarget), its stored link (meetTarget), or null (the
  * «invalid link» page). The staff app reads the same lesson through forTeacher, for the signed-in
- * teacher the token names only.
+ * teacher the token names only. /join/ also carries a staff member's meeting link (meetingPage).
  */
 @Injectable()
 export class TeacherJoin {
@@ -28,12 +31,21 @@ export class TeacherJoin {
   ) {}
 
   async target(token: string, now: Date): Promise<string | null> {
-    const read = await this.read(token, now);
-    return read ? joinTarget(...read) : null;
+    const meeting = meetingPage(token, webOrigin());
+    const read = meeting ? null : await this.read(token, now);
+    return read ? joinTarget(...read) : meeting;
   }
 
   /** null when the token is bad or expired, or names another teacher than this login's. */
   async forTeacher(
+    input: { token: string; profileId: string },
+    now: Date,
+  ): Promise<TeacherJoinTarget | null> {
+    const meeting = meetingTarget(input.token, webOrigin());
+    return meeting ?? this.ownLesson(input, now);
+  }
+
+  private async ownLesson(
     input: { token: string; profileId: string },
     now: Date,
   ): Promise<TeacherJoinTarget | null> {
@@ -42,7 +54,14 @@ export class TeacherJoin {
       this.teachers.idByProfile(input.profileId),
     ]);
     const own = read?.[1].teacherId === mine;
-    return read && own ? teacherTarget(...read) : null;
+    const target = read && own ? teacherTarget(...read) : null;
+    return target && this.onTime(target, now);
+  }
+
+  private async onTime(target: TeacherJoinTarget, now: Date): Promise<TeacherJoinTarget> {
+    const held = target.where === 'classroom';
+    const times = held ? await this.repo.roomTimes(target.lesson_id) : null;
+    return beforeOpening(target, { times, origin: webOrigin(), now });
   }
 
   /**

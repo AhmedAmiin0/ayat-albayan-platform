@@ -1,3 +1,4 @@
+import type { WindowLesson } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { maybe, rows } from '@/common/db/errors';
@@ -36,6 +37,15 @@ export class LessonLinksRepo {
     if (!data) return null;
     const { teacher, ...lesson } = data;
     return { ...lesson, meeting_mode: teacher.meeting_mode };
+  }
+
+  /** What decides whether our classroom is open yet; null when there is no such lesson. */
+  async roomTimes(id: string): Promise<WindowLesson | null> {
+    return maybe(await this.db
+      .from('lessons')
+      .select('starts_at, ends_at, room_opened_at')
+      .eq('id', id)
+      .maybeSingle());
   }
 
   async lesson(id: string): Promise<LinkLesson | null> {

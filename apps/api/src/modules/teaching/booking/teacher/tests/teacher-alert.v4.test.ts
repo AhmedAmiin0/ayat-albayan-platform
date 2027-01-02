@@ -40,7 +40,7 @@ describe('TeacherAlert with teacher_lesson_v4', () => {
     const row = await run({ v3: true, v4: true, auto: true });
     expect([row?.template_key, row?.dedup_key]).toEqual(['teacher_lesson_v3', 'teacher_new_student:L1:T1']);
     expect(row?.template_params).toMatchObject({
-      '6': 'https://app.example/classroom/L1',
+      '6': 'https://api.example/join/join-L1',
       buttons: ['join-L1', 'L1'],
     });
     expect(JSON.stringify(row?.template_params)).not.toContain(MEET);

@@ -24,7 +24,7 @@ const sign = (teacherId = T, secret = SECRET) =>
 
 function setup(lesson: JoinLesson | null, mine: string | null = T) {
   vi.stubEnv('WEB_ORIGIN', 'https://app.example');
-  const repo = { joinLesson: vi.fn(async () => lesson) };
+  const repo = { joinLesson: vi.fn(async () => lesson), roomTimes: vi.fn(async () => null) };
   const settings = { read: vi.fn(async () => ({ meeting_link_auto: false })) };
   const teachers = { idByProfile: vi.fn(async () => mine) };
   const join = new TeacherJoin(

@@ -49,7 +49,7 @@ function v3Template(input: TeacherTemplateInput): OutboundTemplate | null {
   const { teacher, lesson, origin, links } = input;
   const ready = input.v3 && links !== undefined && origin !== '';
   if (!ready) return null;
-  const room = ownJoin(lesson, origin);
+  const room = ownJoin(lesson, origin, links);
   return teacherLessonV3({ teacher, lesson, students: lesson.students, room, links });
 }
 
@@ -59,7 +59,7 @@ function olderTemplate(input: TeacherTemplateInput): OutboundTemplate {
     names: lesson.students.map((s) => s.name),
     startsAt: new Date(lesson.starts_at),
     tz: teacher.tz,
-    meetingLink: lesson.meeting_link,
+    meetingLink: lesson.meeting_link && ownJoin(lesson, origin, links),
     teacherName: teacher.display_name_ar,
   });
   // The CRM's own teacher_lesson_reminder values beside Meta's (docs/19); null: Meta's only.

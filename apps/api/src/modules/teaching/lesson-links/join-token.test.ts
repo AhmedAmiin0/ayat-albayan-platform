@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { signPair } from '@/common/http/pair-token';
-import { joinExpiry, signTeacherJoin, verifyTeacherJoin } from './join-token';
+import { joinExpiry, movedExpiry, signTeacherJoin, verifyTeacherJoin } from './join-token';
 
 const SECRET = 's'.repeat(40);
 const LESSON = '00000000-0000-4000-8000-0000000000d1';
@@ -21,6 +21,12 @@ describe('the teacher join token (GET /join/:token)', () => {
     expect(exp * 1000).toBe(Date.parse('2026-11-06T14:30:00Z'));
     expect(verifyTeacherJoin(SECRET, token, new Date('2026-11-06T14:29:59Z'))).not.toBeNull();
     expect(verifyTeacherJoin(SECRET, token, new Date('2026-11-06T14:30:00Z'))).toBeNull();
+  });
+
+  it('signed to outlive a move: good for 90 days past the planned end', () => {
+    const token = signTeacherJoin(SECRET, { ...payload, exp: movedExpiry('2026-11-06T12:30:00Z') });
+    expect(verifyTeacherJoin(SECRET, token, new Date('2027-02-04T12:29:59Z'))).not.toBeNull();
+    expect(verifyTeacherJoin(SECRET, token, new Date('2027-02-04T12:30:00Z'))).toBeNull();
   });
 
   it('refuses another secret, a tampered body, and the report / feedback tokens of the same pair', () => {

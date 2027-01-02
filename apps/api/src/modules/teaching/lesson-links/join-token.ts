@@ -7,6 +7,9 @@ import { signPair, verifyPair } from '@/common/http/pair-token';
 /** The join link outlives the lesson's end by two hours (a late or overrunning lesson). */
 export const JOIN_GRACE_MS = 2 * 3_600_000;
 
+/** How long after its planned end a lesson may still be held: how far one is moved at most. */
+const MOVED_LIFE_MS = 90 * 24 * 3_600_000;
+
 const purposeSchema = z.enum(['join', 'meet']);
 type LinkPurpose = z.infer<typeof purposeSchema>;
 
@@ -27,6 +30,13 @@ const keyOf = (secret: string, purpose: LinkPurpose) => ({ secret, context: CONT
 /** Unix seconds: the lesson's end + JOIN_GRACE_MS. */
 export const joinExpiry = (endsAt: string): number =>
   Math.floor((Date.parse(endsAt) + JOIN_GRACE_MS) / 1000);
+
+/**
+ * Unix seconds: the join token's. A lesson moved to another day keeps the links already sent;
+ * whether one still opens is read from the lesson at each press (stillOpen).
+ */
+export const movedExpiry = (endsAt: string): number =>
+  Math.floor((Date.parse(endsAt) + MOVED_LIFE_MS) / 1000);
 
 const signer =
   (purpose: LinkPurpose) =>

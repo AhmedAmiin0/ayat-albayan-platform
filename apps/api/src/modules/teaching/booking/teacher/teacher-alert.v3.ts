@@ -1,6 +1,6 @@
 import { meetingModeOf, usesPlatform } from '@ab/schedule';
 import { Logger } from '@nestjs/common';
-import { lessonRoom, meetLink, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
+import { meetLink, type TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 import type { AlertV3 } from './teacher-alert.plan';
 import type { AlertLessonRow } from './teacher-alert.repo';
 
@@ -67,8 +67,8 @@ const signable = (
 
 async function one(lesson: AlertLessonRow, deps: AlertV3Deps): Promise<AlertV3 | null> {
   const links = signable(lesson) ? await signed(lesson, deps) : null;
-  const room = roomLesson(lesson);
-  return links ? { links, room: lessonRoom(room, deps), stored: meetLink(room, deps.auto) } : null;
+  const stored = meetLink(roomLesson(lesson), deps.auto);
+  return links ? { links, room: stored ?? links.joinUrl, stored } : null;
 }
 
 /** Per lesson id; a lesson without its links is absent (the alert then keeps its own template). */
