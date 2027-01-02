@@ -12,6 +12,13 @@ import { beforeOpening, meetingPage, meetingTarget } from './targets';
 
 type Read = Parameters<typeof joinTarget>;
 
+interface AppPress {
+  token: string;
+  profileId: string;
+  /** A test login enters its rooms at any hour (docs/56), so it is never held back. */
+  isTest?: boolean;
+}
+
 const webOrigin = (): string => firstOrigin(loadEnv().WEB_ORIGIN);
 
 /**
@@ -37,30 +44,24 @@ export class TeacherJoin {
   }
 
   /** null when the token is bad or expired, or names another teacher than this login's. */
-  async forTeacher(
-    input: { token: string; profileId: string },
-    now: Date,
-  ): Promise<TeacherJoinTarget | null> {
+  async forTeacher(input: AppPress, now: Date): Promise<TeacherJoinTarget | null> {
     const meeting = meetingTarget(input.token, webOrigin());
     return meeting ?? this.ownLesson(input, now);
   }
 
-  private async ownLesson(
-    input: { token: string; profileId: string },
-    now: Date,
-  ): Promise<TeacherJoinTarget | null> {
+  private async ownLesson(input: AppPress, now: Date): Promise<TeacherJoinTarget | null> {
     const [read, mine] = await Promise.all([
       this.read(input.token, now),
       this.teachers.idByProfile(input.profileId),
     ]);
     const own = read?.[1].teacherId === mine;
     const target = read && own ? teacherTarget(...read) : null;
-    return target && this.onTime(target, now);
+    return target && !input.isTest ? this.onTime(target, now) : target;
   }
 
   private async onTime(target: TeacherJoinTarget, now: Date): Promise<TeacherJoinTarget> {
-    const held = target.where === 'classroom';
-    const times = held ? await this.repo.roomTimes(target.lesson_id) : null;
+    const ours = target.where === 'classroom';
+    const times = ours ? await this.repo.roomTimes(target.lesson_id) : null;
     return beforeOpening(target, { times, origin: webOrigin(), now });
   }
 

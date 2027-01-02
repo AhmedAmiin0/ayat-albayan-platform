@@ -62,7 +62,7 @@ export class TeacherJoinLinkController {
     @RouteInput() { params }: RouteInputOf<typeof teacherJoinRoutes.target>,
     @CurrentUser() user: AuthUser,
   ): Promise<TeacherJoinTarget> {
-    const input = { token: params.token, profileId: user.id };
+    const input = { token: params.token, profileId: user.id, isTest: user.isTest === true };
     const target = await this.join.forTeacher(input, new Date());
     if (!target) throw notFound('join_link_not_found');
     return target;

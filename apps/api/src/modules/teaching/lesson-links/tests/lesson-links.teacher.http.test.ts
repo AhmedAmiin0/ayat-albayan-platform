@@ -7,6 +7,7 @@ import {
   TOKEN_VERIFIER,
   type TokenVerifier,
 } from '@/common/auth/auth.guard';
+import type { PermissionResolver } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { featureRoot } from '@/common/infra/test-root';
 import { TeachersRepo } from '@/modules/people/teachers';
@@ -24,9 +25,14 @@ const ENDS = new Date(Date.now() + 3_600_000).toISOString();
 const USERS: Record<string, AuthUser> = {
   teacher: { id: 'p0000000-0000-4000-8000-000000000001', email: null, role: 'teacher' },
   other: { id: 'p0000000-0000-4000-8000-000000000002', email: null, role: 'teacher' },
+  tester: { id: 'p0000000-0000-4000-8000-000000000004', email: null, role: 'teacher' },
   guardian: { id: 'p0000000-0000-4000-8000-000000000003', email: null, role: 'guardian' },
 };
 const verify: TokenVerifier = async (token) => USERS[token] ?? Promise.reject(new Error('bad'));
+/** The guard learns of a test login from the resolver, as from profiles.is_test. */
+const resolver: PermissionResolver = Object.assign((user: AuthUser) => systemResolver(user), {
+  isTest: async (user: AuthUser) => user.id === USERS.tester?.id,
+});
 const row = (over: Partial<JoinLesson> = {}): JoinLesson => ({
   id: LESSON,
   teacher_id: T,
@@ -53,7 +59,7 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
     vi.stubEnv('WEB_ORIGIN', 'https://app.ayatalbayan.com,https://family.ayatalbayan.com');
     const mod = await Test.createTestingModule({ imports: [featureRoot(LessonLinksModule)] })
       .overrideProvider(PERMISSION_RESOLVER)
-      .useValue(systemResolver)
+      .useValue(resolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
       .overrideProvider(TEACHER_LINK_CONFIG)
@@ -100,12 +106,21 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
 
   it('200 the classroom page, outside the app, while the room is not open yet', async () => {
     repo.joinLesson.mockResolvedValue(row({ meeting_mode: 'platform' }));
+    const opens = Date.now() + 25 * 60_000;
+    const starts_at = new Date(opens + 15 * 60_000).toISOString();
+    repo.roomTimes.mockResolvedValue({ starts_at, ends_at: ENDS });
+    const url = `https://app.ayatalbayan.com/classroom/${LESSON}`;
+    const early = { where: 'external', lesson_id: LESSON, url };
+    const opens_at = new Date(opens).toISOString();
+    expect((await get('teacher')).json()).toEqual({ ...early, opens_at });
+  });
+
+  it('200 our classroom at any hour for a test login', async () => {
+    repo.joinLesson.mockResolvedValue(row({ meeting_mode: 'platform' }));
     const starts_at = new Date(Date.now() + 40 * 60_000).toISOString();
     repo.roomTimes.mockResolvedValue({ starts_at, ends_at: ENDS });
-    const page = `https://app.ayatalbayan.com/classroom/${LESSON}`;
-    expect((await get('teacher')).json()).toEqual({
-      ...{ where: 'external', lesson_id: LESSON, url: page },
-    });
+    teachers.idByProfile.mockResolvedValue(T);
+    expect((await get('tester')).json()).toMatchObject({ where: 'classroom' });
   });
 
   it('200 the meeting page for a meeting link, asked by an app that knows no meetings', async () => {

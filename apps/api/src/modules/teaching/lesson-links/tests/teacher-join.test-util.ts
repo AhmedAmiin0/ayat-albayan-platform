@@ -42,7 +42,7 @@ export function joinOf(over: Partial<Record<keyof typeof LESSON, string | null>>
   return {
     repo,
     browser: (at: string, token = SENT) => join.target(token, new Date(at)),
-    app: (at: string, token = SENT) =>
-      join.forTeacher({ token, profileId: PROFILE_ID }, new Date(at)),
+    app: (at: string, { token = SENT, isTest = false } = {}) =>
+      join.forTeacher({ token, profileId: PROFILE_ID, isTest }, new Date(at)),
   };
 }

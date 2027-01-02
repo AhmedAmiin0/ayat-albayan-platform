@@ -17,7 +17,7 @@ describe('a staff member’s meeting link on /join/', () => {
   });
 
   it('an installed app that knows no meetings is told to open that page', async () => {
-    const target = await joinOf().app(NOW, LINK);
+    const target = await joinOf().app(NOW, { token: LINK });
     expect(target).toMatchObject({ where: 'external', url: PAGE });
     expect(teacherJoinTargetSchema.safeParse(target).success).toBe(true);
   });
@@ -26,7 +26,7 @@ describe('a staff member’s meeting link on /join/', () => {
     const { browser, app } = joinOf();
     for (const bad of ['evil.example.meeting', `${TOKEN}a.meeting`, `${TOKEN.slice(1)}@.meeting`]) {
       expect(await browser(NOW, bad)).toBeNull();
-      expect(await app(NOW, bad)).toBeNull();
+      expect(await app(NOW, { token: bad })).toBeNull();
     }
     vi.stubEnv('WEB_ORIGIN', ' ');
     expect(await browser(NOW, LINK)).toBeNull();
