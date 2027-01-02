@@ -220,14 +220,6 @@
       "count": 1
     }
   },
-  "src/ui/connecting/use-screen-focus.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/ui/feedback/ErrorState/ErrorState.tsx": {
     "stylistic/max-len": {
       "count": 1

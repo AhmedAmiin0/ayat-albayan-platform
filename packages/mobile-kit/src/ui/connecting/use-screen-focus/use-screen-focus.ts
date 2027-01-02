@@ -1,14 +1,14 @@
 import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
-import { useContext, useEffect, useEffectEvent, useState } from 'react';
+import { use, useEffect, useEffectEvent, useState } from 'react';
 import type { ScreenCover } from './use-screen-focus.types';
 
 /**
- * Whether this screen is the focused one (a tab or stack screen under it is not). Outside a navigator
- * (a test, a sheet's own tree) it counts as focused. Read from the context, not expo-router's
- * useIsFocused, so it also works where a test mocks 'expo-router'.
+ * Whether this screen is the focused one (a tab or stack screen under it is not). Outside a
+ * navigator (a test, a sheet's own tree) it counts as focused. Read from the context, not
+ * expo-router's useIsFocused, so it also works where a test mocks 'expo-router'.
  */
 export function useScreenFocused(): boolean {
-  const navigation = useContext(NavigationContext);
+  const navigation = use(NavigationContext);
   const [focused, setFocused] = useState(() => navigation?.isFocused() ?? true);
   useEffect(() => {
     if (!navigation) return undefined;
@@ -30,7 +30,7 @@ export function useScreenFocused(): boolean {
  * goes, never as this one is drawn, so it may read the clock: true lets this one go on as before.
  */
 export function useScreenCover(resumes: () => boolean): ScreenCover {
-  const navigation = useContext(NavigationContext);
+  const navigation = use(NavigationContext);
   const focused = useScreenFocused();
   const [cover, setCover] = useState<ScreenCover>('none');
   if (!focused && cover !== 'above') setCover('above');
@@ -47,6 +47,6 @@ export function useScreenCover(resumes: () => boolean): ScreenCover {
  * the person may have left. A screen that was closed is not.
  */
 export function useFocusCheck(): () => boolean {
-  const navigation = useContext(NavigationContext);
+  const navigation = use(NavigationContext);
   return () => navigation?.isFocused() ?? true;
 }

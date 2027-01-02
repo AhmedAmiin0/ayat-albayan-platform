@@ -5,7 +5,7 @@ import { usePresenceWatch } from './use-presence-watch';
 jest.mock('../http/supabase', () =>
   jest.requireActual('@ab/testing/presence-realtime').realtime.module(),
 );
-jest.mock('../../ui/connecting/use-screen-focus', () => ({ useScreenFocused: () => true }));
+jest.mock('../../ui/connecting/use-screen-focus/use-screen-focus', () => ({ useScreenFocused: () => true }));
 
 beforeEach(() => realtime.reset());
 
