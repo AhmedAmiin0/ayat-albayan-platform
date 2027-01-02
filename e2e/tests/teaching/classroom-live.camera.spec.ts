@@ -10,7 +10,10 @@ import {
   shot,
 } from '../../support/teaching/classroom-live';
 import {
+  askedSides,
   fillsCentred,
+  goAway,
+  holdCamera,
   holdUpright,
   pictureOf,
   seenOf,
@@ -20,11 +23,21 @@ import {
 // browser lays a picture out, so these checks cannot be unit tests.
 
 const C = ar.classroom;
-const PHONE = { viewport: { width: 360, height: 680 }, isMobile: true, hasTouch: true };
+const SWITCH = ar.mobileRoom.controls.switchCamera;
+const PHONE = {
+  viewport: { width: 360, height: 680 },
+  isMobile: true,
+  hasTouch: true,
+  userAgent: 'Mozilla/5.0 (Linux; Android 10; K) Chrome/143.0.0.0 Mobile Safari/537.36',
+};
+/** The room closes a left phone's camera after 4 s. */
+const AWAY_MS = 5000;
 
 test.use({ launchOptions: { args: MEDIA_FLAGS } });
 test.skip(!LIVE, 'needs a LiveKit server (LIVEKIT_URL)');
 
+const button = (page: Page, name: string): Locator =>
+  page.getByRole('button', { name, exact: true });
 const ownTile = (page: Page): Locator =>
   page.getByRole('listitem', { name: new RegExp(`\\(${C.you}\\)$`) }).first();
 const otherTile = (page: Page): Locator =>
@@ -66,6 +79,55 @@ test('phone: an upright picture fills its tile from its middle, in the grid and 
   await expectFace(ownTile(phone));
   await expectFace(otherTile(phone));
   await shot(phone, 'camera-strip');
+  await admin.context().close();
+  await phone.context().close();
+});
+
+test('phone: the camera turns to the back and stays there; only the front one is mirrored', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const { admin, phone } = await twoUpright(browser);
+  expect((await pictureOf(ownTile(phone))).mirrored).toBe(true);
+  await button(phone, SWITCH).click();
+  await expect.poll(async () => (await pictureOf(ownTile(phone))).mirrored).toBe(false);
+  await shot(phone, 'camera-turned');
+
+  await button(phone, C.camOff).click();
+  await expect(button(phone, SWITCH)).toHaveCount(0);
+  await button(phone, C.camOn).click();
+  await expect(button(phone, SWITCH)).toBeVisible();
+  expect(await askedSides(phone)).toEqual(['user', 'environment', 'environment']);
+  await expect(button(admin, SWITCH)).toHaveCount(0);
+  await admin.context().close();
+  await phone.context().close();
+});
+
+test('phone: back from another app that keeps the camera, the page says so and a press opens it', async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const { admin, phone } = await twoUpright(browser);
+  const uncaught: string[] = [];
+  phone.on('pageerror', (e) => uncaught.push(e.message));
+  await pictureOf(otherTile(admin));
+
+  await goAway(phone, true);
+  await phone.waitForTimeout(AWAY_MS);
+  await expect(otherTile(admin).locator('video')).toHaveCount(0);
+  await holdCamera(phone, 'NotReadableError');
+  await goAway(phone, false);
+  await expect(phone.getByText(C.error.cam_lost)).toBeVisible({ timeout: 15_000 });
+  await expect(phone.getByText(C.mute.camByStaff)).toHaveCount(0);
+  await expect(button(phone, C.camOn)).toBeVisible();
+  await shot(phone, 'camera-still-held');
+
+  await holdCamera(phone, null);
+  await button(phone, C.retry).click();
+  await expect(phone.getByText(C.error.cam_lost)).toHaveCount(0);
+  await pictureOf(ownTile(phone));
+  await pictureOf(otherTile(admin));
+  expect(uncaught).toEqual([]);
   await admin.context().close();
   await phone.context().close();
 });
