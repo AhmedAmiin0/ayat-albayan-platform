@@ -20,7 +20,7 @@ describe('the jest-expo base', () => {
     expect(base).not.toHaveProperty('cacheDirectory');
   });
 
-  it('transforms react-native, expo, supabase and the workspace packages, and nothing else', () => {
+  it('transforms react-native, expo, supabase, flash-list and the workspace packages, nothing else', () => {
     const [pattern] = z.array(z.string()).parse(load().transformIgnorePatterns);
     const ignored = (path: string): boolean => new RegExp(pattern ?? '').test(path);
     const transformed = [
@@ -33,6 +33,7 @@ describe('the jest-expo base', () => {
       'node_modules/@expo-google-fonts/noto/x',
       'node_modules/standard-navigation/x',
       'node_modules/@supabase/supabase-js/x',
+      'node_modules/@shopify/flash-list/dist/index.js',
       'node_modules/@ab/time/src/x.ts',
     ];
     expect(transformed.filter(ignored)).toEqual([]);
