@@ -88,8 +88,11 @@ test('no browser either: the invalid-link screen offers the web page, never the 
   expect(jest.mocked(openBrowserAsync).mock.calls).toEqual([[PAGE]]);
 });
 
-test('a token of another shape is no meeting and reaches no api', async () => {
-  await openLink('sales', `/link/join/${TOKEN}a.meeting`);
-  expect(await invalid()).toBeTruthy();
+test('a token of another shape is no meeting: its web page, which says so, and no api', async () => {
+  const other = `${TOKEN}a.meeting`;
+  await openLink('sales', `/link/join/${other}`);
+  expect(await screen.findByText('sales-more')).toBeTruthy();
+  const page = `https://api.ayatalbayan.com/join/${other}`;
+  expect(jest.mocked(openBrowserAsync).mock.calls).toEqual([[page]]);
   expect(mockApi.reads().filter((r) => r.path.startsWith('/meetings/'))).toEqual([]);
 });

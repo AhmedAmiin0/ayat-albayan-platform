@@ -20,7 +20,7 @@ export function TeacherJoinLink() {
   if (meeting !== null) return <MeetingJoinLink key={url} link={meeting} />;
   if (token === null) return <InvalidLinkScreen url={url} onHome={goHome} />;
   return (
-    <TeacherLinkGate url={url}>
+    <TeacherLinkGate url={url} staffPage>
       <JoinTarget key={url} token={token} url={url} />
     </TeacherLinkGate>
   );
