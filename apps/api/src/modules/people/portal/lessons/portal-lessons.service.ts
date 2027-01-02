@@ -67,7 +67,7 @@ export class PortalLessonsService {
       this.extras.of(student, now),
     ]);
     const ctx = {
-      academyAuto: values.meeting_link_auto,
+      academy: values,
       override,
       classroom: this.rooms.classroomReady(),
       win,
@@ -101,7 +101,7 @@ export class PortalLessonsService {
     if (!row) throw notFound('lesson_not_found');
     const values = await this.queries.readSettings();
     const override = await this.queries.override(call.studentId);
-    if (wayIn(row, { academyAuto: values.meeting_link_auto, override, classroom: true }) !== 'classroom') {
+    if (wayIn(row, { academy: values, override, classroom: true }) !== 'classroom') {
       throw new HttpException({ code: 'not_classroom_lesson', message: 'not_classroom_lesson' }, HttpStatus.CONFLICT);
     }
     if (!mayEnter(row, call.studentId)) throw new HttpException({ code: 'join_closed', message: 'join_closed' }, HttpStatus.GONE);

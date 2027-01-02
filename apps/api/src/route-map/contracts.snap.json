@@ -38562,6 +38562,9 @@
     "meeting_link_auto": {
      "type": "boolean"
     },
+    "trial_lessons_platform": {
+     "type": "boolean"
+    },
     "meetings_in_app": {
      "type": "boolean"
     },
@@ -38870,6 +38873,7 @@
     "classroom_server",
     "classroom_cloud_hours",
     "meeting_link_auto",
+    "trial_lessons_platform",
     "meetings_in_app",
     "classroom_mushaf_enabled",
     "classroom_books_enabled",
@@ -64035,6 +64039,9 @@
     "meeting_link_auto": {
      "type": "boolean"
     },
+    "trial_lessons_platform": {
+     "type": "boolean"
+    },
     "meetings_in_app": {
      "type": "boolean"
     },
@@ -64346,6 +64353,7 @@
        "classroom_server",
        "classroom_cloud_hours",
        "meeting_link_auto",
+       "trial_lessons_platform",
        "meetings_in_app",
        "classroom_mushaf_enabled",
        "classroom_books_enabled",
@@ -64464,6 +64472,7 @@
        "classroom_server",
        "classroom_cloud_hours",
        "meeting_link_auto",
+       "trial_lessons_platform",
        "meetings_in_app",
        "classroom_mushaf_enabled",
        "classroom_books_enabled",
@@ -64573,6 +64582,7 @@
     "classroom_server",
     "classroom_cloud_hours",
     "meeting_link_auto",
+    "trial_lessons_platform",
     "meetings_in_app",
     "classroom_mushaf_enabled",
     "classroom_books_enabled",
@@ -127816,6 +127826,9 @@
     "meeting_link_auto": {
      "type": "boolean"
     },
+    "trial_lessons_platform": {
+     "type": "boolean"
+    },
     "meetings_in_app": {
      "type": "boolean"
     },
@@ -128124,6 +128137,7 @@
     "classroom_server",
     "classroom_cloud_hours",
     "meeting_link_auto",
+    "trial_lessons_platform",
     "meetings_in_app",
     "classroom_mushaf_enabled",
     "classroom_books_enabled",
@@ -128419,6 +128433,9 @@
     "meeting_link_auto": {
      "type": "boolean"
     },
+    "trial_lessons_platform": {
+     "type": "boolean"
+    },
     "meetings_in_app": {
      "type": "boolean"
     },
@@ -128727,6 +128744,7 @@
     "classroom_server",
     "classroom_cloud_hours",
     "meeting_link_auto",
+    "trial_lessons_platform",
     "meetings_in_app",
     "classroom_mushaf_enabled",
     "classroom_books_enabled",
@@ -129023,6 +129041,9 @@
     "meeting_link_auto": {
      "type": "boolean"
     },
+    "trial_lessons_platform": {
+     "type": "boolean"
+    },
     "meetings_in_app": {
      "type": "boolean"
     },
@@ -129331,6 +129352,7 @@
     "classroom_server",
     "classroom_cloud_hours",
     "meeting_link_auto",
+    "trial_lessons_platform",
     "meetings_in_app",
     "classroom_mushaf_enabled",
     "classroom_books_enabled",

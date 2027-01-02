@@ -26,10 +26,10 @@ describe('LessonCallRepo', () => {
     const { db } = fakeDb({ lessons: [{ data: row }, { data: { ...row, rule: null } }] });
     const repo = new LessonCallRepo(db);
     expect(await repo.lesson(LESSON_ID)).toEqual({
-      ...{ id: LESSON_ID, teacher: { meeting_mode: null }, trial: true },
+      ...{ id: LESSON_ID, teacher: { meeting_mode: null }, trial: true, package: 'trial' },
       ...{ meeting_mode: null, meeting_link: null },
     });
-    expect(await repo.lesson(LESSON_ID)).toMatchObject({ trial: false });
+    expect(await repo.lesson(LESSON_ID)).toMatchObject({ trial: false, package: null });
   });
 
   it('lesson: its way in is the teacher’s mode and the link this lesson’s family gets', async () => {

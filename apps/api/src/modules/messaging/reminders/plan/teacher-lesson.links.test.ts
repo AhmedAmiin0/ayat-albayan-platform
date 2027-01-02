@@ -48,7 +48,8 @@ describe('a platform lesson: our classroom alone, never the Meet link (meta and 
   const ROOM = `${ORIGIN}/classroom/lesson-1`;
   const teacher = { ...TEACHER, id: 't-1', phone_e164: '+966500000201' };
   const students = [{ id: 's-1', name: 'سهيلة', code: 'AB-0101', guardian: null }];
-  const ctx = { auto: false, livekit: true, joinOk: false, origin: ORIGIN };
+  const academy = { meeting_link_auto: false, trial_lessons_platform: false };
+  const ctx = { academy, livekit: true, joinOk: false, origin: ORIGIN };
   /** The lesson as sentLinks hands it to the teacher's reminder. */
   const sent = (meeting_mode: string, livekit = true) => {
     const over = { meeting_link: MEET, students, teacher: { ...teacher, meeting_mode } };

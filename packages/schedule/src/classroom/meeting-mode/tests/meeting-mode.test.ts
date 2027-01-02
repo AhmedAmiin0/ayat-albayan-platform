@@ -5,7 +5,7 @@ import {
   meetingModeOf,
   TEACHER_MEETING_MODES,
   usesPlatform,
-} from './meeting-mode';
+} from '..';
 
 const LINK = 'https://meet.google.com/abc-defg-hij';
 

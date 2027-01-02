@@ -59,11 +59,11 @@ export class TeacherJoin {
     const { secret } = this.config;
     const payload = secret ? verify(secret, token, now) : null;
     if (!payload) return null;
-    const [lesson, { meeting_link_auto: auto }] = await Promise.all([
+    const [lesson, academy] = await Promise.all([
       this.repo.joinLesson(payload.lessonId),
       this.settings.read(),
     ]);
     const origin = firstOrigin(loadEnv().WEB_ORIGIN);
-    return [lesson, { teacherId: payload.teacherId, auto, origin, now }];
+    return [lesson, { teacherId: payload.teacherId, academy, origin, now }];
   }
 }

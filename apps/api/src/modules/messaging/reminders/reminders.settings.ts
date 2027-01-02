@@ -4,15 +4,16 @@ import { readSlice, type SettingsSlice } from '@/common/settings/settings-slice'
 import { SettingsService } from '@/common/settings/settings.service';
 
 /**
- * The lookahead, the automatic-messages switch, the academy's default meeting link and the lesson join
- * window (joinWindowConfig), and whether a lesson needs a confirmation at all (the
- * lesson_needs_confirmation push). The reminder timing and switches are notification rules
- * (NotificationPolicy).
+ * The lookahead, the automatic-messages switch, the academy's default meeting links (trials
+ * apart), the lesson join window (joinWindowConfig), and whether a lesson needs a confirmation at
+ * all (the lesson_needs_confirmation push). The reminder timing and switches are notification
+ * rules (NotificationPolicy).
  */
 const KEYS = [
   'reminder_lookahead_hours',
   'auto_messages_enabled',
   'meeting_link_auto',
+  'trial_lessons_platform',
   'join_opens_before_min',
   'join_closes_after_min',
   'lesson_confirmation_required',

@@ -17,6 +17,7 @@ const row = (over: Partial<JoinLesson> = {}): JoinLesson => ({
   ends_at: '2026-11-06T12:30:00Z',
   meeting_link: 'https://meet.google.com/abc-defg-hij',
   meeting_mode: 'static',
+  package: null,
   ...over,
 });
 const sign = (teacherId = T, secret = SECRET) =>
@@ -25,7 +26,9 @@ const sign = (teacherId = T, secret = SECRET) =>
 function setup(lesson: JoinLesson | null, mine: string | null = T) {
   vi.stubEnv('WEB_ORIGIN', 'https://app.example');
   const repo = { joinLesson: vi.fn(async () => lesson) };
-  const settings = { read: vi.fn(async () => ({ meeting_link_auto: false })) };
+  const settings = {
+    read: vi.fn(async () => ({ meeting_link_auto: false, trial_lessons_platform: false })),
+  };
   const teachers = { idByProfile: vi.fn(async () => mine) };
   const join = new TeacherJoin(
     repo as unknown as LessonLinksRepo,

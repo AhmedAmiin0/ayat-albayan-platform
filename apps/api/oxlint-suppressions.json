@@ -3246,7 +3246,7 @@
   },
   "src/modules/messaging/reminders/reminders.settings.ts": {
     "stylistic/max-len": {
-      "count": 2
+      "count": 1
     }
   },
   "src/modules/messaging/saved-replies/saved-replies.fakes.ts": {
@@ -6161,11 +6161,6 @@
       "count": 1
     }
   },
-  "src/modules/sales/sales/schedule/tests/sales-schedule.mapper.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/modules/sales/sales/schedule/weekly-slot.ts": {
     "complexity": {
       "count": 1
@@ -6609,11 +6604,6 @@
   "src/modules/teaching/booking/plan/tests/booking.planner.existing.test.ts": {
     "stylistic/max-len": {
       "count": 3
-    }
-  },
-  "src/modules/teaching/booking/plan/tests/booking.planner.link-mode.test.ts": {
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/modules/teaching/booking/plan/tests/booking.planner.makeup.probe.test.ts": {
@@ -7911,7 +7901,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 4
+      "count": 3
     }
   },
   "src/modules/teaching/lessons/lessons.repo.ts": {
@@ -8303,7 +8293,7 @@
       "count": 2
     },
     "stylistic/max-len": {
-      "count": 6
+      "count": 5
     },
     "ab/module-boundaries": {
       "count": 2

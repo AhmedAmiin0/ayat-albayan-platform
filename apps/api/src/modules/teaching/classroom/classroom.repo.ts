@@ -1,5 +1,11 @@
 import type { Tables, TablesInsert } from '@ab/db';
-import { heldOnMeet, joinWindowConfig, meetingModeOf, type JoinWindowConfig } from '@ab/schedule';
+import {
+  heldOnMeet,
+  joinWindowConfig,
+  lessonAcademyDefault,
+  meetingModeOf,
+  type JoinWindowConfig,
+} from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { ClassroomSettings } from './classroom.settings';
@@ -12,7 +18,8 @@ export type JoinLesson = Pick<
 >;
 const JOIN_COLUMNS = 'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at';
 export type JoinLinkRow = Tables<'lesson_join_links'>;
-const MEET_COLUMNS = 'meeting_link, teacher:teachers(meeting_mode)';
+const MEET_COLUMNS =
+  'meeting_link, rule:schedule_rules!lessons_rule_id_fkey(package), teacher:teachers(meeting_mode)';
 
 /** Who the family's link goes to: the student's guardian. */
 interface SendContext {
@@ -41,7 +48,8 @@ export class ClassroomRepo {
     ]);
     const data = maybe(answer);
     const mode = meetingModeOf(data?.teacher.meeting_mode);
-    return heldOnMeet(mode, data?.meeting_link ?? null, settings.meeting_link_auto);
+    const academy = lessonAcademyDefault(data?.rule?.package, settings);
+    return heldOnMeet(mode, data?.meeting_link ?? null, academy);
   }
 
   async lesson(id: string): Promise<JoinLesson | null> {

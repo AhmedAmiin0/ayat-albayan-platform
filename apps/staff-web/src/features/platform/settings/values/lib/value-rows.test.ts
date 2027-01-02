@@ -45,7 +45,7 @@ describe('«القيم» rows', () => {
 
   it('counts the values of the page: the editable ones and the rule with its own editor', () => {
     const counts = valueCounts({ ...SETTINGS, booking_horizon_weeks: 4 });
-    expect(counts.total).toBe(78);
+    expect(counts.total).toBe(79);
     expect(counts.modified).toBe(1);
     expect(counts.public).toBeGreaterThan(0);
     const [row] = groupRows('schedule', []);

@@ -4,7 +4,12 @@ import { fakeSettings, readerOf } from '@/common/settings/settings.fakes';
 import { InboxSettings, renewalThreshold, type InboxSettingsValues } from './inbox.settings';
 
 /** Pinned by hand: every key ThreadFileSender, the list ring and ThreadsRepo.lessons read. */
-const EXPECTED = ['upload_max_mb', 'renewal_alert_remaining', 'meeting_link_auto'] as const;
+const EXPECTED = [
+  'upload_max_mb',
+  'renewal_alert_remaining',
+  'meeting_link_auto',
+  'trial_lessons_platform',
+] as const;
 
 describe('InboxSettings', () => {
   it('reads exactly the keys its consumers use, with the registry defaults', async () => {

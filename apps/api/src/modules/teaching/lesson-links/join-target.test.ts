@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { joinTarget, lessonRoom, storedLink, type JoinLesson } from './join-target';
 
+const OFF = { meeting_link_auto: false, trial_lessons_platform: false };
+const ON = { meeting_link_auto: true, trial_lessons_platform: true };
 const T = '00000000-0000-4000-8000-0000000000b1';
 const OTHER = '00000000-0000-4000-8000-0000000000b2';
 const lesson = (over: Partial<JoinLesson> = {}): JoinLesson => ({
@@ -10,11 +12,12 @@ const lesson = (over: Partial<JoinLesson> = {}): JoinLesson => ({
   ends_at: '2026-11-06T12:30:00Z',
   meeting_link: 'https://meet.google.com/abc-defg-hij',
   meeting_mode: 'static',
+  package: null,
   ...over,
 });
 const ctx = {
   teacherId: T,
-  auto: false,
+  academy: OFF,
   origin: 'https://app.example',
   now: new Date('2026-11-06T11:55:00Z'),
 };
@@ -29,7 +32,7 @@ describe('joinTarget (GET /join/:token)', () => {
   it('our classroom for a platform lesson, or when the lesson has no usable link', () => {
     const room = 'https://app.example/classroom/L1';
     expect(joinTarget(lesson({ meeting_mode: 'platform' }), ctx)).toBe(room);
-    expect(joinTarget(lesson({ meeting_mode: null }), { ...ctx, auto: true })).toBe(room);
+    expect(joinTarget(lesson({ meeting_mode: null }), { ...ctx, academy: ON })).toBe(room);
     expect(joinTarget(lesson({ meeting_link: null }), ctx)).toBe(room);
     expect(joinTarget(lesson({ meeting_link: 'javascript:alert(1)' }), ctx)).toBe(room);
   });
@@ -59,7 +62,7 @@ describe('lessonRoom (the room in the teacher’s messages)', () => {
 
   it('a platform lesson: our classroom alone, never its stored Meet link', () => {
     expect(lessonRoom(lesson({ meeting_mode: 'platform' }), ctx)).toBe(room);
-    expect(lessonRoom(lesson({ meeting_mode: null }), { ...ctx, auto: true })).toBe(room);
+    expect(lessonRoom(lesson({ meeting_mode: null }), { ...ctx, academy: ON })).toBe(room);
   });
 
   it('a static lesson keeps its own link alone', () => {

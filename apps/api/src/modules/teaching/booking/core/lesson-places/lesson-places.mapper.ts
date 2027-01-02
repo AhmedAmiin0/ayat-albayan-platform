@@ -11,19 +11,20 @@ interface PlaceRow {
 type Kept = 'id' | 'rule_id' | 'teacher_id' | 'starts_at' | 'meeting_link';
 interface LessonRow extends Pick<PlaceLesson, Kept> {
   lesson_students: { student_id: string }[];
-  rule: { status: string; sub: { student_id: string } | null } | null;
+  rule: { status: string; package: string | null; sub: { student_id: string } | null } | null;
 }
 
-const NO_RULE = { status: null, sub: null };
+const NO_RULE = { status: null, package: null, sub: null };
 
 export function toPlaceLesson(row: LessonRow): PlaceLesson {
   const { rule, lesson_students: on, ...lesson } = row;
-  const { status, sub } = rule ?? NO_RULE;
+  const { status, sub, package: pkg } = rule ?? NO_RULE;
   return {
     ...lesson,
     running: status === 'active',
     paused: status === 'paused',
     owner_id: sub?.student_id ?? null,
+    package: pkg,
     student_ids: on.map((s) => s.student_id),
   };
 }

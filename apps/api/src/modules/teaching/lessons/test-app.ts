@@ -28,7 +28,14 @@ import { LessonsRepo } from './lessons.repo';
 import { MonthRepo } from './month/month.repo';
 import { OverviewRepo } from './overview/overview.repo';
 import type { LESSON_USERS } from './lessons.fakes';
-import { CONTACT, lessonRow, TEACHER, TEACHER_ID, verifyLessonUser } from './lessons.fakes';
+import {
+  ACADEMY_OFF,
+  CONTACT,
+  lessonRow,
+  TEACHER,
+  TEACHER_ID,
+  verifyLessonUser,
+} from './lessons.fakes';
 import { TeacherMeRepo } from './teacher-me/teacher-me.repo';
 import { TeacherCancelPush } from './teacher-me/teacher-cancel.push';
 import { TeacherConfirmRepo } from './teacher-me/teacher-confirm.repo';
@@ -42,7 +49,7 @@ function mocks() {
   return {
     lessons: {
       get: vi.fn(), byIds: vi.fn(), window: vi.fn(), studentPage: vi.fn(), studentExists: vi.fn(),
-      openOfRule: vi.fn(), contacts: vi.fn(), seq: vi.fn(), meetingLinkAuto: vi.fn(), academyAuto: vi.fn(),
+      openOfRule: vi.fn(), contacts: vi.fn(), seq: vi.fn(), meetingLinkAuto: vi.fn(), academy: vi.fn(),
       reportMinutes: vi.fn(),
     },
     writer: { apply: vi.fn(), generate: vi.fn(), retime: vi.fn() },
@@ -119,7 +126,7 @@ export async function lessonsApp() {
     m.lessons.openOfRule.mockResolvedValue([]);
     m.lessons.contacts.mockResolvedValue([CONTACT]);
     m.lessons.meetingLinkAuto.mockResolvedValue(false);
-    m.lessons.academyAuto.mockResolvedValue(false);
+    m.lessons.academy.mockResolvedValue(ACADEMY_OFF);
     m.lessons.reportMinutes.mockResolvedValue(30);
     m.lessons.seq.mockResolvedValue(new Map());
     m.teachers.idByProfile.mockImplementation(async (id: string) => (id === TEACHER.id ? TEACHER_ID : null));

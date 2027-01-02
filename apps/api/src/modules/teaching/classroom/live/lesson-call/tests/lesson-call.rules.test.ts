@@ -50,8 +50,10 @@ describe('callRefusal: the four gates on the server clock (docs/79 §2)', () => 
   it('a lesson whose way in is not our room is never rung, whatever else holds', () => {
     expect(callRefusal(aLesson().onMeet().build(), facts())).toBe('call_disabled');
     const academy = aLesson().onMeet().with({ meeting_mode: null }).build();
-    expect(callRefusal(academy, facts({ academyAuto: false }))).toBe('call_disabled');
-    expect(callRefusal(academy, facts({ academyAuto: true }))).toBeNull();
+    const off = { meeting_link_auto: false, trial_lessons_platform: false };
+    const on = { meeting_link_auto: true, trial_lessons_platform: true };
+    expect(callRefusal(academy, facts({ academy: off }))).toBe('call_disabled');
+    expect(callRefusal(academy, facts({ academy: on }))).toBeNull();
   });
 
   it('a fixed-link teacher without a link meets in our room, so the call stays', () => {

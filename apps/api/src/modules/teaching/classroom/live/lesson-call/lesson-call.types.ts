@@ -1,5 +1,5 @@
 import type { LessonStatus } from '@ab/catalog';
-import type { JoinWindowConfig, LessonCallDirection } from '@ab/schedule';
+import type { AcademyMeetingSwitches, JoinWindowConfig, LessonCallDirection } from '@ab/schedule';
 import type { FamilyStudent } from '@/common/push/family-readers';
 
 /** The lesson's teacher as the call shows them: their login and display name. */
@@ -19,6 +19,8 @@ export interface CallLesson {
   teacher: CallTeacher | null;
   /** Booked as a trial package: the call's chip says so. */
   trial: boolean;
+  /** Its schedule rule's package: a trial follows its own academy switch (lessonAcademyDefault). */
+  package: string | null;
   /** teachers.meeting_mode; null follows the academy's default. */
   meeting_mode: string | null;
   /** The link its family gets when it is held elsewhere (familyLessonLink). */
@@ -55,8 +57,8 @@ export interface GateFacts {
   calleeInRoom: boolean;
   used: number;
   max: number;
-  /** settings.meeting_link_auto: the default of a teacher whose meeting_mode is null. */
-  academyAuto: boolean;
+  /** The defaults of a teacher whose meeting_mode is null, trials apart (lessonAcademyDefault). */
+  academy: AcademyMeetingSwitches;
 }
 
 /** The row a press inserts; seq is the day's next number (the unique day key refuses a race). */

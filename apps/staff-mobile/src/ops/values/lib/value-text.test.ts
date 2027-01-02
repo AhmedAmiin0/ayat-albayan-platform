@@ -37,6 +37,7 @@ test('valueText: digits, on/off, lists, objects, options', () => {
   expect(valueText('booking_horizon_weeks', 5)).toBe('5');
   expect(valueText('late_cancel_hours', null)).toBe(m.off);
   expect(valueText('meeting_link_auto', true)).toBe(m.on);
+  expect(valueText('trial_lessons_platform', false)).toBe(m.off);
   expect(valueText('follow_up_hours', [24, 72])).toBe(`24${t.common.listSeparator}72`);
   expect(valueText('academy_contact', { site: 'a.com', email: 'x@a.com' })).toBe('a.com · x@a.com');
   expect(valueText('recording_consent_notice', null)).toBe(t.mobileValues.empty);
@@ -76,5 +77,5 @@ test('who teaches the girls has no chip: it is the first row of its own group (R
   expect(groupKeys('schedule')).toEqual(['gender_rule', ...VALUE_GROUPS.schedule]);
   const listed = VALUE_GROUP_IDS.flatMap(groupKeys);
   expect(listed).toEqual([...OWN_EDITOR_KEYS, ...EDITABLE_VALUE_KEYS]);
-  expect(listed).toHaveLength(78);
+  expect(listed).toHaveLength(79);
 });

@@ -12,6 +12,7 @@ import { toThreadView } from '@/modules/messaging/inbox/threads/threads.mapper';
 
 const NOW = new Date('2026-10-02T08:00:00Z');
 const row = { id: 'l1', starts_at: '2026-10-04T14:00:00+00:00', ends_at: '2026-10-04T15:00:00+00:00', status: 'scheduled', meeting_link: null, teacher: { tz: 'Africa/Cairo' } };
+const both = (auto: boolean) => ({ meeting_link_auto: auto, trial_lessons_platform: auto });
 const view = (over: Parameters<typeof threadRow>[0]) => toThreadView(threadRow(over), NOW);
 
 describe('upcomingLessons (template composer, rule 6; the reply note’s actions)', () => {
@@ -19,7 +20,7 @@ describe('upcomingLessons (template composer, rule 6; the reply note’s actions
     const students = [{ student: { name: 'سهيلة' } }, { student: null }];
     const { db, log } = chainDb({ lessons: [{ data: [{ ...row, lesson_students: students }] }] });
     const thread = view({ guardian_id: 'c0000000-0000-4000-8000-000000000001', guardian_tz: 'Europe/London', teacher_id: null });
-    expect(await upcomingLessons(db, { thread, now: NOW, auto: false })).toEqual([
+    expect(await upcomingLessons(db, { thread, now: NOW, academy: both(false) })).toEqual([
       { id: 'l1', starts_at: row.starts_at, meeting_link: null, student_names: ['سهيلة'], tz: 'Europe/London', status: 'scheduled', ends_at: row.ends_at },
     ]);
     expect(callsOf(log, 'lessons')).toEqual(
@@ -34,14 +35,14 @@ describe('upcomingLessons (template composer, rule 6; the reply note’s actions
   it('a teacher: their lessons in their own tz', async () => {
     const { db, log } = chainDb({ lessons: [{ data: [{ ...row, lesson_students: [{ student: { name: 'ياسين' } }] }] }] });
     const thread = view({ guardian_id: null, teacher_id: 'd0000000-0000-4000-8000-000000000001' });
-    expect(await upcomingLessons(db, { thread, now: NOW, auto: false })).toMatchObject([{ student_names: ['ياسين'], tz: 'Africa/Cairo' }]);
+    expect(await upcomingLessons(db, { thread, now: NOW, academy: both(false) })).toMatchObject([{ student_names: ['ياسين'], tz: 'Africa/Cairo' }]);
     expect(callsOf(log, 'lessons')).toContainEqual(['eq', ['teacher_id', 'd0000000-0000-4000-8000-000000000001']]);
   });
 
   it('teacher mode: a guardian thread lists only the signed-in teacher’s lessons', async () => {
     const { db, log } = chainDb({ lessons: [{ data: [] }] });
     const thread = view({ guardian_id: 'c0000000-0000-4000-8000-000000000001', teacher_id: null });
-    await upcomingLessons(db, { thread, now: NOW, teacherId: 't-me', auto: false });
+    await upcomingLessons(db, { thread, now: NOW, teacherId: 't-me', academy: both(false) });
     expect(callsOf(log, 'lessons')).toEqual(
       expect.arrayContaining([
         ['eq', ['lesson_students.student.guardian_id', 'c0000000-0000-4000-8000-000000000001']],
@@ -56,7 +57,7 @@ describe('upcomingLessons (template composer, rule 6; the reply note’s actions
       await upcomingLessons(db, {
         thread: view({ guardian_id: null, teacher_id: null }),
         now: NOW,
-        auto: false,
+        academy: both(false),
       }),
     ).toEqual([]);
     expect(log).toHaveLength(0);
@@ -76,7 +77,7 @@ describe('upcomingLessons: a lesson in our classroom gives a hand-picked `_meet`
     return chainDb({ lessons: [{ data }] }).db;
   };
   const picked = async (meetingMode: string | null, auto: boolean) =>
-    upcomingLessons(dbWith(meetingMode), { thread, now: NOW, auto });
+    upcomingLessons(dbWith(meetingMode), { thread, now: NOW, academy: both(auto) });
 
   it.each([
     ['platform', false],
@@ -107,7 +108,7 @@ describe('upcomingLessons: a lesson in our classroom gives a hand-picked `_meet`
 
   it('ThreadsRepo.lessons decides by settings.meeting_link_auto', async () => {
     const repo = (auto: boolean) => {
-      const settings = readerOf(InboxSettings, { meeting_link_auto: auto });
+      const settings = readerOf(InboxSettings, both(auto));
       return new ThreadsRepo(dbWith(null), {} as PackagesService, {} as BalanceRepo, settings);
     };
     expect((await repo(true).lessons(thread, NOW)).map((l) => l.meeting_link)).toEqual([null]);
@@ -117,7 +118,7 @@ describe('upcomingLessons: a lesson in our classroom gives a hand-picked `_meet`
 
 describe('ThreadsRepo.lessonOnPlatform: the send refuses a meeting button for such a lesson', () => {
   const repoWith = (data: unknown, auto: boolean) => {
-    const settings = readerOf(InboxSettings, { meeting_link_auto: auto });
+    const settings = readerOf(InboxSettings, both(auto));
     const { db, log } = chainDb({ lessons: [{ data }] });
     return { repo: new ThreadsRepo(db, {} as PackagesService, {} as BalanceRepo, settings), log };
   };

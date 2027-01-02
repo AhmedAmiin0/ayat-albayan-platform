@@ -22,8 +22,9 @@ export interface PortalLessonRow {
     display_name_en: string | null;
     meeting_mode: string | null;
   } | null;
-  /** What the lesson counts on (schedule_rules.counted_on); no rule = the package. */
-  rule?: { counted_on: string } | null;
+  /** Its package (a trial follows trial_lessons_platform) and what it counts on (no rule = the
+   * package); each optional in fakes. */
+  rule?: { package?: string | null; counted_on?: string } | null;
   /** Every attendee id: more than one = a group lesson (isGroupLesson). */
   lesson_students: { student_id: string; chargeable?: boolean; counted?: boolean }[];
 }
@@ -57,7 +58,7 @@ interface Embed<T = PortalLessonRow> {
 }
 
 export const PORTAL_LESSON_SELECT =
-  'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at, meeting_link, teacher:teachers(display_name_ar, display_name_en, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(counted_on), lesson_students(student_id, chargeable, counted)';
+  'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at, meeting_link, teacher:teachers(display_name_ar, display_name_en, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(package, counted_on), lesson_students(student_id, chargeable, counted)';
 const ONE_LESSON = `${PORTAL_LESSON_SELECT}, everybody:lesson_students(${EVERYBODY})`;
 /** The family's own words and the academy's answer to them; never a teacher's proposal. */
 const REQUEST =
@@ -71,7 +72,7 @@ export class PortalLessonsRepo {
     private readonly settings: PortalSettings,
   ) {}
 
-  /** The join window and settings.meeting_link_auto (cached settings). */
+  /** The join window and the academy meeting switches (cached settings). */
   readSettings(): Promise<PortalSettingsValues> {
     return this.settings.read();
   }

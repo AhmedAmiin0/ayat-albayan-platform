@@ -1,4 +1,5 @@
 import type { LessonStatus } from '@ab/catalog';
+import type { AcademyMeetingSwitches } from '@ab/schedule';
 import type { FamilyJoinState } from '@ab/shared';
 import type { FamilyWay } from './family-way.schemas';
 
@@ -10,11 +11,13 @@ export interface FamilyLesson {
   meeting_link: string | null;
   /** teachers.meeting_mode: null = the academy default. */
   meeting_mode: string | null;
+  /** Its schedule rule's package: a trial follows settings.trial_lessons_platform. */
+  package: string | null;
 }
 
 export interface FamilyTargetContext {
-  /** settings.meeting_link_auto. */
-  auto: boolean;
+  /** The academy defaults of a teacher whose meeting_mode is null (lessonAcademyDefault). */
+  academy: AcademyMeetingSwitches;
   /** settings.family_meetings_in_app: off keeps families on the stored link (docs/71 Part 3). */
   inApp: boolean;
   /** LiveKit configured: without it our classroom cannot open. */

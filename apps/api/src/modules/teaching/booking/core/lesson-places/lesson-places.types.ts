@@ -28,6 +28,8 @@ export interface PlaceLesson {
   paused: boolean;
   /** Whose package the weekly rule carries; null without a rule or a package. */
   owner_id: string | null;
+  /** Its rule's package: a trial follows its own academy switch (lessonAcademyDefault). */
+  package: string | null;
   student_ids: string[];
 }
 

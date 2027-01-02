@@ -46,6 +46,16 @@ describe('GET /sales/schedule/range over HTTP (the week and month grid)', () => 
     expect(other.json().lessons[0].students[0].mine).toBeUndefined();
   });
 
+  it('a trial is in our classroom by its own switch, as in the day; a package lesson is not', async () => {
+    t.schedule.overlapping.mockResolvedValue([scheduleRow(), scheduleRow({ id: 'les-3', rule: null })]);
+    const res = await t.get(`/sales/schedule/range?${MONTH}`, 'salesA');
+    const lessons: { id: string; platform_classroom?: boolean }[] = res.json().lessons;
+    expect(lessons.map((l) => [l.id, l.platform_classroom])).toEqual([
+      ['les-2', true],
+      ['les-3', false],
+    ]);
+  });
+
   it('allows 42 days and refuses more, a reversed window or plain dates', async () => {
     const six = 'from=2026-04-24T21:00:00Z&to=2026-06-05T21:00:00Z';
     expect((await t.get(`/sales/schedule/range?${six}`, 'salesA')).statusCode).toBe(200);

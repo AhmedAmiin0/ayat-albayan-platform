@@ -1,6 +1,14 @@
-import type { SalesScheduleLesson } from '@ab/shared';
-import { isCancelledLesson, isOpenLesson, meetingModeOf, usesPlatform } from '@ab/schedule';
+import { salesScheduleLessonSchema, type SalesScheduleLesson } from '@ab/shared';
+import {
+  isCancelledLesson,
+  isOpenLesson,
+  lessonAcademyDefault,
+  meetingModeOf,
+  usesPlatform,
+  type AcademyMeetingSwitches,
+} from '@ab/schedule';
 import { DAY_MS, dayInZone, dayWallToUtc, RIYADH_TZ } from '@ab/time';
+import { asResponse } from '@/common/http/returns';
 import type { SalesScheduleRow, UpcomingRow } from './sales-schedule.repo';
 
 // Whitelists, not omit-lists: a column added to lessons later never reaches sales.
@@ -25,20 +33,27 @@ export function upcomingRange(now: Date): { from: Date; to: Date } {
 }
 
 /** The way in: the trimmed link (blank → null) and whether the teacher holds it in our classroom. */
-function wayIn(row: SalesScheduleRow, academyAuto: boolean): Pick<SalesScheduleLesson, 'meeting_link' | 'platform_classroom'> {
+function wayIn(
+  row: SalesScheduleRow,
+  academy: AcademyMeetingSwitches,
+): Pick<SalesScheduleLesson, 'meeting_link' | 'platform_classroom'> {
+  const academyDefault = lessonAcademyDefault(row.rule?.package, academy);
   return {
     meeting_link: row.meeting_link?.trim() || null,
-    platform_classroom: usesPlatform(meetingModeOf(row.teacher?.meeting_mode), academyAuto),
+    platform_classroom: usesPlatform(meetingModeOf(row.teacher?.meeting_mode), academyDefault),
   };
 }
 
 /**
- * One lesson for sales. `academyAuto` is settings.meeting_link_auto: the default of a teacher whose
- * meeting_mode is null (same resolver as the admin lessons and the sales teachers).
+ * One lesson for sales. `academy`: the switches a lesson follows when its teacher's meeting_mode
+ * is null, the trial one for a trial lesson (same resolver as the portal and the reminders).
  */
-export function toScheduleLesson(row: SalesScheduleRow, academyAuto: boolean): SalesScheduleLesson {
+export function toScheduleLesson(
+  row: SalesScheduleRow,
+  academy: AcademyMeetingSwitches,
+): SalesScheduleLesson {
   const teacher = row.teacher;
-  return {
+  return asResponse(salesScheduleLessonSchema, {
     id: row.id,
     starts_at: row.starts_at,
     ends_at: row.ends_at,
@@ -46,7 +61,7 @@ export function toScheduleLesson(row: SalesScheduleRow, academyAuto: boolean): S
     trial: row.rule?.package === 'trial',
     makeup: row.makeup_of_id !== null,
     teacher_confirmed_at: row.teacher_confirmed_at ?? null,
-    ...wayIn(row, academyAuto),
+    ...wayIn(row, academy),
     teacher: {
       id: teacher?.id ?? '',
       display_name_ar: teacher?.display_name_ar ?? '',
@@ -56,7 +71,7 @@ export function toScheduleLesson(row: SalesScheduleRow, academyAuto: boolean): S
     students: row.lesson_students.flatMap(({ student: s }) =>
       s ? [{ id: s.id, code: s.code ?? '', name: s.name, ...(s.tz ? { tz: s.tz } : {}) }] : [],
     ),
-  };
+  });
 }
 
 /** `mine` on each student she owns (docs/16 rows 36–37): her details sheet opens it and she may move or cancel the lesson. */

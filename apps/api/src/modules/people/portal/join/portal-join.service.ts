@@ -70,7 +70,7 @@ export class PortalJoinService {
     const win = joinWindowConfig(values);
     const who = familyWho({ profileId, studentId });
     const ctx = {
-      auto: values.meeting_link_auto,
+      academy: values,
       inApp: values.family_meetings_in_app,
       classroom: this.rooms.classroomReady(),
       back: await studentBack({ lesson, now, win, rooms: this.repo, who }),
@@ -78,7 +78,8 @@ export class PortalJoinService {
     };
     const link = externalLink(lesson, override);
     const mode = lesson.teacher?.meeting_mode ?? null;
-    return familyTarget({ ...lesson, meeting_link: link, meeting_mode: mode }, ctx);
+    const pkg = lesson.rule?.package ?? null;
+    return familyTarget({ ...lesson, meeting_link: link, meeting_mode: mode, package: pkg }, ctx);
   }
 
   /**

@@ -3,8 +3,11 @@ import { Injectable } from '@nestjs/common';
 import { readSlice, type SettingsSlice } from '@/common/settings/settings-slice';
 import { SettingsService } from '@/common/settings/settings.service';
 
-/** GET /join/:token: whether a lesson is held in our classroom by default. */
-const KEYS = ['meeting_link_auto'] as const satisfies readonly SettingKey[];
+/** GET /join/:token: whether a lesson is held in our classroom by default (a trial by its own). */
+const KEYS = [
+  'meeting_link_auto',
+  'trial_lessons_platform',
+] as const satisfies readonly SettingKey[];
 type LessonLinksSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
 /** The academy settings the lesson-links module reads (common/settings/settings-slice.ts). */

@@ -23,7 +23,7 @@ const PLACE_ERRORS: PgErrorMap = {
   },
 };
 const LESSON =
-  'id, rule_id, teacher_id, starts_at, meeting_link, lesson_students(student_id), rule:schedule_rules!lessons_rule_id_fkey(status, sub:subscriptions(student_id))' as const;
+  'id, rule_id, teacher_id, starts_at, meeting_link, lesson_students(student_id), rule:schedule_rules!lessons_rule_id_fkey(status, package, sub:subscriptions(student_id))' as const;
 const PLACE = 'student_id, counted, student:students(name, code)';
 const PLACES =
   `lesson_students(${PLACE}), rule:schedule_rules!lessons_rule_id_fkey(schedule_rule_students(${PLACE}))` as const;

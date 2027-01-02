@@ -33,8 +33,9 @@ export interface ReminderLesson {
     | ({ id: string; display_name_ar: string; phone_e164: string | null; tz: string; meeting_mode?: string | null } & StaffOnRecord)
     | null;
   students: { id: string; name: string; code?: string | null; guardian: ReminderGuardian | null }[];
-  /** What the lesson counts on (schedule_rules.counted_on); no rule = the package. */
-  rule?: { counted_on: string } | null;
+  /** Its package (a trial follows trial_lessons_platform) and what it counts on (no rule = the
+   * package); each optional in fakes. */
+  rule?: { package?: string | null; counted_on?: string } | null;
 }
 
 export interface ReminderPlanInput {

@@ -6,8 +6,12 @@ import { toLessonView } from '@/modules/teaching/lessons/lessons.mapper';
 // mode applies), else the academy default; clients show or hide the fixed link by it alone.
 
 const teacher = (meeting_mode: string | null) => ({ id: TEACHER_ID, display_name_ar: 'أبرار', display_name_en: null, tz: 'Africa/Cairo', meeting_mode });
-const view = (mode: string | null, academyAuto?: boolean) =>
-  toLessonView(lessonRow({ teacher: teacher(mode) }), { role: 'admin', seq: new Map(), academyAuto });
+const view = (mode: string | null, auto?: boolean) => {
+  const academy =
+    auto === undefined ? undefined : { meeting_link_auto: auto, trial_lessons_platform: auto };
+  const row = lessonRow({ teacher: teacher(mode) });
+  return toLessonView(row, { role: 'admin', seq: new Map(), academy });
+};
 
 describe('toLessonView — platform_classroom', () => {
   it("the teacher's mode wins; null follows the academy default (false when not given)", () => {

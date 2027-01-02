@@ -19,6 +19,7 @@ export const typedTitle = (days: number): string => c.typedTitleCount.replace('{
 const YES: Partial<Record<SettingKey, { on: string; off: string }>> = {
   teachers_always_available: v.confirmYes.teachersAlwaysAvailable,
   meeting_link_auto: v.confirmYes.meetingLinkAuto,
+  trial_lessons_platform: v.confirmYes.trialLessonsPlatform,
   sales_auto_assign: v.confirmYes.salesAutoAssign,
   sales_require_assignee: v.confirmYes.salesRequireAssignee,
 };

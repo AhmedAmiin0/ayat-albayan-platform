@@ -21,21 +21,24 @@ interface PairQuery {
   to: Date;
 }
 
+const JOIN_COLUMNS =
+  'id, teacher_id, status, ends_at, meeting_link, teacher:teachers(meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(package)' as const;
+
 /** Reads of the teacher's join and report links (service role; one lesson at a time). */
 @Injectable()
 export class LessonLinksRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  /** The lesson with its teacher's meeting_mode; null when there is none. */
+  /** The lesson with its teacher's meeting_mode and its rule's package; null when there is none. */
   async joinLesson(id: string): Promise<JoinLesson | null> {
     const data = maybe(await this.db
       .from('lessons')
-      .select('id, teacher_id, status, ends_at, meeting_link, teacher:teachers(meeting_mode)')
+      .select(JOIN_COLUMNS)
       .eq('id', id)
       .maybeSingle());
     if (!data) return null;
-    const { teacher, ...lesson } = data;
-    return { ...lesson, meeting_mode: teacher.meeting_mode };
+    const { teacher, rule, ...lesson } = data;
+    return { ...lesson, meeting_mode: teacher.meeting_mode, package: rule?.package ?? null };
   }
 
   async lesson(id: string): Promise<LinkLesson | null> {

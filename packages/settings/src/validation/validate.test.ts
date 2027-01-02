@@ -43,7 +43,7 @@ describe('public settings', () => {
     expect([...PUBLIC_SETTING_KEYS].sort()).toEqual(
       [
         'academy_contact', 'academy_whatsapp_e164', 'join_closes_after_min', 'join_opens_before_min', 'lesson_confirmation_required',
-        'makeup_window_days', 'meeting_link_auto', 'meetings_in_app', 'recording_consent_notice', 'upload_max_mb',
+        'makeup_window_days', 'meeting_link_auto', 'trial_lessons_platform', 'meetings_in_app', 'recording_consent_notice', 'upload_max_mb',
         ...TEACHER_PAGE_KEYS,
         'family_chat_enabled', 'family_meetings_in_app', 'maintenance_mode', 'teacher_student_chat_mode',
         'classroom_mushaf_enabled', 'app_min_build_staff', 'app_min_build_family',

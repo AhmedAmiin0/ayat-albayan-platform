@@ -5,20 +5,19 @@ import { externalLink, toPortalLesson, wayIn } from './portal-lessons.mapper';
 const win = { opensBeforeMin: 10, closesAfterMin: 15 };
 const ctx = (
   now: string,
-  over: Partial<{ academyAuto: boolean; override: string | null; classroom: boolean }> = {},
+  over: Partial<{ override: string | null; classroom: boolean }> = {},
 ) => ({
-  academyAuto: false,
+  academy: { meeting_link_auto: false, trial_lessons_platform: false },
   override: null,
   classroom: true,
   win,
   now: new Date(now),
   ...over,
 });
-const way = (over: { academyAuto?: boolean; classroom?: boolean } = {}) => ({
-  academyAuto: false,
+const way = ({ auto = false, classroom = true }: { auto?: boolean; classroom?: boolean } = {}) => ({
+  academy: { meeting_link_auto: auto, trial_lessons_platform: auto },
   override: null,
-  classroom: true,
-  ...over,
+  classroom,
 });
 const teacher = (meeting_mode: string | null) => ({
   display_name_ar: 'أبرار',
@@ -29,8 +28,8 @@ const teacher = (meeting_mode: string | null) => ({
 describe('portal lessons mapper', () => {
   it('the way in is the reminders’ rule: the teacher mode, else the academy default; our room for a lesson without a link', () => {
     expect(wayIn(lessonRow({ teacher: teacher('platform') }), way())).toBe('classroom');
-    expect(wayIn(lessonRow({ teacher: teacher(null) }), way({ academyAuto: true }))).toBe('classroom');
-    expect(wayIn(lessonRow({ teacher: teacher('static') }), way({ academyAuto: true }))).toBe('external');
+    expect(wayIn(lessonRow({ teacher: teacher(null) }), way({ auto: true }))).toBe('classroom');
+    expect(wayIn(lessonRow({ teacher: teacher('static') }), way({ auto: true }))).toBe('external');
     expect(wayIn(lessonRow({ teacher: teacher('static'), meeting_link: '  ' }), way())).toBe('classroom');
   });
 

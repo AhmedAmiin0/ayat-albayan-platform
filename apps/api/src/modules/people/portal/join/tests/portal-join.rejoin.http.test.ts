@@ -8,6 +8,7 @@ const URL = `/portal/lessons/${L1}/join-target`;
 const PLATFORM = { display_name_ar: 'أبرار', display_name_en: null, meeting_mode: 'platform' };
 const SETTINGS = {
   meeting_link_auto: false,
+  trial_lessons_platform: false,
   join_opens_before_min: 10,
   join_closes_after_min: 120,
   family_meetings_in_app: true,

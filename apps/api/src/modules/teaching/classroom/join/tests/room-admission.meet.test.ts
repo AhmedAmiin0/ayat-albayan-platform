@@ -11,7 +11,7 @@ const admit = (academyAuto: boolean, input: typeof staff | typeof guest = staff)
   admissionOf({ q: queries(), mod, settings: { meeting_link_auto: academyAuto } })
     .admit(input, OPEN);
 const flags = (mode: 'static' | 'platform' | null, link: string | null) =>
-  mod.roomFlags.mockResolvedValue({ trial: false, mode, link });
+  mod.roomFlags.mockResolvedValue({ trial: false, pkg: null, mode, link });
 
 beforeEach(() => {
   mod = moderation();

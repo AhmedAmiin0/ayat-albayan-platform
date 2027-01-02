@@ -24,6 +24,7 @@ test('draftOf: a number that is off starts from its «on» value', () => {
   expect(draftOf('late_cancel_hours', null)).toEqual({ on: false, text: '24' });
   expect(draftOf('late_cancel_hours', 6)).toEqual({ on: true, text: '6' });
   expect(draftOf('meeting_link_auto', true)).toEqual({ on: true, text: '' });
+  expect(draftOf('trial_lessons_platform', false)).toEqual({ on: false, text: '' });
   expect(draftOf('reporting_currency', 'SAR')).toEqual({ on: true, text: 'SAR' });
 });
 

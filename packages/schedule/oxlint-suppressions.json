@@ -17,7 +17,7 @@
       "count": 5
     }
   },
-  "src/classroom/meeting-mode.ts": {
+  "src/classroom/meeting-mode/meeting-mode.ts": {
     "stylistic/max-len": {
       "count": 2
     }

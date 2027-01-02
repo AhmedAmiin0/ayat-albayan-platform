@@ -67,7 +67,7 @@ export class RescheduleRuleService {
     const [first] = lessons;
     if (!first) throw badRequest('no_occurrences');
     const contacts = await this.store.queries.contacts(plan.rule.student_ids);
-    const auto = await this.store.queries.meetingLinkAuto({ teacherId: plan.rule.teacher_id });
+    const auto = await this.platformOf(plan.rule);
     await this.store.commit({
       change: {
         actor: actor.id,
@@ -100,5 +100,9 @@ export class RescheduleRuleService {
       },
     });
     return first.id;
+  }
+
+  private platformOf(rule: { teacher_id: string; package: string | null }): Promise<boolean> {
+    return this.store.queries.meetingLinkAuto({ teacherId: rule.teacher_id, pkg: rule.package });
   }
 }

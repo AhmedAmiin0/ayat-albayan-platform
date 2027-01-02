@@ -4,11 +4,17 @@ import { at, sampleLesson } from '@/modules/messaging/reminders/reminders.fakes'
 import { joinCandidates, platformLesson, roomFor, sentLinks, type RoomContext } from './reminders.links';
 
 // teachers.meeting_mode (migration 490): the lesson's teacher decides, the academy
-// switch (ctx.auto) only for a teacher who follows it. Invented data (reminders.fakes).
+// switch (ctx.academy) only for a teacher who follows it. Invented data (reminders.fakes).
 
 const ORIGIN = 'https://app.example';
-const OFF: RoomContext = { auto: false, livekit: true, joinOk: true, origin: ORIGIN };
-const ON: RoomContext = { ...OFF, auto: true };
+const switches = (auto: boolean) => ({ meeting_link_auto: auto, trial_lessons_platform: auto });
+const OFF: RoomContext = {
+  academy: switches(false),
+  livekit: true,
+  joinOk: true,
+  origin: ORIGIN,
+};
+const ON: RoomContext = { ...OFF, academy: switches(true) };
 const DUE = { now: at('2026-10-04T13:10:00Z'), minutesBefore: 60, win: DEFAULT_JOIN_WINDOW };
 const FIXED = 'https://meet.jit.si/ab-room-7';
 

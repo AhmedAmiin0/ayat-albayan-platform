@@ -1,4 +1,5 @@
 import {
+  lessonAcademyDefault,
   meetingModeOf,
   type PlaceAction,
   type PlaceResult,
@@ -77,7 +78,7 @@ export class LessonPlaces {
     await this.deps.alert.toTeachers({ ...about, kind: 'package' });
   }
 
-  /** As a booking: no fixed link for a teacher in our classroom, nothing while the rule is off. */
+  /** As a booking: no fixed link for a lesson in our classroom, nothing while the rule is off. */
   private async confirmation(
     lesson: PlaceLesson,
     student: BookingStudent,
@@ -88,7 +89,7 @@ export class LessonPlaces {
     ]);
     const classroom = usesPlatform(
       meetingModeOf(teacher?.meeting_mode),
-      settings.meeting_link_auto,
+      lessonAcademyDefault(lesson.package, settings),
     );
     const drafts = confirmationDrafts({
       students: [{ name: student.name, guardian: student.guardian }],

@@ -38,15 +38,16 @@ describe('GET /sales/schedule over HTTP', () => {
     });
   });
 
+  // By the registry defaults a trial is in our classroom and any other lesson is on its link.
   it('whitelisted lessons: time, teacher, students, status, badges and the lesson link; no note, reason or money', async () => {
     const res = await t.get('/sales/schedule?date=2026-10-11', 'salesA');
     expect(res.json().lessons).toEqual([
       {
         id: 'les-2', starts_at: '2026-10-11T16:00:00.000Z', ends_at: '2026-10-11T16:30:00.000Z', status: 'confirmed', trial: true, makeup: false, teacher_confirmed_at: null,
-        meeting_link: 'https://meet.example.org/les-2', platform_classroom: false,
+        meeting_link: 'https://meet.example.org/les-2', platform_classroom: true,
         teacher: { id: 'tc1', display_name_ar: 'أبرار', display_name_en: 'Abrar' }, students: [{ id: 's1', code: 'AB-0101', name: 'ياسمين', mine: true }],
       },
-      expect.objectContaining({ id: 'les-3', status: 'completed', trial: false, makeup: true }),
+      expect.objectContaining({ id: 'les-3', status: 'completed', trial: false, makeup: true, platform_classroom: false }),
     ]);
     expect(keys(res.json()).filter((k) => SECRET.test(k) && !ALLOWED.has(k))).toEqual([]);
     expect(res.body).not.toMatch(/secret|سر|\+20/);

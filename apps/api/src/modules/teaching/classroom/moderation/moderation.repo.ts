@@ -1,5 +1,5 @@
 import type { Tables, TablesInsert } from '@ab/db';
-import { meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
+import { isTrialPackage, meetingModeOf, type TeacherMeetingMode } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { AuditService } from '@/common/audit/audit.service';
 import { DB, type Db } from '@/common/db/db.module';
@@ -14,6 +14,15 @@ export type Principal = { userId: string } | { joinLinkId: string };
 
 export const ROOM_FLAG_COLUMNS =
   'meeting_link, rule:schedule_rules!lessons_rule_id_fkey(package), teacher:teachers(meeting_mode)';
+
+interface RoomFlags {
+  trial: boolean;
+  pkg: string | null;
+  mode: TeacherMeetingMode | null;
+  link: string | null;
+}
+
+const NO_ROOM_FLAGS: RoomFlags = { trial: false, pkg: null, mode: null, link: null };
 
 /** classroom_participants / classroom_blocks columns of a principal. */
 export const principalColumns = (p: Principal): { user_id: string | null; join_link_id: string | null } =>
@@ -53,21 +62,19 @@ export class ModerationRepo {
 
   /**
    * What the room needs of the lesson: a trial (its rule's package is 'trial') has no text chat;
-   * the teacher's mode and the lesson's own link decide whether it is held on Meet (heldOnMeet).
+   * the teacher's mode, the lesson's own link and the academy default of its package
+   * (lessonAcademyDefault) decide whether it is held on Meet (heldOnMeet).
    */
-  async roomFlags(
-    lessonId: string,
-  ): Promise<{ trial: boolean; mode: TeacherMeetingMode | null; link: string | null }> {
+  async roomFlags(lessonId: string): Promise<RoomFlags> {
     const data = maybe(await this.db
       .from('lessons')
       .select(ROOM_FLAG_COLUMNS)
       .eq('id', lessonId)
       .maybeSingle());
-    return {
-      trial: data?.rule?.package === 'trial',
-      mode: meetingModeOf(data?.teacher.meeting_mode),
-      link: data?.meeting_link ?? null,
-    };
+    if (!data) return NO_ROOM_FLAGS;
+    const pkg = data.rule?.package ?? null;
+    const mode = meetingModeOf(data.teacher.meeting_mode);
+    return { trial: isTrialPackage(pkg), pkg, mode, link: data.meeting_link };
   }
 
   /** The participant behind an identity, only within this lesson. */

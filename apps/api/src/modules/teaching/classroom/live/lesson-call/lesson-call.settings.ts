@@ -11,13 +11,14 @@ const KEYS = [
   'join_closes_after_min',
   'academy_timezone',
   'meeting_link_auto',
+  'trial_lessons_platform',
 ] as const satisfies readonly SettingKey[];
 export type LessonCallSettingsValues = SettingsSlice<(typeof KEYS)[number]>;
 
 /**
  * Ring to join (docs/79 §5): the switch, the day's cap and the ring time; the classroom's join
  * window, so a ring never starts before Answer could open the room; the academy's zone, whose
- * calendar day the cap counts; and the default way in of a teacher without a mode.
+ * calendar day the cap counts; and the default ways in of a teacher without a mode, trials apart.
  */
 @Injectable()
 export class LessonCallSettings {
