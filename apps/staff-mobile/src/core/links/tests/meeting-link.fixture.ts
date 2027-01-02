@@ -14,8 +14,6 @@ export const linkOf = (key: string): string =>
 /** The app's own route for that link, for a cold start. */
 export const routeOf = (key: string): string => staffLinkRedirect(linkOf(key));
 
-export const meetingReads = () =>
-  mockApi.reads().filter((read) => read.path.startsWith('/meetings/by-link/'));
 export const meetingJoins = () =>
   mockApi.writes().filter((write) => write.path === `/meetings/${MEETING}/join`);
 
