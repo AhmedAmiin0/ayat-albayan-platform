@@ -40,3 +40,6 @@ revoke all on function public.crm_lead_move(uuid, public.lead_status, public.lea
   from public, anon, authenticated;
 grant execute on function public.crm_lead_move(uuid, public.lead_status, public.lead_status, uuid)
   to service_role;
+
+-- The pipeline calls functions the gateway does not know yet, so it reads them again.
+notify pgrst, 'reload schema';
