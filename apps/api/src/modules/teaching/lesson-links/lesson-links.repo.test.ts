@@ -29,6 +29,7 @@ describe('LessonLinksRepo.roomTimes: what opens our classroom', () => {
     };
     const { db, argsOf, trips } = fakeDb({ lessons: [{ data: times }] });
     expect(await new LessonLinksRepo(db).roomTimes('l1')).toEqual(times);
+    expect(argsOf('lessons', 'select')).toEqual(['starts_at, ends_at, room_opened_at']);
     expect(argsOf('lessons', 'eq')).toEqual(['id', 'l1']);
     expect(trips).toEqual(['lessons']);
     expect(await new LessonLinksRepo(fakeDb({}).db).roomTimes('l1')).toBeNull();
