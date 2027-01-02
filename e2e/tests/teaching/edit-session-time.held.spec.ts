@@ -57,7 +57,8 @@ test.describe('«عدّل الوقت» — held lessons (R-SCH-11)', () => {
     expect((lesson?.ends_at.getTime() ?? 0) - (lesson?.starts_at.getTime() ?? 0)).toBe(60 * 60_000);
     expect((await auditOf(s.lessonId))[0]?.after).toMatchObject({ mode: 'correct', reason: 'الحلقة خدت ساعة بدل 45 دقيقة' });
     const [report] = await withSql((sql) => sql<{ pdf_status: string }[]>`select pdf_status from public.lesson_reports where lesson_id = ${s.lessonId}`);
-    expect(report?.pdf_status).toBe('pending');
+    // The worker may have taken it up already.
+    expect(['pending', 'rendering']).toContain(report?.pdf_status);
 
     // Nothing regenerates by itself: recalculating picks up the 60-minute rate.
     await admin.goto(`/admin/payouts?month=${s.month}`);
