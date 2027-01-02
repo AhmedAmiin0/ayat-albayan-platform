@@ -26,7 +26,8 @@
 -- Every other line of the five is the same text, search_path and grants. Changes no rows; while no
 -- rule with a package has a second student each answers what it did before.
 -- RLS / grants: security invoker, service role only.
--- SQL tests: e2e/tests/teaching/lesson-places/{shared-course,guest-course,ways-out,to-book}.sql.spec.ts
+-- SQL tests: e2e/tests/teaching/lesson-places/{shared-course,guest-course,ways-out,to-book,elsewhere}
+--   .sql.spec.ts
 -- MANUAL ROLLBACK: only once every added student is taken off, which the code goes back after too
 --   (20261230000100). Then run again, each from the file named above, only the
 --   statements «create or replace function» of the five; then drop function
@@ -216,7 +217,8 @@ create or replace function public.package_to_book(p_student uuid, p_subscription
         and (o.student_id <> p_student or (o.id is null and exists (
                select 1 from public.schedule_rule_students rs where rs.rule_id = h.rule_id)
              and not exists (select 1 from public.schedule_rule_students rs
-                              where rs.rule_id = h.rule_id and rs.student_id = p_student))))
+                              where rs.rule_id = h.rule_id and rs.student_id = p_student
+                                and rs.counted))))
 $$;
 revoke execute on function public.package_to_book(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.package_to_book(uuid, uuid) to service_role;
@@ -230,7 +232,8 @@ create or replace function public.lessons_elsewhere(p_subscription uuid, p_from 
              select min(o.starts_on) from public.subscriptions o
               where o.student_id = s.student_id and o.id <> s.id
                 and (o.status <> 'cancelled' or o.cancel_kind = 'stopped')
-                and (o.starts_on, o.created_at, o.id) > (s.starts_on, s.created_at, s.id)
+                and (o.starts_on, o.created_at, o.id)
+                  > (least(s.starts_on, p_from), s.created_at, s.id)
            ) as until_on
       from public.subscriptions s join public.students st on st.id = s.student_id
      where s.id = p_subscription
@@ -249,7 +252,8 @@ create or replace function public.lessons_elsewhere(p_subscription uuid, p_from 
      and case when o.id is not null then o.student_id <> s.student_id
               else exists (select 1 from public.schedule_rule_students rs where rs.rule_id = r.id)
                 and not exists (select 1 from public.schedule_rule_students rs
-                                 where rs.rule_id = r.id and rs.student_id = s.student_id) end
+                                 where rs.rule_id = r.id and rs.student_id = s.student_id
+                                   and rs.counted) end
 $$;
 revoke execute on function public.lessons_elsewhere(uuid, date) from public, anon, authenticated;
 grant execute on function public.lessons_elsewhere(uuid, date) to service_role;

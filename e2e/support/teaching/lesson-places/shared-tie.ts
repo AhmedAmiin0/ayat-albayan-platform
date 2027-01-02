@@ -41,6 +41,11 @@ export async function elsewhere(tx: Tx, sub: string, from = 365): Promise<number
   return row?.n;
 }
 
+/** The first two lessons are over and were held. */
+export const heldTwo = (tx: Tx, w: SharedWorld) => tx`update public.lessons
+  set starts_at = starts_at - interval '21 days', ends_at = ends_at - interval '21 days',
+      status = 'completed' where id in ${tx(w.lessons.slice(0, 2))}`;
+
 const raised = z.object({ message: z.string(), detail: z.string().optional() });
 
 /** The code and the detail of a refusal; 'ok' when it was none. */
