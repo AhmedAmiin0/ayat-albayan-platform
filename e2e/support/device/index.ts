@@ -1,4 +1,12 @@
-export { leaveEvidence, linkScene, opened, openedOnce, shareText, startedByIcon } from './links';
+export {
+  leaveEvidence,
+  linkScene,
+  opened,
+  openedOnce,
+  phoneTime,
+  shareText,
+  startedByIcon,
+} from './links';
 export {
   captureCheck,
   closedByAndroid,

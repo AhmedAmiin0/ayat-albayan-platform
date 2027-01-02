@@ -32,12 +32,22 @@ export const shareText = (app: DeviceApp, text: string): void =>
       `--es android.intent.extra.TEXT '${text}' -n ${PACKAGE[app]}/.MainActivity`,
   );
 
+// Chosen on the phone: the whole log of a minute is too long to read back.
+const TAGS = [
+  ...['ActivityTaskManager:I', 'ActivityManager:I', 'dev.expo.updates:V', 'ReactNativeJS:W'],
+  ...['wm_create_activity:I', 'wm_restart_activity:I', 'wm_new_intent:I', 'wm_on_create_called:I'],
+  ...['wm_on_resume_called:I', 'am_kill:I', 'am_proc_start:I', 'am_proc_died:I', 'am_crash:I'],
+  ...['AndroidRuntime:E', 'libc:F', 'DEBUG:F', "'*:S'"],
+].join(' ');
+
+export const phoneTime = (): string => shell("date '+%m-%d %H:%M:%S.000'").trim();
+
 /** What is on the screen at the end of a case, and how Android and the app got there. */
-export function leaveEvidence(app: DeviceApp, name: string): void {
+export function leaveEvidence(app: DeviceApp, name: string, since: string): void {
   shot(`${name}-end`);
   dumpUi(`${name}-end`);
-  const log = shell('logcat -d -b main,system,events -v time -t 20000');
-  const lines = startLines(log, PACKAGE[app]).slice(-60);
+  const log = shell(`logcat -d -b main,system,crash,events -v time -T '${since}' ${TAGS}`);
+  const lines = startLines(log, PACKAGE[app]);
   save(`${name}.start.txt`, lines.join('\n'));
-  console.log(lines.map((line) => `LINK ${name} | ${line}`).join('\n'));
+  console.log(lines.map((line) => `LINK ${name} | ${line.slice(0, 300)}`).join('\n'));
 }

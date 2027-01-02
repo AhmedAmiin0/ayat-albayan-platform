@@ -9,6 +9,7 @@ import {
   opened,
   openedOnce,
   openLink,
+  phoneTime,
   processOf,
   saveLogs,
   settle,
@@ -23,6 +24,7 @@ import type { DeviceApp, LinkScene, Step } from '../../support/device/device.typ
 
 const APP: DeviceApp = process.env.DEVICE_APP === 'staff' ? 'staff' : 'family';
 let scene: LinkScene;
+let since = '';
 
 const run = (steps: readonly Step[]): void => expect(flows(steps)).toEqual([]);
 
@@ -42,6 +44,7 @@ test.describe('a pressed link and the recent apps', () => {
   test.beforeEach(() => {
     test.skip(test.info().project.name !== 'desktop', 'one phone, one run');
     test.setTimeout(12 * 60_000);
+    since = phoneTime();
   });
 
   // Once per worker: a failed case starts a new one, which signs in afresh.
@@ -53,7 +56,7 @@ test.describe('a pressed link and the recent apps', () => {
 
   test.afterEach(() => {
     const name = test.info().title.split(':')[0] ?? 'case';
-    leaveEvidence(APP, `${APP}-${name}`);
+    leaveEvidence(APP, `${APP}-${name}`, since);
     saveLogs(`${APP}-${name}`);
   });
 

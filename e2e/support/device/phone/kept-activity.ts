@@ -5,12 +5,11 @@ export function keptActivity(dump: string, pkg: string): string | null {
   return line?.trim() ?? null;
 }
 
-const STEPS = /wm_(?:create|restart|new_intent|on_\w+_called)|am_(?:kill|proc_start|proc_died)/;
-const STARTS = /START u0|Running "main"|dev\.expo\.updates|onNewIntent|ExpoUpdates/;
+const NOT_OURS = /^\S+ \S+ [IDVW]\/(?:Activity|am_|wm_)/;
 
-/** The log lines that tell in which order Android handed the app its intents and it loaded. */
+/** The log without what Android did for other apps: our starts, intents, loader and crashes. */
 export const startLines = (log: string, pkg: string): string[] =>
   log
     .split('\n')
-    .filter((l) => (STEPS.test(l) && l.includes(pkg)) || STARTS.test(l))
-    .map((l) => l.trim());
+    .map((line) => line.trim())
+    .filter((line) => line !== '' && (line.includes(pkg) || !NOT_OURS.test(line)));

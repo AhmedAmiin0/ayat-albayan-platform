@@ -22,7 +22,6 @@ function endProcess(app: DeviceApp): void {
 export function closedByAndroid(app: DeviceApp): { process: string; kept: string | null } {
   key('KEYCODE_HOME');
   settle(4);
-  shell('logcat -b events -c');
   endProcess(app);
   const dump = shell('dumpsys activity activities');
   save(`${app}-closed.activities.txt`, dump);
