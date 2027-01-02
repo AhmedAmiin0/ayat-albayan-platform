@@ -80,6 +80,9 @@ when it is installed, a staff link opens the staff app, a shared link always ope
 - Admins, assistants and salespeople get no link of their own yet: an app without this script opens
   `/join/` for a teacher only. `MeetingLinks.staff` decides it, and may name every role once phones
   have the update. The general link copied for guests is always `/m/<token>`.
+- **After a rollback.** A server from before this change does not know the `/join/` links this one
+  writes, so the ones already sent in texts are dead until the newer server is back. The buttons of
+  the same messages still work.
 - Android only: iOS Universal Links wait for the Apple account. `intentFilters` are native, so the
   family app ships as a new Play build and the staff app as a new build; old installs keep opening
   the browser until they update. After deploy, check both hosts with Google's Digital Asset Links
