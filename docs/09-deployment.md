@@ -299,19 +299,19 @@ Owner rule (2026-10-28): «dont make stripe available for the normal production 
 
 ## The automatic renewal link (docs/30 §6): switching it on and off
 
-It is **OFF** after the release. Nothing is sent and no link is made until an admin switches the notification «رسالة انتهاء الباقة ورابط التجديد» (`package_renewal`) on, on the website.
+It is **OFF** after the release. Nothing is sent and no link is made until an admin switches the notification «رابط الدفع عند انتهاء الباقة» (`package_renewal`) on, on the website.
 
 **Order of switching it on:**
 
 1. The release has finished on every copy (an old copy shows a link without a package as the plain page, and a website tab opened before the release must be reloaded before its notifications list works).
-2. The sender in use today for renewals (the script, or messages by hand from the CRM) is off. The platform cannot check this: what is sent straight from the CRM leaves no row here, and the family would get two messages.
+2. The sender in use today for renewals (the script, or messages by hand from the CRM) is off. The platform cannot check this: what is sent straight from the CRM leaves no row here, and the family would get two messages. The window of the switch says so, and its yes waits until the admin ticks that the old message is stopped.
 3. Not before 8 January 2027, unless the owner says renewals are outside the Rajab offer (2 free lessons until 7 January): the automatic link sells the normal package.
-4. «الإشعارات» on the website → the switch of this row → read the list (who would get it, at which price, the text) → confirm. Something missing stands on top and holds the button: online payment off, a template not approved or with other blanks, sending or automatic messages stopped.
+4. «الإشعارات» on the website → the switch of this row → read the window (what starts, what must stop first) and the list (who would have got it, at which price, the text; who needs a person; the rest) → tick → confirm. Something missing stands on top and holds the button: online payment off, a template not approved or with other blanks, sending or automatic messages stopped.
 5. Watch the first family: «روابط الدفع» shows its link, the chat shows the message.
 
 Keep the number of this row on «رقم القالب»: the chat number does not hold these templates.
 
-**Never submit or approve the template `renewal_due`** at Meta or in «القوالب». Old rows of it wait in the queue only because it is not approved; an approval would send them all. Nothing of the renewal link reads, changes or sends them.
+**Never submit or approve the template `renewal_due`** at Meta or in «القوالب». Old rows of it wait in the queue only because it is not approved; an approval would send them all. Nothing of the renewal link reads, changes or sends them. While the renewal link is on, the row «تذكير تجديد الباقة» says that the other takes its place, and no longer that its template waits for an approval.
 
 **Way back.** Switch it OFF: no family message from it within a minute; links already sent stay payable and are followed until they are paid or end. If the code must go back too, first cancel the open links it cannot serve:
 

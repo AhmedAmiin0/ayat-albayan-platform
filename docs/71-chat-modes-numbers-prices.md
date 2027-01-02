@@ -129,7 +129,8 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     texts stay as she wrote them, since a saved draft would store the mask;
   - a teacher reads no price and no payment address: the renewal template and any message whose text
     holds `/pay/<token>` (also a link staff sent by hand) is not in her list, page, delta, sync,
-    searches or quotes (`visibleToTeacher`, `apps/api/src/modules/messaging/inbox/teacher-threads`).
+    searches or quotes, nor the last line of the gated inbox (docs/77); she can neither react to it
+    nor forward it: 404 (`visibleToTeacher`, `apps/api/src/common/rules/teacher-money.ts`).
     Her sync key is `teacher:r3`, so phones drop rows they stored before. Staff read everything;
   - Realtime for teachers carries ids only (rule 20); check RLS on `messages` for the teacher role;
   - a contract test fails if any teacher-facing response contains an E.164-looking string.
