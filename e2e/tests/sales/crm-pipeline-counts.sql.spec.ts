@@ -32,7 +32,9 @@ test.describe('crm pipeline counts, paging and marks (20270102000100)', () => {
         { mode: 'person' as const, owner: sales },
       ];
       for (const f of filters) {
-        const rows = await cardsOf(tx, { viewer: f.mode === 'mine' ? sales : admin, ...f });
+        // The board shows ten cards a stage and counts them all: other specs leave leads too.
+        const viewer = f.mode === 'mine' ? sales : admin;
+        const rows = await cardsOf(tx, { viewer, ...f, limit: 100 });
         for (const stage of new Set(rows.map((r) => r.status))) {
           const inStage = rows.filter((r) => r.status === stage);
           expect(inStage.every((r) => r.stage_count === inStage.length)).toBe(true);
