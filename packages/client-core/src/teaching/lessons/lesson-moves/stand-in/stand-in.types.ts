@@ -7,7 +7,7 @@ import type {
   standInRoutes,
   StandInTeachers,
 } from '@ab/shared';
-import type { StaleWrite } from '../../../core/query';
+import type { StaleWrite } from '../../../../core/query';
 
 type Moves = typeof lessonMoveRoutes;
 type Actions = typeof lessonActionRoutes;

@@ -1,8 +1,8 @@
 import type { EventKind } from '@ab/shared';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
-import { createThrottle, LIVE_LIST_THROTTLE_MS, type Throttle } from '../../../messaging/inbox';
-import { TEACHER_LESSON_WRITE_KEYS } from '../teacher-calls';
+import { createThrottle, LIVE_LIST_THROTTLE_MS, type Throttle } from '../../../../messaging/inbox';
+import { TEACHER_LESSON_WRITE_KEYS } from '../../teacher-calls';
 
 /** Sent on the staff inbox topic when a lesson changes its teacher; its payload holds ids only. */
 export const STAND_IN_LIVE_EVENT = 'stand_in_changed';

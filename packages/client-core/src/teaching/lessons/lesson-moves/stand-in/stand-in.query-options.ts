@@ -1,7 +1,7 @@
 import type { RouteKeyInput } from '@ab/core';
 import { standInRoutes, touchedLessonsRoute } from '@ab/shared';
-import type { Call } from '../../../core/http';
-import { routeQuery, type RouteQueryOptions, type Timed } from '../../../core/query';
+import type { Call } from '../../../../core/http';
+import { routeQuery, type RouteQueryOptions, type Timed } from '../../../../core/query';
 import type { CoverSource } from './stand-in.types';
 import { touchedLessonsKey } from './time-off.keys';
 

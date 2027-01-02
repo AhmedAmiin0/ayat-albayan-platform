@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { LIVE_LIST_THROTTLE_MS } from '../../../../messaging/inbox';
+import { LIVE_LIST_THROTTLE_MS } from '../../../../../messaging/inbox';
 import { refreshStandIns, standInStaleKeys } from '..';
 
 const EVENT = {

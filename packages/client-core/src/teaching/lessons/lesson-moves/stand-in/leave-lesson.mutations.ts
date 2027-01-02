@@ -1,7 +1,7 @@
 import { standInRoutes } from '@ab/shared';
-import type { Call } from '../../../core/http';
-import { lessonActionCalls } from '../action-calls';
-import { lessonMoveCalls } from '../move-calls';
+import type { Call } from '../../../../core/http';
+import { lessonActionCalls } from '../../action-calls';
+import { lessonMoveCalls } from '../../move-calls';
 import { keepBody, leaveCancelBody, otherTimeBody, standInBody } from './decision-bodies';
 import { lessonDecisionKeys as staleKeys } from './stand-in-live';
 import type { LeaveLessonMutations } from './stand-in.types';

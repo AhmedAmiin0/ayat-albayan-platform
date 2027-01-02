@@ -1,5 +1,5 @@
-import type { Call } from '../../../core/http';
-import { lessonMoveCalls } from '../move-calls';
+import type { Call } from '../../../../core/http';
+import { lessonMoveCalls } from '../../move-calls';
 import { lessonDecisionKeys } from './stand-in-live';
 import type { ChangeStandIn, ChangedLineAsk, CoverLesson, StandInRow } from './stand-in.types';
 import { unheardLine } from './unheard-line';

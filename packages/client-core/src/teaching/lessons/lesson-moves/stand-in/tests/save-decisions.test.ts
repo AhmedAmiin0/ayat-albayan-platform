@@ -1,6 +1,6 @@
 import { aLeaveLesson } from '@ab/shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, callWith } from '../../../../core/http';
+import { ApiError, callWith } from '../../../../../core/http';
 import { leaveLessonMutations, saveDecisions, type LeaveDecision } from '..';
 
 const id = (n: number) => `a1000000-0000-4000-8000-00000000000${n}`;

@@ -1,7 +1,7 @@
 import { cancelRequestSchema, rescheduleRequestSchema } from '@ab/schedule';
 import { aLeaveLesson } from '@ab/shared/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { callWith } from '../../../../core/http';
+import { callWith } from '../../../../../core/http';
 import {
   coverListQuery,
   leaveCancelBody,
