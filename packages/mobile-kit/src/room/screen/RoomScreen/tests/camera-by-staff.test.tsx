@@ -49,10 +49,20 @@ test('a camera lost with the connection, or by the phone, is not the staff’s d
   expect(screen.queryByText(CAMERA)).toBeNull();
 });
 
+test('LiveKit takes the camera out and in again as it reconnects: not the staff’s doing', async () => {
+  await onCamera(p);
+  await push(p, { status: 'reconnecting' });
+  await push(p, { camOn: false });
+  expect(screen.queryByText(CAMERA)).toBeNull();
+  await push(p, { camOn: true });
+  await push(p, { status: 'connected' });
+  expect(screen.queryByText(CAMERA)).toBeNull();
+});
+
 test('both closed: one short notice for the two, which stays as no one hears this person', async () => {
   await onCamera(p);
   await push(p, { camOn: false, micOn: false });
-  const both = `${M.byStaff}\n${M.camByStaff}\n${R.cam.reopenBothHint}`;
+  const both = `${R.cam.bothByStaff}\n${R.cam.reopenBothHint}`;
   expect(screen.getByText(both)).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.common.close })).toBeNull();
   await push(p, { micOn: true });

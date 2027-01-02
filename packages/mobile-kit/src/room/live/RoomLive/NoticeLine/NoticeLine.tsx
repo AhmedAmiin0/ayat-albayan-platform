@@ -1,12 +1,11 @@
 import { ScrollView } from 'react-native';
-import { AppText } from '../../../../../ui';
-import { type, useTheme } from '../../../../../theme';
+import { AppText } from '../../../../ui';
+import { type } from '../../../../theme';
 import type { NoticeLineProps } from './NoticeLine.types';
 import { useNoticeLine } from './use-notice-line';
 
-/** The one part of the card that gives way with large text: it scrolls. */
-export function NoticeLine({ testID, message, said }: NoticeLineProps) {
-  const { color } = useTheme();
+/** The one part of a notice that gives way with large text: it scrolls. */
+export function NoticeLine({ testID, message, said, ink }: NoticeLineProps) {
   const { scroll, hint } = useNoticeLine();
   return (
     <ScrollView
@@ -24,7 +23,7 @@ export function NoticeLine({ testID, message, said }: NoticeLineProps) {
         style={{
           fontSize: type.size.sm,
           lineHeight: type.lineHeight(type.size.sm),
-          color: color.ink,
+          color: ink,
         }}
       >
         {message}

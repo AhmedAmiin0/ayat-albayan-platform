@@ -32,9 +32,11 @@ export function foldCause({
   return card && !family ? underCard : alone;
 }
 
-/** A notice about one's own microphone or camera is up. */
-export const hasCard = ({ micOff, camOff }: Pick<LiveControls, 'micOff' | 'camOff'>): boolean =>
-  micOff !== null || camOff !== null;
+type Notices = Pick<LiveControls, 'micOff' | 'camOff' | 'mutedByStaff' | 'camByStaff'>;
+
+/** A notice about one's own microphone or camera is up, also the staff's. */
+export const hasCard = ({ micOff, camOff, mutedByStaff, camByStaff }: Notices): boolean =>
+  [micOff, camOff, mutedByStaff, camByStaff].some(Boolean);
 
 const STILL = { flexGrow: 0, flexShrink: 0 };
 

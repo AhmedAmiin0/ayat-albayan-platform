@@ -17,7 +17,7 @@ export function staffText({
   const texts = [
     {
       on: mutedByStaff && camByStaff,
-      lines: [mute.byStaff, mute.camByStaff, cam.reopenBothHint],
+      lines: [cam.bothByStaff, cam.reopenBothHint],
       closes: false,
     },
     { on: mutedByStaff, lines: [mute.byStaff, mutedHint], closes: false },

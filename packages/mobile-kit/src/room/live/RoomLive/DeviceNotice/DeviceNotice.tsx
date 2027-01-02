@@ -3,10 +3,10 @@ import { t } from '../../../../lib/i18n/i18n';
 import { IconButton } from '../../../../ui';
 import { shape, space, useTheme } from '../../../../theme';
 import { CloseIcon } from '../../room-icons';
+import { NoticeLine } from '../NoticeLine';
 import { cardSide } from './device-notice.helpers';
 import type { DeviceNoticeProps } from './DeviceNotice.types';
 import { NoticeFix } from './NoticeFix';
-import { NoticeLine } from './NoticeLine';
 import { useDeviceNotice } from './use-device-notice';
 
 /**
@@ -38,6 +38,7 @@ export function DeviceNotice(props: DeviceNoticeProps) {
         <NoticeLine
           testID={`${props.device}-notice-scroll`}
           message={props.message}
+          ink={color.ink}
           said={props.said}
         />
         <IconButton label={t.common.close} onPress={props.onClose}>

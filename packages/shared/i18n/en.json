@@ -1884,13 +1884,14 @@
       "allow": "Allow"
     },
     "cam": {
-      "failed": "The camera could not start, so no one can see you. Another app may be using it: close it, then try again.",
+      "failed": "The camera could not start, so no one can see you. Check the internet connection, close any other app that is using the camera, then try again.",
       "failedPreview": "The camera could not start. Press the camera button to try again.",
       "opening": "Turning on the camera…",
       "trying": "Turning on…",
       "on": "Your camera is on.",
-      "reopenHint": "You can turn the camera back on with the «Camera» button.",
-      "reopenBothHint": "You can turn both back on with the «Mute» and «Camera» buttons."
+      "bothByStaff": "Academy staff turned off your camera and microphone",
+      "reopenHint": "Press «Camera» to turn it on.",
+      "reopenBothHint": "Press «Mute» and «Camera» to turn them on."
     },
     "preview": {
       "title": "Before you join",
@@ -6278,8 +6279,8 @@
       "micDone": "{name}’s microphone was muted",
       "camDone": "{name}’s camera was turned off",
       "allDone": "The students’ microphones were muted",
-      "byStaff": "The teacher muted you",
-      "camByStaff": "The teacher turned off your camera"
+      "byStaff": "Academy staff muted you",
+      "camByStaff": "Academy staff turned off your camera"
     },
     "boardRequest": {
       "title": "Participants’ requests",

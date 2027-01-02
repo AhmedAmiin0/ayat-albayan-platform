@@ -4,7 +4,8 @@ import { aPhoneBoard } from '../../../board/testing/phone-board.fixture';
 import { t } from '../../../../lib/i18n/i18n';
 import { aVideo, drawRoom, QUIET, redrawRoom } from './live-kit';
 
-// The camera's card takes the microphone's place, so the room makes the same space for either.
+// The camera's card takes the microphone's place, so the room makes the same space for either, and
+// for the staff's notice.
 
 const ROW = 56;
 const share = { ...QUIET, own: { ...QUIET.own, offer: 'share' as const } };
@@ -12,8 +13,10 @@ const NO_BOARD = { ...aPhoneBoard(), canOpen: false };
 const CARDS = {
   mic: { micOff: { problem: 'blocked', trying: false, said: 1 } },
   cam: { camOff: { problem: 'blocked', trying: false, pressed: true, said: 1 } },
+  'mic by staff': { mutedByStaff: true },
+  'cam by staff': { camByStaff: true },
 } as const;
-const cards = ['mic', 'cam'] as const;
+const cards = ['mic', 'cam', 'mic by staff', 'cam by staff'] as const;
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,

@@ -23,7 +23,10 @@ const PAIRS: [Key, Key][] = [
   ['act', 'actSoft'],
   ['bad', 'badSoft'],
   // body text on every wash (tinted rows, the error toast, the selected fihris tile)
-  ...WASHES.flatMap((w): [Key, Key][] => [['ink', w], ['ink2', w]]),
+  ...WASHES.flatMap((w): [Key, Key][] => [
+    ['ink', w],
+    ['ink2', w],
+  ]),
   ['ink3', 'neutralSoft'],
   // text on fills: the primary (its own fill token) + hover, destructive-solid, the inverse toast
   ['onLapis', 'lapisFill'],
@@ -44,6 +47,8 @@ const EDGES: [Key, Key][] = [
   ['ruleInput', 'raised'],
   ['ruleInput', 'page'],
   ['inverseGold', 'inverse'],
+  // the cross on the toast while it is held
+  ['onInverse', 'ink3'],
   // a selected chip / row / day and an unread alert: the lapis edge on its card and on its wash
   // (`primary` as an edge was 2.45:1 in dark, weaker than the unselected edge)
   ['lapis', 'raised'],
@@ -55,7 +60,11 @@ const EDGES: [Key, Key][] = [
   ['bad', 'raised'],
   ['ink3', 'raised'],
   // delivery ticks on our bubble (sunk on desktop, lapisWash on phones) and on a thread row (raised)
-  ...(['sunk', 'lapisWash', 'raised'] as Key[]).flatMap((bg): [Key, Key][] => [['read', bg], ['tick', bg], ['act', bg]]),
+  ...(['sunk', 'lapisWash', 'raised'] as Key[]).flatMap((bg): [Key, Key][] => [
+    ['read', bg],
+    ['tick', bg],
+    ['act', bg],
+  ]),
 ];
 
 describe.each(['light', 'dark'] as ThemeName[])('%s theme contrast (docs/07 §3)', (name) => {
