@@ -10121,6 +10121,7 @@
     "empty": "No messages yet",
     "emptyHint": "Start the chat with a message.",
     "older": "Older messages",
+    "newMessages": "New messages",
     "loadFailed": "Couldn't load the chat.",
     "retry": "Try again",
     "sendFailed": "Couldn't send the message. Try again.",

@@ -148,7 +148,9 @@ below are updated accordingly (migrations `20261029000971`–`972`).
    assistant's messages (never a co-teacher's), the family the teacher's and the assistant's, the assistant
    the teacher's and the family's. Opening a thread marks it read up to the newest message shown
    (`POST …/read { at }`, never later than now), so a message that arrives after the screen read stays
-   unread; a monitor never marks anything read.
+   unread; a monitor never marks anything read. On the phone a message that arrives while the reader is
+   scrolled up waits behind a «رسائل جديدة» button and is marked read only once the newest was on the
+   screen; a tapped notice of a chat that is already open brings its list to the newest message.
 7. **Notifications** (owner 2026-11-16 «all 4 will receive the message»): every message pushes kind
    `channel_message` to everyone in the chat but its writer: the current teacher(s), the guardian and the
    student logins (only while `family_chat_enabled` is on; a child too) and the seat holder (one
@@ -159,7 +161,9 @@ below are updated accordingly (migrations `20261029000971`–`972`).
    `web-push.urgency.ts`), so neither waits for a sleeping phone; it never starts the inbox sync of docs/43 §5.
    With an app open the push shows and sounds too, over a lesson room as well, except while that very chat is
    the screen in front (its socket is joined: `isOpenChatPush`, `@ab/mobile-kit`), and the chat, its unread
-   count, the teacher's list and the bell are read again as it arrives.
+   count, the teacher's list and the bell are read again as it arrives. While the family app holds a room, a
+   tapped message opens the room's own chat sheet, never the chat page over it. A phone switched off while
+   offline is taken off the server at the app's next start.
 8. **Trial students: no chat in the trial** (owner 2026-10-29, answers the open question). The channel opens
    only after the subscription and the assignment (decision 2), matching the WhatsApp rule (no teacher ↔
    family chat before the subscription, owner 2026-10-11).

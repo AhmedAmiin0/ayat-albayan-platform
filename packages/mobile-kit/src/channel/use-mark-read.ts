@@ -8,7 +8,7 @@ import { channelWrites, TEACHER_CHANNELS_KEY } from './channel-api';
 interface Mark {
   /** The thread's mode is 'write' (channelMode): a monitor or a closed chat never marks. */
   enabled: boolean;
-  /** The newest message the API sent (never a pending row's phone clock). */
+  /** The newest message that was on her screen (useNewest). */
   at: string | undefined;
 }
 

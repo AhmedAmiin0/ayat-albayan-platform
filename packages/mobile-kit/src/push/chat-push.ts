@@ -1,5 +1,11 @@
 import { anyPushKindSchema } from '@ab/catalog';
-import { type ChannelAudience, channelKeys, type ChannelRef, isThreadLive } from '@ab/client-core';
+import {
+  type ChannelAudience,
+  channelKeys,
+  type ChannelRef,
+  isThreadLive,
+  showNewest,
+} from '@ab/client-core';
 import type { QueryClient } from '@tanstack/react-query';
 import { z } from 'zod';
 
@@ -33,4 +39,10 @@ export function refreshOnChatPush(
   const chat = chatOf(data, audience);
   const stale = chat ? channelKeys.newMessage(chat) : [];
   for (const queryKey of stale) void client.invalidateQueries({ queryKey });
+}
+
+/** Its notice was tapped: that chat, open already, goes to its newest message. */
+export function showNewestOnChatTap(data: unknown, audience: ChannelAudience): void {
+  const chat = chatOf(data, audience);
+  if (chat) showNewest(chat);
 }

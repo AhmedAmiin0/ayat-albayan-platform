@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { setPushOptOut } from './device-key';
-import { registerPush } from './registerPush';
+import { hasLiveSession } from './live-session';
+import { registerPush, TOKEN_KEY } from './registerPush';
 import { WORDS } from './push-words.fixture';
 import { mockCall } from '@ab/testing/mock-call';
 
@@ -46,5 +47,41 @@ test('on (the default, and always in the staff app): the token is PUT', async ()
     method: 'PUT',
     path: '/me/push-tokens',
     body: expect.objectContaining({ token: 'ExponentPushToken[x]' }),
+  });
+});
+
+describe('switched off while offline: the server still holds this phone', () => {
+  const TOKEN = 'ExponentPushToken[x]';
+  const removed = () => mockApi.writes().map(({ method, path }) => `${method} ${path}`);
+  const REMOVAL = `DELETE /me/push-tokens/${encodeURIComponent(TOKEN)}`;
+
+  beforeEach(async () => {
+    mockApi.reset('write');
+    mockApi.onWrite(() => ({}));
+    await AsyncStorage.setItem(TOKEN_KEY, TOKEN);
+    await setPushOptOut(true);
+  });
+
+  test('the next start takes the phone off, once', async () => {
+    await registerPush(WORDS);
+    await registerPush(WORDS);
+    expect(removed()).toEqual([REMOVAL]);
+    expect(await AsyncStorage.getItem(TOKEN_KEY)).toBeNull();
+    expect(Notifications.getExpoPushTokenAsync).not.toHaveBeenCalled();
+  });
+
+  test('still offline: the start goes on, and the one after it tries again', async () => {
+    mockApi.onWrite(async () => Promise.reject(new Error('offline')));
+    await registerPush(WORDS);
+    expect(await AsyncStorage.getItem(TOKEN_KEY)).toBe(TOKEN);
+    mockApi.onWrite(() => ({}));
+    await registerPush(WORDS);
+    expect(removed()).toEqual([REMOVAL, REMOVAL]);
+  });
+
+  test('nobody signed in: nothing is sent without a session', async () => {
+    jest.mocked(hasLiveSession).mockResolvedValueOnce(false);
+    await registerPush(WORDS);
+    expect(mockApi.writes()).toHaveLength(0);
   });
 });

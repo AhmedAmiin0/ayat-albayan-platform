@@ -5,6 +5,7 @@ import { useNavigationContainerRef } from 'expo-router';
 import { useEffect, type RefObject } from 'react';
 import { z } from 'zod';
 import { answerAttend } from '@/core/push/attend-answer';
+import { showNewestMessage } from '@/core/push/chat-push';
 import { routeIn, type PushTree } from '@/core/push/notification-route';
 import { tapRouter } from '@/core/push/tap-route';
 
@@ -44,6 +45,7 @@ export function useTapHandling(tree: PushTree, canRef: RefObject<Can>): void {
       answerAttend({ tree, response, client });
       const data = tapData(response);
       refreshOnUpdatePush(client, data);
+      showNewestMessage(tree, data);
       const href = routeIn(tree, data, canRef.current);
       if (href) taps.open(href);
     };
