@@ -13,7 +13,7 @@ describe('reminder links against the links table', () => {
   it('our classroom in a teacher’s message is the /join/ link the staff app claims', () => {
     const lesson = { id: 'l1', meeting_link: classroomUrl(ORIGIN, 'l1') };
     const signed = {
-      ...{ join: 't.s', joinUrl: 'https://api.ayatalbayan.com/join/t.s', meet: 'm.s' },
+      ...{ join: 't.s', joinUrl: 'https://api.ayatalbayan.com/join/p.s', meet: 'm.s' },
       report: { suffix: 'l1', url: teacherReportUrl(ORIGIN, 'l1') },
     };
     const claimed = { audience: 'staff', app: 'staff', claimed: true, prefix: '/join/' };

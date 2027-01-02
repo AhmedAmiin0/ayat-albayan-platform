@@ -6,7 +6,7 @@ import { at, fakeJob, sampleLesson } from './reminders.fakes';
 
 const PAGE = 'https://app.example/teacher/report/L1';
 const LINKS = {
-  ...{ join: 'join-tok', joinUrl: 'https://api.example/join/join-tok', meet: 'meet-tok' },
+  ...{ join: 'join-tok', joinUrl: 'https://api.example/join/page-tok', meet: 'meet-tok' },
   report: { suffix: 'L1', url: PAGE },
 };
 const lesson = sampleLesson({

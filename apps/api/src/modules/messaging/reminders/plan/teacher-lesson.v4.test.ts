@@ -7,7 +7,7 @@ const TEACHER = { display_name_ar: 'أ. خالد', tz: 'Africa/Cairo' };
 const ORIGIN = 'https://app.example';
 const MEET = 'https://meet.google.com/abc-defg-hij';
 const ROOM = `${ORIGIN}/classroom/L1`;
-const JOIN = 'https://api.example/join/join-tok';
+const JOIN = 'https://api.example/join/page-tok';
 const links = {
   join: 'join-tok',
   joinUrl: JOIN,

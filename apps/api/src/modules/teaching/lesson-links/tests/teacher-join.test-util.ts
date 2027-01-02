@@ -1,7 +1,12 @@
 import { vi } from 'vitest';
 import { readerOf } from '@/common/settings/settings.fakes';
 import { TeacherJoin } from '@/modules/teaching/lesson-links/join.service';
-import { movedExpiry, signTeacherJoin } from '@/modules/teaching/lesson-links/join-token';
+import {
+  joinExpiry,
+  movedExpiry,
+  signTeacherJoin,
+  signTeacherPage,
+} from '@/modules/teaching/lesson-links/join-token';
 import type { LessonLinksRepo } from '@/modules/teaching/lesson-links/lesson-links.repo';
 import type { LessonLinksSettings } from '@/modules/teaching/lesson-links/lesson-links.settings';
 import { RoomOpening, RoomOpeningSettings } from '@/modules/teaching/lesson-links/targets';
@@ -19,11 +24,11 @@ const LESSON = {
   ...{ meeting_link: null, meeting_mode: 'platform', room_opened_at: null },
 };
 
-/** The link as it was sent, for the lesson's first time. */
-const SENT = signTeacherJoin(SECRET, {
-  ...{ lessonId: LESSON_ID, teacherId: TEACHER_ID },
-  exp: movedExpiry(LESSON.ends_at),
-});
+const PAIR = { lessonId: LESSON_ID, teacherId: TEACHER_ID };
+/** The address in a text or a calendar entry, as it was written for the lesson's first time. */
+const SENT = signTeacherPage(SECRET, { ...PAIR, exp: movedExpiry(LESSON.ends_at) });
+/** The same message's button. */
+export const BUTTON = signTeacherJoin(SECRET, { ...PAIR, exp: joinExpiry(LESSON.ends_at) });
 
 type Changed = Partial<Record<keyof typeof LESSON, string | null>>;
 

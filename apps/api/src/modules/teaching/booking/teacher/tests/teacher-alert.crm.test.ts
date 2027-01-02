@@ -45,7 +45,7 @@ describe('TeacherAlert on a crm line: v2 carries a Meet code or does not go', ()
     expect(rows).toHaveLength(1);
     expect(rows[0]?.template_key).toBe('teacher_lesson_v3');
     expect(rows[0]?.template_params).toMatchObject({
-      '6': 'https://api.example/join/join-L1',
+      '6': 'https://api.example/join/page-L1',
       buttons: ['join-L1', 'L1'],
     });
     expect(rows[0]?.template_params.crm).toBeUndefined();

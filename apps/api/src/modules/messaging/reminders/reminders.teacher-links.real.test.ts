@@ -28,7 +28,8 @@ describe('the reminder’s teacher links, wired for real', () => {
     expect(links.report).toEqual({ suffix: LESSON, url: `https://app.example/teacher/report/${LESSON}` });
     expect(links.join).toHaveLength(71);
     expect(links.join).not.toBe(LESSON);
-    expect(links.joinUrl).toBe(`https://api.example/join/${links.join}`);
+    expect(links.joinUrl).toMatch(/^https:\/\/api\.example\/join\/[\w-]{48}\.[\w-]{22}$/);
+    expect(links.joinUrl).not.toContain(links.join);
     expect(links.meet).toHaveLength(71);
     expect(links.meet).not.toBe(links.join);
     expect(JSON.stringify(links)).not.toContain('/r/');

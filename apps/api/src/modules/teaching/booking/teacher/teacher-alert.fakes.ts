@@ -49,7 +49,7 @@ export function fakeTeacherAlert(over: AlertOver = {}) {
   const links = {
     forLesson: vi.fn(async (l: { id: string }) => ({
       join: `join-${l.id}`,
-      joinUrl: over.joinUrl === null ? null : `https://api.example/join/join-${l.id}`,
+      joinUrl: over.joinUrl === null ? null : `https://api.example/join/page-${l.id}`,
       meet: `meet-${l.id}`,
       report: { suffix: l.id, url: `https://app.example/teacher/report/${l.id}` },
     })),

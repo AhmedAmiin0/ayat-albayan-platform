@@ -18,7 +18,7 @@ const LESSON = {
 const ORIGIN = 'https://app.example';
 const PAGE = `${ORIGIN}/teacher/report/L1`;
 /** The signed link on the api host, which the installed staff app opens. */
-const JOIN = 'https://api.example/join/join-tok';
+const JOIN = 'https://api.example/join/page-tok';
 const links = {
   ...{ join: 'join-tok', joinUrl: JOIN, meet: 'meet-tok' },
   report: { suffix: 'L1', url: PAGE },
@@ -78,7 +78,7 @@ describe('a platform lesson: our classroom alone, never the Meet link (meta and 
   const template = (lesson: Lesson, approved: { v3: boolean; v4?: boolean }) =>
     teacherTemplate({ teacher, lesson, origin: ORIGIN, links, ...approved });
 
-  it('teacher_lesson_v3: {{6}} is our classroom alone, by the button’s own signed link', () => {
+  it('teacher_lesson_v3: {{6}} is our classroom alone, by a signed link beside the button’s', () => {
     const t = template(sent('platform'), { v3: true });
     expect(t).toMatchObject({ key: 'teacher_lesson_v3', params: { '6': ROOM, buttons: ['join-tok', 'L1'] } });
     expect(JSON.stringify(t.params)).not.toContain(MEET);
@@ -93,6 +93,12 @@ describe('a platform lesson: our classroom alone, never the Meet link (meta and 
     expect(t.key).toBe('teacher_lesson_reminder');
     expect(t.params['2']).toContain(`رابط الحلقة: ${ROOM}`);
     expect(JSON.stringify(t.params)).not.toContain(MEET);
+  });
+
+  it('the older reminder of a lesson with no link names none, signed links or not', () => {
+    const none = { ...sent('static'), meeting_link: null };
+    const text = template(none, { v3: false }).params['2'];
+    expect(text).toMatch(/ — سهيلة$/);
   });
 
   it('the CRM line (crm driver): our classroom alone before the report page', () => {

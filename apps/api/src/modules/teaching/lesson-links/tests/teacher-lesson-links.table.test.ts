@@ -6,7 +6,11 @@ import {
 } from '@ab/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TeacherReportLinks } from '@/modules/reporting/reports';
-import { verifyTeacherJoin, verifyTeacherMeet } from '@/modules/teaching/lesson-links/join-token';
+import {
+  verifyTeacherJoin,
+  verifyTeacherMeet,
+  verifyTeacherPage,
+} from '@/modules/teaching/lesson-links/join-token';
 import { TeacherLessonLinks } from '@/modules/teaching/lesson-links/teacher-lesson-links';
 
 // docs/72 Part 6: the teacher's two template buttons, filled the way the api fills them, open the
@@ -25,6 +29,12 @@ async function tokensOf(secret: string | null = SECRET, api = 'https://api.ayata
   return new TeacherLessonLinks(new TeacherReportLinks(), { secret }).forLesson(LESSON);
 }
 
+/** The address a text names, and the token in it. */
+function writtenOf(tokens: Awaited<ReturnType<typeof tokensOf>>) {
+  const address = tokens?.joinUrl ?? '';
+  return { address, token: address.slice(address.lastIndexOf('/') + 1) };
+}
+
 describe("the teacher's lesson links against the links table", () => {
   afterEach(() => vi.unstubAllEnvs());
 
@@ -41,10 +51,11 @@ describe("the teacher's lesson links against the links table", () => {
     });
   });
 
-  it('the address written in a text is the button’s own, on a link the staff app claims', async () => {
-    const tokens = await tokensOf();
-    expect(tokens?.joinUrl).toBe(button(TEACHER_JOIN_BUTTON_URL, tokens?.join ?? '-'));
-    expect(linkRowOf(tokens?.joinUrl ?? '')).toMatchObject({ app: 'staff', claimed: true });
+  it('the address written in a text is on the button’s link, which the staff app claims', async () => {
+    const { address, token } = writtenOf(await tokensOf());
+    expect(address).toBe(button(TEACHER_JOIN_BUTTON_URL, token));
+    expect(linkRowOf(address)).toMatchObject({ app: 'staff', claimed: true });
+    expect(teacherJoinTokenSchema.safeParse(token).success).toBe(true);
   });
 
   it('no public https address of the api: none to write in a text, never this machine’s own', async () => {
@@ -55,11 +66,12 @@ describe("the teacher's lesson links against the links table", () => {
     }
   });
 
-  it('the join link outlives a move of the lesson, the Meet button closes with it', async () => {
+  it('the written link outlives a move of the lesson; both buttons close with its first time', async () => {
     const tokens = await tokensOf();
     const nextWeek = new Date('2026-11-13T12:00:00Z');
-    const { lessonId } = verifyTeacherJoin(SECRET, tokens?.join ?? '', nextWeek) ?? {};
-    expect(lessonId).toBe(LESSON.id);
+    const { token } = writtenOf(tokens);
+    expect(verifyTeacherPage(SECRET, token, nextWeek)).toMatchObject({ lessonId: LESSON.id });
+    expect(verifyTeacherJoin(SECRET, tokens?.join ?? '', nextWeek)).toBeNull();
     expect(verifyTeacherMeet(SECRET, tokens?.meet ?? '', nextWeek)).toBeNull();
   });
 

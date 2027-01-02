@@ -5,10 +5,15 @@ import { firstOrigin } from '@/common/http/public-origin';
 import { TeachersRepo } from '@/modules/people/teachers';
 import { TEACHER_LINK_CONFIG, type TeacherLinkConfig } from '@/modules/reporting/reports';
 import { joinTarget, meetTarget, teacherTarget } from './join-target';
-import { verifyTeacherJoin, verifyTeacherMeet } from './join-token';
+import {
+  verifyTeacherJoin,
+  verifyTeacherLink,
+  verifyTeacherMeet,
+  verifyTeacherPage,
+} from './join-token';
 import { LessonLinksRepo } from './lesson-links.repo';
 import { LessonLinksSettings } from './lesson-links.settings';
-import { meetingPage, meetingTarget } from './targets';
+import { classroomPage, meetingPage, meetingTarget } from './targets';
 
 type Read = Parameters<typeof joinTarget>;
 
@@ -23,7 +28,8 @@ const webOrigin = (): string => firstOrigin(loadEnv().WEB_ORIGIN);
  * GET /join/:token and GET /meet/:token: the signed token's lesson, still its teacher's, read now;
  * the answer is that lesson's own room (joinTarget), its stored link (meetTarget), or null (the
  * «invalid link» page). The staff app reads the same lesson through forTeacher, for the signed-in
- * teacher the token names only. /join/ also carries a staff member's meeting link (meetingPage).
+ * teacher the token names only. /join/ also carries the link written in a text, which is the
+ * classroom page to every browser, and a staff member's meeting link (meetingPage).
  */
 @Injectable()
 export class TeacherJoin {
@@ -36,9 +42,17 @@ export class TeacherJoin {
   ) {}
 
   async target(token: string, now: Date): Promise<string | null> {
-    const meeting = meetingPage(token, webOrigin());
-    const read = meeting ? null : await this.read(token, now);
-    return read ? joinTarget(...read) : meeting;
+    const page = meetingPage(token, webOrigin()) ?? this.writtenPage(token, now);
+    const read = page ? null : await this.read(token, now);
+    return read ? joinTarget(...read) : page;
+  }
+
+  /** Nobody is known in a browser, so the lesson is not read: the page's sign-in decides. */
+  private writtenPage(token: string, now: Date): string | null {
+    const { secret } = this.config;
+    const origin = webOrigin();
+    const written = secret && origin ? verifyTeacherPage(secret, token, now) : null;
+    return written && classroomPage(origin, written.lessonId);
   }
 
   /** null when the token is bad or expired, or names another teacher than this login's. */
@@ -49,7 +63,7 @@ export class TeacherJoin {
 
   private async ownLesson(input: AppPress, now: Date): Promise<TeacherJoinTarget | null> {
     const [read, mine] = await Promise.all([
-      this.read(input.token, now),
+      this.read(input.token, now, verifyTeacherLink),
       this.teachers.idByProfile(input.profileId),
     ]);
     const own = read?.[1].teacherId === mine;

@@ -6,18 +6,24 @@ import {
   type TeacherLinkConfig,
   type TeacherReportLink,
 } from '@/modules/reporting/reports';
-import { joinExpiry, movedExpiry, signTeacherJoin, signTeacherMeet } from './join-token';
+import {
+  joinExpiry,
+  movedExpiry,
+  signTeacherJoin,
+  signTeacherMeet,
+  signTeacherPage,
+} from './join-token';
 
 /** One lesson's teacher links (teacher_lesson_v3's and _v4's button suffixes). */
 export interface TeacherLessonTokens {
   /** The signed-in report page and its button suffix, the lesson id. */
   report: TeacherReportLink;
-  /** Opens until the lesson's end + 2 h, as the lesson stands when it is pressed. */
+  /** GET /join/<token>, the button's; valid until the lesson's end + 2 h. */
   join: string;
   /**
-   * GET /join/<token> as a whole address, for a text that names our classroom: the installed staff
-   * app claims it, so the phone opens the room there and a browser goes on to the classroom page.
-   * null while the api has no public address: the text then names that page.
+   * An address on /join/ for a text that names our classroom, of its own purpose: the installed
+   * staff app claims it, so the phone opens the room there, and a browser goes on to the classroom
+   * page. null while the api has no public address: the text then names that page.
    */
   joinUrl: string | null;
   /** GET /meet/<token> (teacher_lesson_v4), its own purpose; valid until the end + 2 h. */
@@ -52,9 +58,10 @@ export class TeacherLessonLinks {
     const { secret } = this.config;
     if (!report || !secret) return null;
     const pair = { lessonId: lesson.id, teacherId: lesson.teacherId };
-    const join = signTeacherJoin(secret, { ...pair, exp: movedExpiry(lesson.ends_at) });
-    const meet = signTeacherMeet(secret, { ...pair, exp: joinExpiry(lesson.ends_at) });
+    const button = { ...pair, exp: joinExpiry(lesson.ends_at) };
+    const [join, meet] = [signTeacherJoin(secret, button), signTeacherMeet(secret, button)];
+    const page = signTeacherPage(secret, { ...pair, exp: movedExpiry(lesson.ends_at) });
     const origin = apiLinkOrigin();
-    return { report, join, joinUrl: origin && `${origin}/join/${join}`, meet };
+    return { report, join, joinUrl: origin && `${origin}/join/${page}`, meet };
   }
 }
