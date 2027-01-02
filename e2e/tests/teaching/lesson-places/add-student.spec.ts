@@ -1,4 +1,4 @@
-import { joinNames } from '@ab/shared';
+import { courseCardSchema, joinNames } from '@ab/shared';
 import { ar, expect, test } from '../../../support/core/fixtures';
 import {
   lessonsOf,
@@ -7,8 +7,10 @@ import {
   seedFamily,
   setAvailability,
 } from '../../../support/core/schedule';
+import { USERS } from '../../../support/core/users';
 import { uploadInvoice } from '../../../support/finance/invoice';
 import { pickLessonDay } from '../../../support/teaching/lesson-days';
+import { apiAs, tokenOf } from '../../../support/teaching/lesson-flow';
 import { openLessonDrawer, weekGrid, weekOf } from '../../../support/teaching/schedule-extra';
 
 // R-SCH-13: a booked weekly course of one family takes a student of another one, from the calendar:
@@ -19,6 +21,7 @@ const words = ar.lessons.place;
 test.describe('a student joins a lesson that is already booked', () => {
   test('booked for one family, shared with another, and one lesson given back', async ({
     asRole,
+    request,
   }) => {
     const teacherId = await resetAbrar();
     await setAvailability(teacherId, [[0, '16:00', '18:00']]);
@@ -67,6 +70,12 @@ test.describe('a student joins a lesson that is already booked', () => {
     const shared = page.getByRole('dialog', { name: both });
     await expect(shared).toBeVisible();
     expect(await lessonsOf(addedId)).toHaveLength(lessons.length);
+    // The student's own card knows the other course, also without a package.
+    const admin = apiAs(request, await tokenOf(USERS.admin.email, USERS.admin.password));
+    const read = await admin('get', `/students/${addedId}/course-card`);
+    const card = courseCardSchema.parse(await read.json());
+    expect(card.shared).toMatchObject({ toBook: null, courses: [{ days: [{ weekday: 0 }] }] });
+    expect(card.upcoming).not.toHaveLength(0);
     expect((await queuedFor(two.guardianId)).map((m) => m.template_key)).toHaveLength(1);
     expect(await queuedFor(one.guardianId)).toHaveLength(1);
 

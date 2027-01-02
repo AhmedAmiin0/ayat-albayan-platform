@@ -11,11 +11,27 @@ interface Tie {
   starts_at: string | null;
 }
 
-/** The student the office is told to take off first; null while nothing is shared. */
-export async function tiedTo(tx: Tx, ask: { sub: string; flow: Flow }): Promise<string | null> {
+interface TieAsk {
+  sub: string;
+  flow: Flow;
+}
+
+/** With the lesson to open; no lesson while that student is paused. */
+export async function tieOf(tx: Tx, ask: TieAsk): Promise<Tie | null> {
   const [row] = await tx<{ tie: Tie | null }[]>`select
     public.course_tie(${ask.sub}, ${ask.flow}) as tie`;
-  return row?.tie?.student_id ?? null;
+  return row?.tie ?? null;
+}
+
+/** The student the office is told to take off first; null while nothing is shared. */
+export const tiedTo = async (tx: Tx, ask: TieAsk): Promise<string | null> =>
+  (await tieOf(tx, ask))?.student_id ?? null;
+
+/** What is left to book of the package; null for a student never on another's course. */
+export async function toBook(tx: Tx, student: string, sub: string): Promise<number | null> {
+  const [row] = await tx<{ n: number | null }[]>`select
+    public.package_to_book(${student}, ${sub}) as n`;
+  return row?.n ?? null;
 }
 
 const raised = z.object({ message: z.string(), detail: z.string().optional() });

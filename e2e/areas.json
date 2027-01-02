@@ -789,6 +789,7 @@
     "teaching/lesson-places/remove.sql.spec.ts",
     "teaching/lesson-places/shared-course.sql.spec.ts",
     "teaching/lesson-places/take-rest.sql.spec.ts",
+    "teaching/lesson-places/to-book.sql.spec.ts",
     "teaching/lesson-places/ways-out.sql.spec.ts",
     "teaching/seat-lessons/rule-counted-on.guards.sql.spec.ts",
     "teaching/seat-lessons/rule-counted-on.sql.spec.ts",

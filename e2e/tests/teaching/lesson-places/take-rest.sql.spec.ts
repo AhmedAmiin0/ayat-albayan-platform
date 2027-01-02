@@ -130,4 +130,15 @@ test.describe('moving or cancelling a lesson and all after it', () => {
       expect(await takeRest(tx, w, { lessons: w.lessons, take: 'cancel' })).toBe('ok');
     });
   });
+  test('a brother on one lesson only is cancelled along, one of another family is not', async () => {
+    await rolledBack(async (tx) => {
+      const w = await sharedWorld(tx);
+      await tx`update public.schedule_rules set subscription_id = null where id = ${w.rule}`;
+      await place(tx, w, { lesson: w.lessons[1] });
+      const all = { lessons: w.lessons, take: 'cancel' as const };
+      expect(await takeRest(tx, w, all)).toBe(SHARED);
+      await sameFamily(tx, w);
+      expect(await takeRest(tx, w, all)).toBe('ok');
+    });
+  });
 });
