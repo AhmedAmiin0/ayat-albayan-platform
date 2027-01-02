@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { mockCall } from '@ab/testing/mock-call';
 import { queryWrapper } from '@ab/mobile-kit/testing';
 import { createTestQueryClient } from '@/test/query';
-import { useStudentPlaceForm } from '@/teaching/places/StudentPlaceActions/StudentPlaceForm/use-student-place-form';
+import { useStudentPlaceForm } from './use-student-place-form';
 import { jana, lesson, yusuf } from '@/today/testing/fixtures';
 
 const mockApi = mockCall();
