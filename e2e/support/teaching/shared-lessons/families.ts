@@ -51,9 +51,13 @@ export async function changeLesson(tx: Tx, { lesson }: Families, change: object)
 }
 
 /** The job for ended lessons: it closes the lesson while it is open and marks no child. */
-export async function settleItself(tx: Tx, families: Families): Promise<void> {
+export async function settleItself(
+  tx: Tx,
+  families: Families,
+  to: 'completed' | 'no_show' = 'completed',
+): Promise<void> {
   const { status } = await toldOf(tx, families);
-  if (status === 'scheduled') await changeLesson(tx, families, { to_status: 'completed' });
+  if (status === 'scheduled') await changeLesson(tx, families, { to_status: to });
 }
 
 /** edit_lesson_time, a day later. */
