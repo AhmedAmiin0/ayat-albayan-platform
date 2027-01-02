@@ -1,8 +1,8 @@
 import { ReportSentContext } from '@ab/client-core';
 import { View } from 'react-native';
-import { FilterPills, Note, Notice, ScreenHeader, t } from '@ab/mobile-kit';
+import { FilterPills, Note, Notice, t } from '@ab/mobile-kit';
 import type { GroupReportProps } from './GroupReport.types';
-import { formFrame } from './group-report.helpers';
+import { StudentForm } from './StudentForm';
 import { useGroupReport } from './use-group-report';
 
 /**
@@ -24,20 +24,16 @@ export function GroupReport(props: GroupReportProps) {
         />
         {lines.notice ? <Notice message={lines.notice} /> : null}
       </View>
-      {props.entries.map((entry) => {
-        const shown = entry.student.id === steps.current;
-        return (
-          <View key={entry.report.id} {...formFrame(shown)}>
-            <ScreenHeader
-              title={t.reports.entryFor.replace('{name}', entry.student.name)}
-              titleRef={shown ? heading : undefined}
-              trailing={null}
-              connecting={false}
-            />
-            {props.children(entry)}
-          </View>
-        );
-      })}
+      {props.entries.map((entry) => (
+        <StudentForm
+          key={entry.report.id}
+          name={entry.student.name}
+          shown={entry.student.id === steps.current}
+          heading={heading}
+        >
+          {props.children(entry)}
+        </StudentForm>
+      ))}
     </ReportSentContext>
   );
 }

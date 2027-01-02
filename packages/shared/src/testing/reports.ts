@@ -53,7 +53,7 @@ export function reportView(over: Partial<ReportView> = {}): ReportView {
   };
 }
 
-/** The same form with a second student, `s-2` «آية» with report `r-2`, of another family. */
+/** The same form with a second student, `s-2`, with report `r-2`, of another family. */
 export function withSibling(
   form: ReportFormResponse,
   report: Partial<ReportView> = {},

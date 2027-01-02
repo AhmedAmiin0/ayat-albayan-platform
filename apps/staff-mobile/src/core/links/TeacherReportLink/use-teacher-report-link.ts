@@ -2,6 +2,7 @@ import { id } from '@ab/core';
 import { useLocalSearchParams } from 'expo-router';
 import { z } from 'zod';
 import { useRootGate } from '@ab/mobile-kit';
+import { reportFormHref } from '@/core/lib/reports';
 import { goHomeFrom } from '@/core/links/link-home';
 import { sentLink } from '@/core/links/staff-links';
 import type { TeacherReportLinkView } from './TeacherReportLink.types';
@@ -12,6 +13,7 @@ const paramsSchema = z.object({
   student: id().optional().catch(undefined),
 });
 const lessonIdSchema = id();
+const toForm = reportFormHref('/teacher/today/report');
 
 export function useTeacherReportLink(): TeacherReportLinkView {
   const { lessonId, student } = paramsSchema.parse(useLocalSearchParams());
@@ -19,8 +21,7 @@ export function useTeacherReportLink(): TeacherReportLinkView {
   const goHome = goHomeFrom(useRootGate());
   return {
     goHome,
-    studentId: student,
     url: sentLink('teacherReport', lessonId),
-    lessonId: parsed.success ? parsed.data : null,
+    formHref: parsed.success ? toForm({ lessonId: parsed.data, studentId: student }) : null,
   };
 }

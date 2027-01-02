@@ -47,7 +47,10 @@ export async function openForm(student?: string) {
   const pending = renderRouter(routes, { initialUrl: '/teacher/reports' });
   await pending;
   const query = student ? `?student=${student}` : '';
-  await act(() => router.push(`/teacher/reports/l-1${query}`));
+  await act(async () => {
+    router.push(`/teacher/reports/l-1${query}`);
+    await Promise.resolve();
+  });
   await screen.findByLabelText(t.reports.group.label);
   return { pathname: () => pending.getPathname() };
 }

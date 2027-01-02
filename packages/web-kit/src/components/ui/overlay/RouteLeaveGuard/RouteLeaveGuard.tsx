@@ -5,8 +5,7 @@ import { useRouteLeaveGuard } from './use-route-leave-guard';
 
 /** Only a new pathname asks; a search change on the same page never does. */
 export function RouteLeaveGuard(props: RouteLeaveGuardProps) {
-  const { blocker, stay, leaveLook, stayLook } = useRouteLeaveGuard(props);
-  const { words } = props;
+  const { blocker, stay, words, leaveLook, stayLook } = useRouteLeaveGuard(props);
   if (blocker.status !== 'blocked') return null;
   return (
     <Dialog

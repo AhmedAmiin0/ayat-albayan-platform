@@ -14,5 +14,5 @@ export function useRouteLeaveGuard(props: RouteLeaveGuardProps) {
   };
   const leaveLook: 'secondary' | 'danger-quiet' = lossless ? 'secondary' : 'danger-quiet';
   const stayLook: 'primary' | 'secondary' = lossless ? 'primary' : 'secondary';
-  return { blocker, stay, leaveLook, stayLook };
+  return { blocker, words: props.words, stay, leaveLook, stayLook };
 }

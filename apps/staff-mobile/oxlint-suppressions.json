@@ -487,7 +487,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 1
     }
   },
   "src/calendar/agenda/AgendaLessonRow/AgendaLessonRow.tsx": {
@@ -4321,16 +4321,7 @@
     }
   },
   "src/teacher/report/screens/ReportFormScreen/ReportFormScreen.tsx": {
-    "complexity": {
-      "count": 1
-    },
     "no-nested-ternary": {
-      "count": 1
-    },
-    "ab/module-boundaries": {
-      "count": 1
-    },
-    "typescript/no-useless-default-assignment": {
       "count": 1
     }
   },
