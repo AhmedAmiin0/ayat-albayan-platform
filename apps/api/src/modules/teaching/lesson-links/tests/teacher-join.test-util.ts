@@ -18,7 +18,7 @@ const LESSON = {
 };
 
 /** The link as it was sent, for the lesson's first time. */
-export const SENT = signTeacherJoin(SECRET, {
+const SENT = signTeacherJoin(SECRET, {
   ...{ lessonId: LESSON_ID, teacherId: TEACHER_ID },
   exp: movedExpiry(LESSON.ends_at),
 });
