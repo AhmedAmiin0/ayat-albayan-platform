@@ -13,6 +13,12 @@ vi.mock('@ab/web-kit', async (importOriginal) => ({
     p.when && <output>{p.words.body}</output>,
 }));
 
+const navigate = vi.hoisted(() => vi.fn());
+vi.mock('@tanstack/react-router', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useNavigate: () => navigate,
+}));
+
 const fetchMock = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>();
 const json = (body: unknown) =>
   Promise.resolve(new Response(JSON.stringify(body), { status: 200 }));
@@ -51,6 +57,9 @@ describe('the report link of a lesson with two students', () => {
     await waitFor(() => expect(shown()).toBe('تقرير آية'));
     expect(screen.getByText('تم استلام تقرير سهيلة. بقي تقرير آية.')).toBeTruthy();
     expect(screen.getByText('لم يُرسل بعد تقرير آية.')).toBeTruthy();
+    expect(navigate).toHaveBeenLastCalledWith(
+      expect.objectContaining({ search: { student: 's-2' }, replace: true }),
+    );
     expect(posts()).toEqual(['http://api.test/public/teacher-report/tok/reports/r-1/submit']);
   });
 

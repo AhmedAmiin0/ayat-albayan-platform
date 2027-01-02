@@ -43,13 +43,11 @@ export async function openPage(student?: string) {
   });
   function FormRoute() {
     const { lessonId } = form.useParams();
-    const navigate = form.useNavigate();
     return (
       <ReportFormPage
         lessonId={lessonId}
         role="teacher"
         openOn={form.useSearch().student}
-        onOpen={(open) => void navigate({ search: { student: open }, replace: true })}
       />
     );
   }

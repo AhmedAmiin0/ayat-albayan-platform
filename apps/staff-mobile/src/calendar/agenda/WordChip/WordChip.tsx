@@ -1,12 +1,11 @@
 import { View } from 'react-native';
 import type { WordChipProps } from './WordChip.types';
+import { WORD_CHIP } from './word-chip.style';
 
-const CHIP_MAX = 140;
-
-/** A lesson row's chip, capped so a long word never squeezes the names at 390 pt. */
+/** The chip of a lesson's row, held to its width. */
 export function WordChip({ children }: WordChipProps) {
   return (
-    <View testID="word-chip" style={{ maxWidth: CHIP_MAX }}>
+    <View testID="word-chip" style={WORD_CHIP}>
       {children}
     </View>
   );

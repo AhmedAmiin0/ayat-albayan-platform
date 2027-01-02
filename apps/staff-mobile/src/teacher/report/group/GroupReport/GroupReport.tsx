@@ -14,7 +14,6 @@ import { useGroupReport } from './use-group-report';
  * form also outlives a second one who joins.
  */
 export function GroupReport(props: GroupReportProps) {
-  const { scroll } = props;
   const { steps, lines, title, heading, portOf } = useGroupReport(props);
   return (
     <>
@@ -26,7 +25,7 @@ export function GroupReport(props: GroupReportProps) {
       />
       <KeyboardFrame style={{ flex: 1 }}>
         <ScrollView
-          ref={scroll}
+          ref={props.scroll}
           testID="report-scroll"
           style={{ flex: 1, marginHorizontal: -16 }}
           contentContainerStyle={{ gap: 32, paddingHorizontal: 16, paddingBottom: 48 }}

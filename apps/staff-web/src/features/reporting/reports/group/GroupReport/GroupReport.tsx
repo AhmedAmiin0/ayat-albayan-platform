@@ -1,5 +1,6 @@
 import { StudentFormContext } from '@ab/client-core';
 import { RouteLeaveGuard } from '@ab/web-kit';
+import { FollowOpen } from './FollowOpen';
 import type { GroupReportProps } from './GroupReport.types';
 import { SendLines } from './SendLines';
 import { StudentForm } from './StudentForm';
@@ -28,6 +29,7 @@ export function GroupReport(props: GroupReportProps) {
           </StudentForm>
         </StudentFormContext>
       ))}
+      {lines && <FollowOpen current={steps.current?.id} openOn={props.openOn} />}
       {guard && <RouteLeaveGuard {...guard} />}
     </div>
   );
