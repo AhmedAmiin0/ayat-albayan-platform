@@ -1,4 +1,5 @@
-export { fillsCentred, seenOf } from './seen.ts';
+export { fillsCentred } from './seen.ts';
+export { expectFace, otherTile, ownTile, tapMiddle, twoUpright } from './two-upright.ts';
 export {
   askedSides,
   cutCamera,
