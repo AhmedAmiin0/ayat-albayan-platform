@@ -1,6 +1,6 @@
 import { lessonWhenText } from '@ab/shared';
 import { describe, expect, it } from 'vitest';
-import { textFor } from '@/common/push/dispatch/reader-text';
+import { textFor, wordsFor } from '@/common/push/dispatch/reader-text';
 
 // Synthetic values only (the repo is public).
 const PHONE = '+201000000123';
@@ -25,4 +25,28 @@ describe('textFor: one notification, as each role may read it', () => {
       expect(textFor(role, TYPED)).toEqual(TYPED);
     },
   );
+});
+
+describe('wordsFor: what an event quotes, before a lock screen shortens it', () => {
+  const EVENT = {
+    kind: 'channel_message',
+    title: `طلب من ${PHONE}`,
+    vars: { name: PHONE, text: 'رقمي 010/00000123', lessons: 12000000 },
+  };
+
+  it('a teacher’s copy quotes no number; a count and the rest of the event stay', () => {
+    expect(wordsFor('teacher', EVENT)).toEqual({
+      kind: 'channel_message',
+      title: 'طلب من •••',
+      vars: { name: '•••', text: 'رقمي •••', lessons: 12000000 },
+    });
+  });
+
+  it('an event without its own title gets none', () => {
+    expect(wordsFor('teacher', { vars: { text: 'سلام' } })).toEqual({ vars: { text: 'سلام' } });
+  });
+
+  it.each(['admin', 'sales', 'guardian', 'student', null] as const)('%s: as sent', (role) => {
+    expect(wordsFor(role, EVENT)).toBe(EVENT);
+  });
 });

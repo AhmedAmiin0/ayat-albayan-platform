@@ -63,11 +63,29 @@ describe('a chat message on the other side’s phones', () => {
     expect(browsers.send.mock.calls).toEqual(to.hears.map((id) => [id, urgent]));
   });
 
-  it('a number the family types cannot be read or dialled from any phone’s push', async () => {
-    const messages = await pushed('guardian', PORTAL, { body: 'رقمي +201000000123' });
-    const shown = messages.map((m) => JSON.stringify([m.title, m.body]));
-    expect(shown).toHaveLength(3);
-    for (const text of shown) expect(text).not.toMatch(/\d{5}/);
+  it.each([
+    { how: 'plain', typed: '+201000000123', others: '•••0123' },
+    { how: 'slashed', typed: '010/00000123', others: '010/•••0123' },
+    { how: 'spaced Arabic', typed: '٠١٠ ٠٠٠٠ ٠١٢٣', others: '•••٠١٢٣' },
+  ])('a $how number the family types: no digit of it reaches the teacher', async (number) => {
+    const body = `رقمي ${number.typed}`;
+    const messages = await pushed('guardian', PORTAL, { body });
+    const shown = messages.map((m) => [m.to, m.body]);
+    expect(shown).toEqual([
+      [phoneOf('p-t1'), 'أم سلمى: رقمي •••'],
+      [phoneOf('p-s'), `أم سلمى: رقمي ${number.others}`],
+      [phoneOf('p-sa'), `أم سلمى: رقمي ${number.others}`],
+    ]);
+    expect(browsers.send.mock.calls).toEqual(
+      messages.map((m) => [expect.any(String), expect.objectContaining({ body: m.body })]),
+    );
+  });
+
+  it('a number cut by the end of the preview shows the teacher none of its digits', async () => {
+    const body = `${'ا'.repeat(52)} 0100_0000_123`;
+    const [teacher] = await pushed('guardian', PORTAL, { body });
+    expect(teacher).toMatchObject({ to: phoneOf('p-t1') });
+    expect(teacher?.body).not.toMatch(/\p{Nd}/u);
   });
 
   it('a file without a caption says what it is, never its name', async () => {
