@@ -22,6 +22,6 @@ import { PaymentLinksRepo } from './payment-links.repo';
     ...[LinkPackages, LinkCreate, LinkCancel, LinkSalesDeps, LinkCharge],
     ...[LinkNewPackage, LinkExisting],
   ],
-  exports: [PaymentLinksRepo, LinkDeps, LinkPackages],
+  exports: [PaymentLinksRepo, LinkDeps, LinkPackages, LinkCharge, LinkCancel],
 })
 export class PaymentLinksModule {}

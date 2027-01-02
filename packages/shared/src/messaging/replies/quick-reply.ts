@@ -1,4 +1,4 @@
-import { normalizeArabic } from '@ab/core';
+import { hasPhrase, STOP_PHRASES, words } from './reply-words';
 
 // Quick replies (R-MSG-04, R-SCH-03): a guardian answers a reminder with a button or a short text.
 // Precision over recall: anything unclear is null, and the admin reads it in the inbox.
@@ -36,7 +36,6 @@ export function payloadRef(payload: string): string | null {
 }
 
 // Written already normalised (normalizeArabic: letter variants folded, Latin lowercased).
-const STOP = ['وقف', 'ايقاف', 'وقف الرسايل', 'وقف الرسائل', 'الغاء الاشتراك', 'stop', 'unsubscribe'];
 const RESCHEDULE = [
   'تاجيل',
   'اجل',
@@ -106,18 +105,6 @@ const GOD_WILLING = ['ان شاء الله', 'انشاء الله', 'انشال�
 const MAX_CONFIRM_WORDS = 6;
 const THUMBS_UP = /^(?:👍[\u{1F3FB}-\u{1F3FF}]?\s*)+$/u;
 
-function words(text: string): string[] {
-  return normalizeArabic(text)
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-}
-
-/** True when `phrase`'s words appear consecutively in `tokens`. */
-function hasPhrase(tokens: readonly string[], phrase: string): boolean {
-  const p = phrase.split(' ');
-  return tokens.some((_, i) => p.every((w, j) => tokens[i + j] === w));
-}
-
 function confirms(tokens: readonly string[]): boolean {
   if (tokens.length === 1 && tokens[0] === CONFIRM_ALONE) return true;
   if (tokens.length === 0 || tokens.length > MAX_CONFIRM_WORDS) return false;
@@ -131,7 +118,7 @@ export function quickReplyIntent(input: string): QuickReplyIntent | null {
   if (payload) return payload;
   if (THUMBS_UP.test(input.trim())) return 'confirm';
   const tokens = words(input);
-  if (STOP.some((p) => hasPhrase(tokens, p))) return 'stop';
+  if (STOP_PHRASES.some((p) => hasPhrase(tokens, p))) return 'stop';
   if (RESCHEDULE.some((p) => hasPhrase(tokens, p))) return 'reschedule';
   return confirms(tokens) ? 'confirm' : null;
 }

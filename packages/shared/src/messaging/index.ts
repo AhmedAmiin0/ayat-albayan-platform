@@ -4,6 +4,8 @@ export * from './lesson/meeting-link';
 export * from './templates/params';
 export * from './templates/prefill';
 export * from './replies/quick-reply';
+export { renewalAnswer } from './replies/renewal-answer';
+export { STOP_FRAGMENTS } from './replies/reply-words';
 export * from './lesson/rating';
 export * from './templates/render';
 export * from './templates/template-block/template-block';

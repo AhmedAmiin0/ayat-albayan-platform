@@ -38,6 +38,14 @@ export class LinkCancel {
     return this.deps.views.one(row);
   }
 
+  /**
+   * Ends a link the platform made by itself and answers what is left of it, never with an error.
+   * busy: nothing was changed, because a payment is under way or Stripe cannot be reached.
+   */
+  close(_linkId: string, _actorId: string): Promise<'ended' | 'package_stays' | 'busy'> {
+    throw new Error('LinkCancel.close is not built');
+  }
+
   /** Stripe's word on the session before anything changes (503 when the keys are missing or live). */
   private async session(id: string): Promise<Found> {
     const api = await this.clients.client();

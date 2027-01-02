@@ -24,6 +24,7 @@ export * from './sales/money';
 export * from './sales/money-family.schemas';
 export * from './sales/money-family.routes';
 export * from './sales/payment-link';
+export * from './sales/payment-link/package-renewal';
 export * from './sales/registration-check';
 export * from './sales/family-link';
 export * from './sales/start-date';
