@@ -1,9 +1,14 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { reportFormSearch } from '@/features/reporting/reports';
 import { ReportFormPage } from '@/features/reporting/reports/ReportFormPage';
 
-export const Route = createFileRoute('/teacher/report/$lessonId')({ component: TeacherReportRoute });
+export const Route = createFileRoute('/teacher/report/$lessonId')({
+  validateSearch: reportFormSearch,
+  component: TeacherReportRoute,
+});
 
 function TeacherReportRoute() {
   const { lessonId } = Route.useParams();
-  return <ReportFormPage lessonId={lessonId} role="teacher" />;
+  const { student } = Route.useSearch();
+  return <ReportFormPage lessonId={lessonId} role="teacher" openOn={student} />;
 }

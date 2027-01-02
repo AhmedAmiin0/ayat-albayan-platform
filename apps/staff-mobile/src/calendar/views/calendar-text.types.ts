@@ -1,3 +1,4 @@
+import type { StatusStyle } from '@ab/money';
 import type { LessonView } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import type { LessonStatusText } from '@/core/ui/feedback/lesson-status';
@@ -10,9 +11,13 @@ export interface CalendarLesson extends Pick<
   students: readonly { name: string }[];
 }
 
+/** The viewer's own word for a lesson, in place of its status. */
+export type OwnWord<L> = (lesson: L) => (StatusStyle & { label: string }) | null;
+
 export interface CalendarWords<L> {
   tz: string;
   cycle: ClockCycle;
   status: Pick<LessonStatusText, 'label' | 'look'>;
   teacher: (lesson: L) => string;
+  word?: OwnWord<L> | undefined;
 }

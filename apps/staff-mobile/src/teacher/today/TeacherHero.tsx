@@ -1,4 +1,5 @@
 import type { Hero } from '@ab/client-core';
+import type { FormTarget } from '@/core/lib/reports';
 import type { LessonView } from '@ab/schedule';
 import { View } from 'react-native';
 import { StaffRings, useJoinClassroom } from '@/classroom';
@@ -18,7 +19,7 @@ interface TeacherHeroProps {
   hero: Hero<LessonView>;
   onDetails: () => void;
   onNotice: (text: string) => void;
-  onReport: (lessonId: string) => void;
+  onReport: (target: FormTarget) => void;
 }
 
 /** One filled lead (docs/48); keyed by lesson id so a refused confirm never leaks to the next. */

@@ -29,17 +29,23 @@ export class TeacherAttendanceController {
     const head = await this.heads.head({ profileId: user.id, studentId: params.id });
     return asResponse(teacherStudentFileRoutes.head.response, {
       ...head,
-      upcoming: asAsked(head.upcoming, query),
+      upcoming: asAsked(head.upcoming, query.with !== undefined),
     });
   }
 
   @Route(teacherStudentFileRoutes.attendance)
   async table(@RouteInput() { params, query }: TableInput, @CurrentUser() user: AuthUser) {
-    const input = { profileId: user.id, studentId: params.id, month: query.month };
+    const asked = query.with ?? [];
+    const input = {
+      profileId: user.id,
+      studentId: params.id,
+      month: query.month,
+      reportsLeft: asked.includes('reports_left'),
+    };
     const table = await this.attendance.table(input);
     return asResponse(teacherStudentFileRoutes.attendance.response, {
       ...table,
-      items: asAsked(table.items, query),
+      items: asAsked(table.items, asked.includes('given_to_stand_in')),
     });
   }
 }

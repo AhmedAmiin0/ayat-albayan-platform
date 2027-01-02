@@ -14,6 +14,9 @@ import type { CompactLesson, CompactLessonRowProps } from './CompactLessonRow.ty
 const clockWidth = (cycle: '12' | '24', fontScale: number) =>
   (cycle === '12' ? 70 : 46) * Math.min(Math.max(fontScale, 1), 1.3);
 
+const ownWord = <L extends CompactLesson>({ word, lesson }: CompactLessonRowProps<L>) =>
+  word?.(lesson);
+
 /** Like Today's row (docs/29 §4): the time, the names, the kind and teacher, the status words. */
 export function useCompactLessonRow<L extends CompactLesson>(props: CompactLessonRowProps<L>) {
   const { lesson, onOpen, dated = false, hideStatus = false } = props;
@@ -22,7 +25,9 @@ export function useCompactLessonRow<L extends CompactLesson>(props: CompactLesso
   const cycle = useClockCycle();
   const tz = useViewerTz();
   const text = useLessonStatusText();
-  const words = { status: shownStatus(lesson), running: isRunningLesson(lesson, useNow()), text };
+  const own = ownWord(props);
+  const running = isRunningLesson(lesson, useNow());
+  const words = { status: shownStatus(lesson), running, text, own };
   const time = lessonClock(lesson.starts_at, tz, cycle);
   // A `?date` (Riyadh) day: another day for the viewer is named (dated rows already say it).
   const hint = dated ? null : viewerDayHint(lesson.starts_at, tz);

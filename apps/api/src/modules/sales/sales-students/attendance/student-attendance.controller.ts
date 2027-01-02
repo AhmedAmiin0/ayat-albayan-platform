@@ -28,7 +28,7 @@ export class SalesStudentAttendanceController {
     const table = await this.attendance.table(params.id, { month, mine });
     return asResponse(salesStudentFileRoutes.attendance.response, {
       ...table,
-      items: asAsked(table.items, query),
+      items: asAsked(table.items, query.with !== undefined),
     });
   }
 }
@@ -45,7 +45,7 @@ export class StudentAttendanceController {
     const table = await this.attendance.table(params.id, { month, mine: true });
     return asResponse(studentAttendanceRoutes.table.response, {
       ...table,
-      items: asAsked(table.items, query),
+      items: asAsked(table.items, query.with !== undefined),
     });
   }
 }

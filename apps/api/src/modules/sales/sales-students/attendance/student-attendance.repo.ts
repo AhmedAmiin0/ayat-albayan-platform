@@ -9,6 +9,7 @@ import type {
   AttendanceLessonRow,
   AttendanceReportRow,
   CoursePackageRow,
+  ReportLeftRow,
   TaughtQuery,
 } from './student-attendance.rows';
 import type { StudentRef as AttendanceStudent } from '@ab/shared';
@@ -85,6 +86,22 @@ export class StudentAttendanceRepo {
       .eq('status', 'submitted')
       .in('lesson_id', chunk));
     return data;
+  }
+
+  /**
+   * The lessons' other students without a submitted report (the payouts' anti-join: the embed
+   * keeps submitted reports, `is.null` the rest). For the lessons' own teacher only.
+   */
+  async reportsLeft(studentId: string, lessonIds: readonly string[]): Promise<ReportLeftRow[]> {
+    return readChunked(lessonIds, (chunk) => this.db
+      .from('lesson_students')
+      .select('lesson_id, student:students(id, name), lesson_reports(id)')
+      .in('lesson_id', chunk)
+      .neq('student_id', studentId)
+      .eq('lesson_reports.status', 'submitted')
+      .is('lesson_reports', null)
+      .order('lesson_id')
+      .order('student_id'));
   }
 
   /** The file head (docs/47); null for an unknown id. */

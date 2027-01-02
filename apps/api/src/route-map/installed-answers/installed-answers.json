@@ -964,6 +964,8 @@
     "GET /sales/students/:id/attendance": { ".items[]": ["given_to_stand_in"] },
     "GET /students/:id/attendance": { ".items[]": ["given_to_stand_in"] },
     "GET /teachers/me/students/:id": { ".upcoming[]": ["given_to_stand_in"] },
-    "GET /teachers/me/students/:id/attendance": { ".items[]": ["given_to_stand_in"] }
+    "GET /teachers/me/students/:id/attendance": {
+      ".items[]": ["given_to_stand_in", "reports_left"]
+    }
   }
 }

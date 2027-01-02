@@ -31,3 +31,10 @@ test('a status pill hides the shared word on screen, never in what the reader he
   expect(rowWords({ ...base, hideStatus: true })).toEqual([]);
   expect(rowSpoken({ ...base, hideStatus: true })).toBe(text.label('scheduled'));
 });
+
+test('the viewer’s own word stands in place of the status, shown and spoken', () => {
+  const own = { label: 'left: A', tone: 'act' } as const;
+  const row = { status: 'completed', running: false, hideStatus: false, text, own } as const;
+  expect(rowWords(row)).toEqual([{ word: 'left: A', tone: 'act' }]);
+  expect(rowSpoken(row)).toBe('left: A');
+});

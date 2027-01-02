@@ -52,6 +52,16 @@ describe('PendingReports (docs/48 compact block)', () => {
     expect(screen.queryByText('طالب 1')).toBeNull();
   });
 
+  it('two students of one lesson: a row each, opening that student’s form', async () => {
+    mockApi.onRead(() => [row(1), row(1, 's-2')]);
+    renderWithClient(<PendingReports tz="Africa/Cairo" />);
+    const links = await screen.findAllByRole('link', { name: t.reports.open });
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '/teacher/report/l-1?student=s-1',
+      '/teacher/report/l-1?student=s-2',
+    ]);
+  });
+
   it('loading renders nothing', () => {
     mockApi.onRead(() => new Promise(() => undefined));
     renderWithClient(<PendingReports tz="Africa/Cairo" />);

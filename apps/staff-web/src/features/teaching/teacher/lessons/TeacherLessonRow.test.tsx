@@ -72,6 +72,17 @@ describe('TeacherLessonRow', () => {
     expect(li.queryByText(t.enums.lessonStatus.rescheduled)).toBeNull();
   });
 
+  it('one of two reports sent: the button stays, names who is left and opens that form', () => {
+    const report = { id: 'r', status: 'submitted' as const, sent_at: '2026-10-04T14:50:00.000Z' };
+    const students = [
+      { ...SUHAILA, id: 's-1', report },
+      { ...SUHAILA, id: 's-2', name: 'آية', report: null },
+    ];
+    const li = row('2026-10-04T15:00:00.000Z', { ...L, status: 'completed', students });
+    const write = li.getByRole('link', { name: 'اكتب تقرير آية' });
+    expect(write.getAttribute('href')).toBe('/teacher/report/l-7?student=s-2');
+  });
+
   it('the row opens the drawer, labelled by its names', () => {
     const onOpen = vi.fn();
     const li = row('2026-10-04T10:00:00.000Z', L, onOpen);

@@ -1,20 +1,47 @@
 import { screen } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { renderWithQuery } from '@/test/query';
-import { lesson } from '@/today/testing/fixtures';
+import { jana, lesson, yusuf } from '@/today/testing/fixtures';
 import { DetailsHead } from './DetailsHead';
 
 const AHEAD = '2099-10-01T14:00:00.000Z';
 
+describe('DetailsHead of a held lesson with one of two reports sent', () => {
+  const sent = { id: 'r', status: 'submitted' as const };
+  const held = lesson({
+    id: 'l1',
+    status: 'completed',
+    students: [
+      { ...yusuf, report: sent },
+      { ...jana, report: null },
+    ],
+  });
+  const left = t.reports.group.left.replace('{names}', jana.name);
+
+  it('tells the teacher who is left, not that the lesson is done', async () => {
+    await renderWithQuery(<DetailsHead lesson={held} role="teacher" />);
+    expect(screen.getByText(left)).toBeTruthy();
+    expect(screen.queryByText(t.enums.lessonStatus.completed)).toBeNull();
+  });
+
+  it('keeps the lesson’s own status for the admin', async () => {
+    await renderWithQuery(<DetailsHead lesson={held} role="admin" />);
+    expect(screen.getByText(t.enums.lessonStatus.completed)).toBeTruthy();
+    expect(screen.queryByText(left)).toBeNull();
+  });
+});
+
 describe('DetailsHead — «أكّد المعلم الحضور» (docs/46 C4)', () => {
   it('shows the chip once the teacher said «سأحضر»', async () => {
     const said = lesson({ id: 'l1', starts_at: AHEAD, teacher_confirmed_at: AHEAD });
-    await renderWithQuery(<DetailsHead lesson={said} />);
+    await renderWithQuery(<DetailsHead lesson={said} role="admin" />);
     expect(screen.getByText(t.teacherBoard.teacherConfirmed)).toBeTruthy();
   });
 
   it('nothing before she confirms', async () => {
-    await renderWithQuery(<DetailsHead lesson={lesson({ id: 'l1', starts_at: AHEAD })} />);
+    await renderWithQuery(
+      <DetailsHead lesson={lesson({ id: 'l1', starts_at: AHEAD })} role="admin" />,
+    );
     expect(screen.queryByText(t.teacherBoard.teacherConfirmed)).toBeNull();
   });
 });

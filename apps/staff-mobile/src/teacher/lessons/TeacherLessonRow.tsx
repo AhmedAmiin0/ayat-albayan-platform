@@ -1,5 +1,6 @@
 import { shownStatus } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
+import type { FormTarget } from '@/core/lib/reports';
 import { View } from 'react-native';
 import { AgendaLessonRow } from '@/calendar';
 import { useClockCycle, useViewerTz } from '@/core/lib/clock';
@@ -15,7 +16,7 @@ interface TeacherLessonRowProps {
   lesson: LessonView;
   /** A tap on the line opens TeacherLessonSheet. */
   onOpen: (lesson: LessonView) => void;
-  onReport: (lessonId: string) => void;
+  onReport: (target: FormTarget) => void;
   onNotice: (text: string) => void;
   /** An ended row in the fold: the word and only its report lead. */
   quiet?: boolean;

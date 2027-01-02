@@ -15,7 +15,7 @@ type Report = LessonView['students'][number]['report'];
 const student = (id: string, name: string, report: Report) => ({ ...SUHAILA, id, name, report });
 
 const names = () => screen.getAllByRole('link').map((a) => a.textContent);
-const hrefs = () => [...new Set(screen.getAllByRole('link').map((a) => a.getAttribute('href')))];
+const hrefs = () => screen.getAllByRole('link').map((a) => a.getAttribute('href'));
 
 // docs/49 «Drawer rule» R1–R4, R7.
 describe('LessonReportLinks, teacher: every report of the lesson', () => {
@@ -25,7 +25,7 @@ describe('LessonReportLinks, teacher: every report of the lesson', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it('a group: one named control per student by her own stage, all to the lesson form', () => {
+  it('a group: one named control per student by her own stage, each to that student’s form', () => {
     const students = [
       student('s-1', 'سهيلة', null),
       student('s-2', 'آية', { id: 'r-2', status: 'draft' }),
@@ -39,7 +39,9 @@ describe('LessonReportLinks, teacher: every report of the lesson', () => {
       `جود: ${t.reports.edit}`,
       `مريم: ${t.reports.view}`,
     ]);
-    expect(hrefs()).toEqual(['/teacher/report/l-1']);
+    expect(hrefs()).toEqual(
+      ['s-1', 's-2', 's-3', 's-4'].map((id) => `/teacher/report/l-1?student=${id}`),
+    );
     for (const a of screen.getAllByRole('link')) expect(a.className).not.toContain('bg-primary');
   });
 

@@ -53910,10 +53910,7 @@
    "type": "object",
    "properties": {
     "with": {
-     "type": "string",
-     "enum": [
-      "given_to_stand_in"
-     ]
+     "type": "string"
     },
     "month": {
      "type": "string",
@@ -54133,6 +54130,33 @@
            "can_edit",
            "edit_until"
           ]
+         },
+         {
+          "type": "null"
+         }
+        ]
+       },
+       "reports_left": {
+        "anyOf": [
+         {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "id": {
+             "type": "string",
+             "format": "uuid",
+             "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$"
+            },
+            "name": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "id",
+            "name"
+           ]
+          }
          },
          {
           "type": "null"

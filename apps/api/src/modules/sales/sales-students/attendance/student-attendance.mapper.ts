@@ -2,7 +2,6 @@ import {
   attendanceKind,
   attendanceTableTotals,
   teacherAttendanceKind,
-  type AttendanceAsked,
   type AttendanceTableRow,
   type StudentAttendanceTable,
 } from '@ab/shared';
@@ -66,13 +65,8 @@ function rowOf(l: AttendanceLessonRow, o: RowOptions): AttendanceTableRow {
 }
 
 /** Without `with=` a lesson given to a stand-in reads as one that is closed. */
-export const asAsked = (
-  rows: readonly AttendanceTableRow[],
-  { with: asked }: AttendanceAsked,
-): AttendanceTableRow[] =>
-  rows.map(({ given_to_stand_in: given, ...row }) =>
-    given && asked ? { ...row, given_to_stand_in: given } : row,
-  );
+export const asAsked = <R extends AttendanceTableRow>(rows: readonly R[], asked: boolean): R[] =>
+  rows.map((row) => (asked ? row : { ...row, given_to_stand_in: undefined }));
 
 /** Only the teacher's rows carry `report` (write / edit / view); staff rows never do. */
 const REPORT_OF: Record<

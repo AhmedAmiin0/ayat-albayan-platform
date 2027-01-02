@@ -10,6 +10,7 @@ import { counted } from '@ab/core';
 import type { Glyph, Tone } from '@ab/money';
 import type { LessonView, RoomPresence } from '@ab/schedule';
 import { t } from '@ab/mobile-kit';
+import { missingReportChip } from '@/core/lib/reports';
 
 // One word per state (docs/48), the same on rows, hero and schedule; chips show dot and word.
 
@@ -41,12 +42,18 @@ const sendsIn = (lesson: WordLesson, now: Date): string =>
     counted(t.settingsValues.units.minutes, minutesLeft(soonestClose(lesson, now), now)),
   );
 
+/** One student's report is sent, another's is not: the word names who is left. */
+const due =
+  (word: TeacherWord) =>
+  (lesson: WordLesson): TeacherWord =>
+    missingReportChip(lesson) ?? word;
+
 const WORDS: Record<Worded, (lesson: WordLesson, now: Date) => TeacherWord> = {
   awaiting: () => ({ label: t.teacherToday.awaiting, tone: 'act', glyph: 'hollow' }),
   confirmed: () => ({ label: t.teacherBoard.confirmedChip, tone: 'ok', glyph: 'fill' }),
   running: () => ({ label: t.today.running, tone: 'ok', glyph: 'fill' }),
-  write: () => ({ label: t.reports.open, tone: 'act', glyph: 'hollow' }),
-  resume: () => ({ label: t.reports.resume, tone: 'act', glyph: 'half' }),
+  write: due({ label: t.reports.open, tone: 'act', glyph: 'hollow' }),
+  resume: due({ label: t.reports.resume, tone: 'act', glyph: 'half' }),
   window: (lesson, now) => ({ label: sendsIn(lesson, now), tone: 'neutral', glyph: 'half' }),
 };
 

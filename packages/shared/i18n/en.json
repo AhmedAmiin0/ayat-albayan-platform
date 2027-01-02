@@ -2548,6 +2548,22 @@
       "form_version_mismatch": "This report's form changed; refresh and try again"
     },
     "entryFor": "Report for {name}",
+    "group": {
+      "label": "The lesson's students and their reports",
+      "count": "{sent} of {total} sent",
+      "sent": "Sent",
+      "missing": "Not sent yet",
+      "sentLeft": "The report for {name} was sent. Still to send: {left}.",
+      "allSent": "The reports of all the lesson's students are sent.",
+      "left": "Report left: {names}",
+      "write": "Write the report for {name}",
+      "leave": {
+        "title": "A report is not sent yet",
+        "body": "Still to send: the report for {left}.",
+        "stay": "Write it now",
+        "leave": "Later"
+      }
+    },
     "submitting": "Sending…",
     "saveFailed": "The draft wasn't saved. We'll try again as soon as you keep typing",
     "uploading": "Uploading…",

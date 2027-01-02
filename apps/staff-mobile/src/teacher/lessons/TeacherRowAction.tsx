@@ -2,6 +2,7 @@ import type { PlanAction, ReportStage, WayIn } from '@ab/client-core';
 import type { ReactNode } from 'react';
 import { Linking } from 'react-native';
 import { t, Button, type ButtonVariant } from '@ab/mobile-kit';
+import { missingReport, reportTarget } from '@/core/lib/reports';
 import type { LeadContext } from './use-teacher-plan';
 import { RoomJoinButton } from '@/teacher/lesson-actions';
 
@@ -44,8 +45,8 @@ const LEAD: Record<LeadAction, Draw> = {
   report: (ctx, variant) => (
     <Button
       variant={variant}
-      label={REPORT_LABEL[ctx.stage ?? 'write']}
-      onPress={() => ctx.onReport(ctx.lesson.id)}
+      label={missingReport.write(ctx.lesson) ?? REPORT_LABEL[ctx.stage ?? 'write']}
+      onPress={() => ctx.onReport(reportTarget(ctx.lesson))}
     />
   ),
 };

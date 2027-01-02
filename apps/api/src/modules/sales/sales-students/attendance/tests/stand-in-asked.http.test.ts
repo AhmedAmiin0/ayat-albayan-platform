@@ -3,6 +3,7 @@ import { studentsApp } from '@/modules/sales/sales-students/sales-students.fakes
 import {
   lessonRow,
   NOW,
+  STORED_HELD_REPORT,
   STUDENT,
   TEACHER_ROW,
   uuidOf,
@@ -48,6 +49,24 @@ it.each(ROUTES)('%s %s: a plain call hears of a closed lesson alone', async (tok
 it.each(ROUTES)('%s %s: whoever asks hears that somebody stood in', async (token, url, list) => {
   const res = await t.call('GET', `${url}?with=given_to_stand_in`, { token });
   expect(res.json()[list]).toMatchObject([{ given_to_stand_in: true }]);
+});
+
+it('the teacher’s log takes two newer keys, each alone or both, and refuses another', async () => {
+  const held = lessonRow(uuidOf('held'), '2026-10-19T15:00:00+00:00');
+  t.attendance.lessons.mockResolvedValue([GIVEN, held]);
+  t.attendance.reports.mockResolvedValue([{ ...STORED_HELD_REPORT, lesson_id: held.id }]);
+  const left = { id: uuidOf('sibling'), name: 'آية' };
+  t.attendance.reportsLeft.mockResolvedValue([{ lesson_id: held.id, student: left }]);
+  const ask = (keys: string) =>
+    t.call('GET', `/teachers/me/students/${STUDENT}/attendance?with=${keys}`, { token: 'teacher' });
+  const newer = async (keys: string) => {
+    const { items } = (await ask(keys)).json();
+    return [items[0].given_to_stand_in, items[1].reports_left];
+  };
+  expect(await newer('reports_left')).toEqual([undefined, [left]]);
+  expect(await newer('given_to_stand_in')).toEqual([true, undefined]);
+  expect(await newer('given_to_stand_in%2Creports_left')).toEqual([true, [left]]);
+  expect((await ask('phone')).statusCode).toBe(400);
 });
 
 it('a lesson a stand-in holds is no move in the totals, asked or not', async () => {

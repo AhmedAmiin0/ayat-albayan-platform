@@ -38,6 +38,12 @@ export interface AttendanceReportRow {
   sent_at: string | null;
 }
 
+/** A student of her lesson whose report is still missing; null when the row was unreadable. */
+export interface ReportLeftRow {
+  lesson_id: string;
+  student: { id: string; name: string } | null;
+}
+
 /** A package that counts (COUNTS_FOR_MONEY): dates and size only, never a price. */
 export type CoursePackageRow = Pick<
   Tables<'subscriptions'>,
