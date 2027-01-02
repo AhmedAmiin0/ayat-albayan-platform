@@ -11,6 +11,9 @@
 --     with a package (a group booked together pauses as before). cancel (a package made by
 --     mistake): a guest on such a rule, or a place that counts on the package.
 --   student_pause_tie(student): the same for a pause, which works on the student.
+--   package_to_book(student, package): the lessons of the package without a date (R-SCH-13): what it
+--     has left minus the counted lessons ahead it will pay for, in the order of its balance view.
+--     null for a student who never had a counted place on another student's course.
 -- A weekly place ties while its rule is paused or still has an open lesson to open it from, and a
 -- group also while one of it is paused (they come back first); the way
 -- out is always change_lesson_students (20261230000110), once a paused course is resumed: it takes
@@ -21,11 +24,11 @@
 -- Every other line of the five is the same text, search_path and grants. Changes no rows; while no
 -- rule with a package has a second student each answers what it did before.
 -- RLS / grants: security invoker, service role only.
--- SQL tests: e2e/tests/teaching/lesson-places/{shared-course,guest-course,ways-out}.sql.spec.ts
+-- SQL tests: e2e/tests/teaching/lesson-places/{shared-course,guest-course,ways-out,to-book}.sql.spec.ts
 -- MANUAL ROLLBACK: only once every added student is taken off, which the code goes back after too
 --   (20261230000100). Then run again, each from the file named above, only the
 --   statements «create or replace function» of the five; then drop function
---   public.student_pause_tie(uuid), public.course_tie(uuid, text),
+--   public.package_to_book(uuid, uuid), public.student_pause_tie(uuid), public.course_tie(uuid, text),
 --   public.course_ties(uuid, timestamptz), public.rule_lesson_of(uuid, uuid, timestamptz).
 
 set local lock_timeout = '5s';
@@ -171,6 +174,49 @@ create or replace function public.student_pause_tie(p_student uuid) returns json
 $$;
 revoke execute on function public.student_pause_tie(uuid) from public, anon, authenticated;
 grant execute on function public.student_pause_tie(uuid) to service_role;
+
+create or replace function public.package_to_book(p_student uuid, p_subscription uuid) returns integer
+  language sql stable set search_path = '' as $$
+  with places as (
+    select ls.lesson_id, ls.counted, ls.chargeable, false as cancelled
+      from public.lesson_students ls where ls.student_id = p_student
+    union all
+    -- What an open pause took away comes back with the student.
+    select pl.lesson_id, pl.counted_before, pl.counted_before and pl.chargeable_before, pl.kind = 'cancelled'
+      from public.course_pauses cp join public.course_pause_lessons pl on pl.pause_id = cp.id
+     where cp.student_id = p_student and cp.resumed_at is null
+  ), held as (
+    select p.counted, p.chargeable, l.starts_at, l.ends_at, l.rule_id, r.subscription_id,
+           (p.cancelled and l.status = 'cancelled_by_admin') or l.status in ('scheduled', 'confirmed') as is_open,
+           coalesce(r.counted_on, 'package') = 'package' as on_package
+      from places p
+      join public.lessons l on l.id = p.lesson_id
+      left join public.schedule_rules r on r.id = l.rule_id
+     where r.package is distinct from 'trial' and l.makeup_of_id is null and not l.instant
+  ), packages as (
+    select s.id, s.starts_on,
+           case when s.cancel_kind = 'stopped' then 0 else greatest(0, b.remaining) end as remaining,
+           row_number() over (order by s.starts_on, s.created_at, s.id) as n
+      from public.subscriptions s join public.v_subscription_balance b on b.subscription_id = s.id
+     where s.student_id = p_student
+  ), ahead as (
+    select count(*) as lessons from held h join public.students st on st.id = p_student
+     where h.chargeable and h.is_open and h.ends_at > now()
+       and (h.starts_at at time zone st.tz)::date >= (select min(k.starts_on) from packages k)
+  )
+  select (k.remaining - least(k.remaining, greatest(0, ahead.lessons - (
+           select coalesce(sum(e.remaining), 0) from packages e where e.n < k.n))))::int
+    from packages k cross join ahead
+   where k.id = p_subscription and exists (
+     select 1 from held h left join public.subscriptions o on o.id = h.subscription_id
+      where h.counted and h.on_package
+        and (o.student_id <> p_student or (o.id is null and exists (
+               select 1 from public.schedule_rule_students rs where rs.rule_id = h.rule_id)
+             and not exists (select 1 from public.schedule_rule_students rs
+                              where rs.rule_id = h.rule_id and rs.student_id = p_student))))
+$$;
+revoke execute on function public.package_to_book(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.package_to_book(uuid, uuid) to service_role;
 
 create or replace function public.course_stop_plan(p_subscription uuid, p_at timestamptz) returns jsonb
   language sql stable set search_path = '' as $$

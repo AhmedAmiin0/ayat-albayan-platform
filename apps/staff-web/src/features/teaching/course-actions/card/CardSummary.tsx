@@ -6,6 +6,8 @@ import { cardLines, packageLines } from './card-text';
 
 type Course = NonNullable<CourseCardView['course']>;
 interface Row {
+  /** Where two lines can read the same. */
+  id?: string;
   text: string;
   tone: string;
 }
@@ -32,8 +34,8 @@ function courseRows(course: Course, days: string): Row[] {
 function sharedRows(card: CourseCardView, daysOf: (course: Weekly) => string): Row[] {
   const { courses, rest } = sharedCardLines(card, t.courseCard);
   const rows = courses.flatMap((c) => [
-    { text: daysOf(c), tone: DAYS },
-    { text: c.text, tone: QUIET },
+    { id: `days ${c.tz} ${c.text}`, text: daysOf(c), tone: DAYS },
+    { id: `teacher ${c.tz} ${c.text}`, text: c.text, tone: QUIET },
   ]);
   return rest ? [...rows, { text: rest.text, tone: rest.isOpen ? OPEN : QUIET }] : rows;
 }
@@ -51,7 +53,7 @@ export function CardSummary({ card }: { card: CourseCardView }) {
   return (
     <div className="grid gap-1 text-sm">
       {rows.map((row) => (
-        <p key={row.text} className={row.tone}>
+        <p key={row.id ?? row.text} className={row.tone}>
           {row.text}
         </p>
       ))}

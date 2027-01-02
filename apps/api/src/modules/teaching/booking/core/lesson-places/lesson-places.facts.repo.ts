@@ -1,17 +1,32 @@
 import { currentPackage } from '@ab/money';
+import { OPEN_LESSON_STATUSES } from '@ab/schedule';
+import { localDateIn } from '@ab/time';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { one, rows } from '@/common/db/errors';
-import {
-  type BookedLesson,
-  countedAhead,
-  firstDay,
-} from '@/modules/teaching/booking/core/course-count';
-import type { PackageAhead } from './lesson-places.types';
+import type { BookedLesson, PackageAhead } from './lesson-places.types';
 
+const LESSON =
+  'id, starts_at, ends_at, status, instant, makeup_of_id, rule:schedule_rules!lessons_rule_id_fkey(package)';
 const RUNNING: readonly string[] = ['active', 'unpaid'];
 /** More open lessons than any student has ahead. */
 const AHEAD_READ = 500;
+
+interface PackageRow {
+  status: string;
+  cancel_kind: string | null;
+  starts_on: string;
+}
+
+/** As v_package_lessons: a stopped package still counts, one made by mistake does not. */
+const startsCount = (p: PackageRow): boolean =>
+  p.status !== 'cancelled' || p.cancel_kind === 'stopped';
+
+const firstDay = (packages: readonly PackageRow[]): string | undefined =>
+  packages
+    .filter(startsCount)
+    .map((p) => p.starts_on)
+    .sort()[0];
 
 /** What the form says of the money and the files before it is saved. */
 @Injectable()
@@ -50,8 +65,22 @@ export class PlaceFactsRepo {
   }
 
   /** The open lessons that will count on it, none before `from` (the same rules as its balance). */
-  booked(studentId: string, from: { day: string; tz: string }): Promise<BookedLesson[]> {
-    return countedAhead(this.db, studentId, from);
+  async booked(studentId: string, from: { day: string; tz: string }): Promise<BookedLesson[]> {
+    const read = await this.db
+      .from('lesson_students')
+      .select(`lesson:lessons!inner(${LESSON})` as const)
+      .eq('student_id', studentId)
+      .eq('chargeable', true)
+      .in('lesson.status', [...OPEN_LESSON_STATUSES])
+      .gt('lesson.ends_at', new Date().toISOString())
+      .eq('lesson.instant', false)
+      .is('lesson.makeup_of_id', null)
+      .limit(AHEAD_READ);
+    return rows(read)
+      .map(({ lesson }) => lesson)
+      .filter((l) => l.rule?.package !== 'trial')
+      .filter((l) => localDateIn(new Date(l.starts_at), from.tz) >= from.day)
+      .map(({ id, starts_at }) => ({ id, starts_at }));
   }
 
   /** Those of these lessons with files, links or voice notes their families see. */

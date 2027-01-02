@@ -10,6 +10,8 @@ import { PackageHead } from './PackageHead';
 type Course = NonNullable<CourseCardView['course']>;
 type Weekly = Pick<Course, 'days' | 'tz'>;
 interface Line {
+  /** Where two lines can read the same. */
+  id?: string;
   text: string;
   tone: 'ink' | 'ink2' | 'act';
 }
@@ -25,8 +27,8 @@ function ownLines(course: Course | null, daysOf: (c: Weekly) => string): Line[] 
 function sharedLines(card: CourseCardView, daysOf: (c: Weekly) => string): Line[] {
   const { courses, rest } = sharedCardLines(card, t.courseCard);
   const lines = courses.flatMap((c): Line[] => [
-    { text: daysOf(c), tone: 'ink' },
-    { text: c.text, tone: 'ink2' },
+    { id: `days ${c.tz} ${c.text}`, text: daysOf(c), tone: 'ink' },
+    { id: `teacher ${c.tz} ${c.text}`, text: c.text, tone: 'ink2' },
   ]);
   return rest ? [...lines, { text: rest.text, tone: rest.isOpen ? 'act' : 'ink2' }] : lines;
 }
@@ -42,8 +44,8 @@ export function CourseSummary({ card }: { card: CourseCardView }) {
   return (
     <View style={{ gap: card.course ? 4 : 8 }}>
       {card.package ? <PackageHead pkg={card.package} /> : null}
-      {lines.map(({ text, tone }) => (
-        <AppText key={text} style={{ ...font, color: color[tone] }}>
+      {lines.map(({ id, text, tone }) => (
+        <AppText key={id ?? text} style={{ ...font, color: color[tone] }}>
           {text}
         </AppText>
       ))}

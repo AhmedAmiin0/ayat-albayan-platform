@@ -11,7 +11,7 @@ const makeup = { starts_on: '2026-10-05', ends_on: '2026-10-05', package: '8' };
 describe('SalesCourseRepo.subscription (imported)', () => {
   it('a trial and a makeup without a package: the older unbooked package is booked', async () => {
     const t = fakeDb({
-      ...{ subscriptions: [{ data: TWO }], lesson_students: [{ data: [] }] },
+      subscriptions: [{ data: TWO }],
       schedule_rule_students: [{ data: [{ rule: trial }, { rule: makeup }] }],
     });
     expect(await new SalesCourseRepo(t.db).subscription('s1')).toEqual({ ...SUB, id: 'sub0' });
@@ -21,7 +21,7 @@ describe('SalesCourseRepo.subscription (imported)', () => {
   it('an imported weekly course (paused or ended too): the newest package only', async () => {
     const weekly = { starts_on: '2026-01-01', ends_on: null, package: null };
     const t = fakeDb({
-      ...{ subscriptions: [{ data: TWO }], lesson_students: [{ data: [] }] },
+      subscriptions: [{ data: TWO }],
       schedule_rule_students: [{ data: [{ rule: trial }, { rule: weekly }] }],
     });
     expect(await new SalesCourseRepo(t.db).subscription('s1')).toEqual(SUB);

@@ -44,6 +44,16 @@ test('a course another student shares: says who to take off first, and nothing i
   expect(cancel).not.toHaveBeenCalled();
 });
 
+test('a shared course whose student has no name: the plain reason, and nothing is sent', async () => {
+  const shared = { student: '', startsAt: null };
+  const block = 'course_unattributed';
+  mockApi.onRead(async () => ({ subscriptionId: ID, block, lessons: 8, shared }));
+  const { cancel } = await open();
+  expect(await screen.findByText(c.errors.course_unattributed)).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: c.confirm }));
+  expect(cancel).not.toHaveBeenCalled();
+});
+
 test('0 booked lessons: no lessons line', async () => {
   serve(0);
   await open();

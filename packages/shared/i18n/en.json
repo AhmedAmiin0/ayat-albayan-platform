@@ -1466,6 +1466,7 @@
     "statusSaved": "Status updated",
     "invalidTransition": "You can't change this lesson's status from its current one",
     "error": {
+      "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this package. Change them from the schedule first.",
       "invalid_transition": "You can't change this lesson's status from its current one",
       "not_started": "The lesson hasn't started yet. Record attendance after its start time.",
       "slot_taken": "This schedule already has a lesson at the same time. Pick another time.",

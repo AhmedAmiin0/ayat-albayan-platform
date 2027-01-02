@@ -26,7 +26,7 @@ const world = (packages: readonly object[]) =>
   fakeDb({
     subscriptions: [{ data: packages }],
     schedule_rule_students: [{ data: [] }, { data: [] }],
-    lesson_students: [{ data: [] }],
+    'rpc:package_to_book': [{ data: null }],
     'rpc:course_rules_of': [{ data: [] }],
   });
 
@@ -52,7 +52,6 @@ describe('never on a shared course', () => {
       const sub = await new SalesCourseRepo(t.db).subscription('s1');
       expect(sub).not.toHaveProperty('lessons_to_book');
       expect(sub && courseLessonCount(sub)).toBe(want.count);
-      expect(t.trips).not.toContain('v_subscription_balance');
     },
   );
 

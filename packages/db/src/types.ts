@@ -7352,6 +7352,10 @@ export type Database = {
         Returns: { lesson_id: string; starts_at: string; ends_at: string }[];
       };
       course_tie: { Args: { p_flow: string; p_subscription: string }; Returns: Json };
+      package_to_book: {
+        Args: { p_student: string; p_subscription: string };
+        Returns: number | null;
+      };
       student_pause_tie: { Args: { p_student: string }; Returns: Json };
       ask_missing_report_papers: { Args: Record<PropertyKey, never>; Returns: number };
       claim_domain_events: {

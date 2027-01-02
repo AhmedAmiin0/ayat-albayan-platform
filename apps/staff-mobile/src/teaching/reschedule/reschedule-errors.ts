@@ -13,10 +13,7 @@ export type RescheduleFailure =
   | { kind: 'conflict'; lines: string[] }
   | { kind: 'error'; text: string };
 
-const known: Record<string, string | undefined> = {
-  ...t.lessons.error,
-  course_unattributed: t.booking.error.course_unattributed,
-};
+const known: Record<string, string | undefined> = t.lessons.error;
 
 /** Offline is unsure: a retry after a landed move is refused, never doubled. */
 export function rescheduleFailure(

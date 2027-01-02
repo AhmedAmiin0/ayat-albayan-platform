@@ -4,10 +4,13 @@ import type { PackageSize } from '@ab/catalog';
 import { wallParts } from '@ab/schedule';
 import type { SharedPlaces } from './shared-place.types';
 
-/** Whose weekly rule it is. */
+/** Whose weekly rule it is, and who stands on it. */
 interface RuleOwner {
   package: PackageSize | null;
+  /** 'seat': a group course (R-GRP-01), never shared this way. */
+  counted_on: string;
   sub: { student_id: string } | null;
+  places: { student_id: string }[];
 }
 interface WeeklyRule extends RuleOwner {
   tz: string;
@@ -23,13 +26,20 @@ interface Place<R> {
 }
 type SharedCourse = SharedPlaces['courses'][number];
 
-/** As course_ties (20261230000120): another's package, or no package and a place given free. */
+/** On the rule with a place that counts: without a package on it, the course is their own too. */
+const isOwn = ({ places }: RuleOwner, studentId: string, counted: boolean): boolean =>
+  counted && places.some((p) => p.student_id === studentId);
+
+const isWeekly = (rule: RuleOwner): boolean =>
+  rule.package !== 'trial' && rule.counted_on === 'package';
+
+/** As course_ties (20261230000120): another's package, or a guest on a rule without one. */
 export const isSharedWith =
   (studentId: string) =>
   (place: Place<RuleOwner | null>): boolean => {
     const { rule, counted } = place;
-    if (!rule || rule.package === 'trial') return false;
-    return rule.sub ? rule.sub.student_id !== studentId : !counted;
+    if (!rule || !isWeekly(rule)) return false;
+    return rule.sub ? rule.sub.student_id !== studentId : !isOwn(rule, studentId, counted);
   };
 
 const isRunning = (rule: WeeklyRule, now: Date): boolean =>

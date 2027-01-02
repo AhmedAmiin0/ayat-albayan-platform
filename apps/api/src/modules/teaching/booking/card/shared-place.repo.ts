@@ -7,9 +7,9 @@ import { isSharedWith, toSharedCourses } from './shared-place.mapper';
 import type { SharedPlaces } from './shared-place.types';
 
 const WEEKLY =
-  'counted, rule:schedule_rules!inner(status, tz, byday, start_time_local, ends_on, package, sub:subscriptions(student_id), teacher:teachers(display_name_ar))';
+  'counted, rule:schedule_rules!inner(status, tz, byday, start_time_local, ends_on, package, counted_on, sub:subscriptions(student_id), places:schedule_rule_students(student_id), teacher:teachers(display_name_ar))';
 const AHEAD =
-  'counted, lesson:lessons!inner(id, starts_at, status, rule:schedule_rules!lessons_rule_id_fkey(package, sub:subscriptions(student_id)))';
+  'counted, lesson:lessons!inner(id, starts_at, status, rule:schedule_rules!lessons_rule_id_fkey(package, counted_on, sub:subscriptions(student_id), places:schedule_rule_students(student_id)))';
 /** More open lessons than any student has ahead. */
 const AHEAD_READ = 500;
 
@@ -19,13 +19,17 @@ export class SharedPlaceRepo {
   constructor(@Inject(DB) private readonly db: Db) {}
 
   /** The student's places on other students' courses; null without any. */
-  async read(of: { studentId: string; subscriptionId: string }): Promise<SharedPlaces | null> {
+  async read(of: {
+    studentId: string;
+    subscriptionId: string | null;
+  }): Promise<SharedPlaces | null> {
     const { studentId, subscriptionId } = of;
     const [courses, upcoming] = await Promise.all([
       this.courses(studentId),
       this.upcoming(studentId),
     ]);
-    const toBook = await toBookOf(this.db, studentId, subscriptionId);
+    const toBook =
+      subscriptionId === null ? null : await toBookOf(this.db, studentId, subscriptionId);
     const isNone = toBook === null && courses.length === 0 && upcoming.length === 0;
     return isNone ? null : { toBook, courses, upcoming };
   }
@@ -45,6 +49,8 @@ export class SharedPlaceRepo {
       .select(AHEAD)
       .eq('student_id', studentId)
       .in('lesson.status', [...OPEN_LESSON_STATUSES])
+      .eq('lesson.instant', false)
+      .is('lesson.makeup_of_id', null)
       .gte('lesson.starts_at', new Date().toISOString())
       .limit(AHEAD_READ);
     const isShared = isSharedWith(studentId);

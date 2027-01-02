@@ -27,7 +27,8 @@ export class CourseCards {
 
   async card(studentId: string): Promise<CourseCardView> {
     const id = await this.profile.currentSubscription(studentId).catch(orNull);
-    if (id === null) return EMPTY;
+    if (id === null)
+      return withShared(EMPTY, await this.shared.read({ studentId, subscriptionId: null }));
     const q = { subscriptionId: id, studentId };
     const [course, balance, places] = await Promise.all([
       this.course.read(q),

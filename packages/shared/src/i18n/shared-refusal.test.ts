@@ -16,16 +16,13 @@ describe.each([
   ['ar', ARABIC],
   ['en', ENGLISH],
 ])('%s: a refused course without a name', (_, { words, family, next, advice }) => {
-  it('a change and a stop say both reasons and where to change them', () => {
-    for (const { course_unattributed: line } of [words.booking.error, words.courseActions.errors]) {
+  it('a change, a lesson and a stop say both reasons and where to change them', () => {
+    const tables = [words.booking.error, words.lessons.error, words.courseActions.errors];
+    for (const { course_unattributed: line } of tables) {
       expect(line).toContain(next);
       expect(line).toContain(advice);
       expect(line).not.toContain(family);
     }
-  });
-
-  it('the lesson codes, which a screen reads over those, bring no sentence of their own', () => {
-    expect(words.lessons.error).not.toHaveProperty('course_unattributed');
   });
 });
 

@@ -1,3 +1,4 @@
+import { NotFoundException } from '@nestjs/common';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { profileApp, S1, SUB_ID } from '@/modules/teaching/booking/profile/profile-course.fakes';
 
@@ -48,6 +49,14 @@ describe('GET /students/:id/course-card, a shared course', () => {
     t.m.views.booked.mockResolvedValue({ student: {}, course: OWN });
     t.m.shared.read.mockResolvedValue({ toBook: null, courses: [COURSE], upcoming: [] });
     expect((await read()).course.unbooked).toBe(8);
+  });
+
+  it('a student without a package still sees the lessons they are on', async () => {
+    t.m.repo.currentSubscription.mockRejectedValue(new NotFoundException());
+    const free = { toBook: null, courses: [COURSE], upcoming: [lesson('18')] };
+    t.m.shared.read.mockResolvedValue(free);
+    const shown = { shared: { courses: [COURSE] }, upcoming: [lesson('18')] };
+    expect(await read()).toMatchObject({ subscriptionId: null, package: null, ...shown });
   });
 
   it('no place on another course: the card says nothing of it', async () => {

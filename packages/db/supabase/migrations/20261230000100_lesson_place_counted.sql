@@ -204,9 +204,9 @@ begin
       select ls.student_id, 1 as rank from r
         join public.lesson_students ls on ls.lesson_id = any(p_lessons)
        where ls.student_id is distinct from r.owner
-         and (r.owner is not null or not exists (
+         and (r.owner is not null or (p_take = 'move' and not exists (
            select 1 from public.schedule_rule_students rs
-            where rs.rule_id = r.id and rs.student_id = ls.student_id))
+            where rs.rule_id = r.id and rs.student_id = ls.student_id)))
       union all
       select rs.student_id, 2 from r join public.schedule_rule_students rs on rs.rule_id = r.id
        where r.owner is not null and rs.student_id <> r.owner and exists (select 1 from ahead)
@@ -217,11 +217,14 @@ begin
            select 1 from public.lesson_students ls where ls.lesson_id = t and ls.student_id = rs.student_id))
       union all
       select f.student_id, 4 from (
-        select rs.student_id, s.guardian_id,
-               first_value(s.guardian_id) over (order by rs.created_at, rs.student_id) as first_family
-          from r join public.schedule_rule_students rs on rs.rule_id = r.id
-          join public.students s on s.id = rs.student_id
-         where r.owner is null and p_take = 'cancel') f
+        -- Everybody on the rule or on a lesson taken; who is on a lesson only joined after the rule.
+        select s.id as student_id, s.guardian_id,
+               first_value(s.guardian_id) over (order by rs.created_at nulls last, s.id) as first_family
+          from r cross join public.students s
+          left join public.schedule_rule_students rs on rs.rule_id = r.id and rs.student_id = s.id
+         where r.owner is null and p_take = 'cancel'
+           and (rs.student_id is not null or s.id in (
+             select ls.student_id from public.lesson_students ls where ls.lesson_id = any(p_lessons)))) f
        where f.guardian_id is distinct from f.first_family
     )
     select jsonb_build_object('student_id', t.student_id, 'starts_at', (

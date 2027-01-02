@@ -6,6 +6,7 @@ const ASK = { studentId: 's1', subscriptionId: 'p1' };
 const weekly = (over: object = {}) => ({
   ...{ subscription_id: 'p-other', tz: 'Asia/Riyadh', byday: [3], start_time_local: '18:30:00' },
   ...{ ends_on: null, package: '8', sub: { student_id: 's-other' } },
+  ...{ counted_on: 'package', places: [{ student_id: 's-other' }, { student_id: 's1' }] },
   teacher: { display_name_ar: 'فاطمة' },
   ...over,
 });
@@ -18,7 +19,7 @@ const read = (rules: object[], lessons: object[]) =>
   new SharedPlaceRepo(
     fakeDb({
       schedule_rule_students: [{ data: rules }],
-      lesson_students: [{ data: lessons }, { data: [] }],
+      lesson_students: [{ data: lessons }],
     }).db,
   ).read(ASK);
 
@@ -56,6 +57,15 @@ describe('SharedPlaceRepo.read', () => {
     const rule = weekly({ subscription_id: null, sub: null });
     expect((await read([{ counted: false, rule }], []))?.courses).toHaveLength(1);
     expect(await read([{ counted: true, rule }], [])).toBeNull();
+  });
+
+  it('one lesson of a rule without a package: shared while the student is not on the rule', async () => {
+    const guest = { subscription_id: null, sub: null, places: [{ student_id: 's-other' }] };
+    const at = { id: 'a', starts_at: '2027-01-25T14:00:00Z', status: 'scheduled' };
+    const on = (rule: object) => [{ counted: true, lesson: { ...at, rule: weekly(rule) } }];
+    expect((await read([], on(guest)))?.upcoming).toHaveLength(1);
+    expect(await read([], on({ ...guest, counted_on: 'seat' }))).toBeNull();
+    expect(await read([], on({ subscription_id: null, sub: null }))).toBeNull();
   });
 
   it('the own course, a trial and a rule that ended are not shared ones', async () => {

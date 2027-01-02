@@ -61,3 +61,12 @@ it('a course another student shares: says who to take off first, before the conf
   const button = screen.getByRole<HTMLButtonElement>('button', { name: words.confirm });
   expect(button.disabled).toBe(true);
 });
+
+it('a shared course whose student has no name: the plain reason, before the confirm', async () => {
+  renderDialog(vi.fn(), {
+    block: 'course_unattributed',
+    shared: { student: '', startsAt: null },
+  });
+  const line = t.subscriptions.cancel.errors.course_unattributed;
+  expect((await screen.findByRole('alert')).textContent).toBe(line);
+});
