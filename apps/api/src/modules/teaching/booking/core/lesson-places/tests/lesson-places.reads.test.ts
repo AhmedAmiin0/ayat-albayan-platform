@@ -17,6 +17,7 @@ describe('LessonPlacesRepo reads of a lesson without a weekly rule', () => {
     const row = { id: LESSON, rule: null, lesson_students: [] };
     expect(await repoOf(row).lesson(LESSON)).toEqual({
       ...{ id: LESSON, running: false, paused: false, owner_id: null, student_ids: [] },
+      package: null,
     });
   });
 

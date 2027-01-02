@@ -52,6 +52,7 @@ export const LESSON_ROW = {
   running: true,
   paused: false,
   owner_id: FIRST as string | null,
+  package: null as string | null,
   student_ids: [FIRST],
 };
 const TARGETS = [
@@ -80,12 +81,17 @@ export function placesHarness() {
       students: vi.fn(async (): Promise<object[]> => [
         { id: ADDED, name: 'ليان', guardian: GUARDIAN },
       ]),
-      teacher: vi.fn(async () => ({ id: TEACHER, tz: 'Asia/Riyadh', meeting_mode: 'link' })),
+      teacher: vi.fn(async () => ({
+        ...{ id: TEACHER, tz: 'Asia/Riyadh' },
+        meeting_mode: 'link' as string | null,
+      })),
     },
     scope: { of: vi.fn(async (): Promise<object | null> => null) },
     fit: { assertPair: vi.fn(async () => undefined) },
     checker: { check: vi.fn(async (): Promise<object[]> => []) },
-    settings: { read: vi.fn(async () => ({ meeting_link_auto: false })) },
+    settings: {
+      read: vi.fn(async () => ({ meeting_link_auto: false, trial_lessons_platform: true })),
+    },
     policy: { isOn: vi.fn(async () => true) },
     alert: { toTeachers: vi.fn(async () => undefined) },
     events: {
