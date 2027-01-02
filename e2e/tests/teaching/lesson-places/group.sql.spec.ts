@@ -3,15 +3,14 @@ import { rolledBack } from '../../../support/core/rls';
 import type { Tx } from '../../../support/core/rls';
 import {
   bookOwn,
+  groupWorld,
   leaveRest,
-  longAgo,
   onRule,
   pauseCourse,
   place,
   refusalOf,
   refused,
   resumeCourse,
-  sharedWorld,
   type SharedWorld,
   stopCourse,
   tiedTo,
@@ -19,14 +18,6 @@ import {
 
 // R-SCH-14 on a weekly rule without a package: booked for both, or imported and joined later.
 
-/** The first student's course, not linked to their package; `added` joins all of it. */
-async function groupWorld(tx: Tx): Promise<SharedWorld> {
-  const w = await sharedWorld(tx);
-  await tx`update public.schedule_rules set subscription_id = null where id = ${w.rule}`;
-  await longAgo(tx, w);
-  await place(tx, w, { scope: 'remaining' });
-  return w;
-}
 const stopIt = (tx: Tx, w: SharedWorld) => refusalOf(tx, (sp) => stopCourse(sp, w, 'added'));
 
 test.describe('two students on a weekly rule without a package', () => {

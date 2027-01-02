@@ -2,7 +2,6 @@ import { randomUUID } from 'node:crypto';
 import type { Tx } from '../../core/rls';
 import { resume, start } from '../../finance/course-pause';
 import { stop } from '../course-stop';
-import { outcome } from '../teacher-clash';
 import { moment, teacherRow } from '../lesson-rows';
 import { onLessons, place } from './lesson-places';
 import type { PlaceAsk, SharedWorld } from './lesson-places.types';
@@ -42,32 +41,6 @@ export async function cancelLesson(tx: Tx, w: SharedWorld, lesson: string): Prom
   const change = { id: lesson, from_status: 'scheduled', to_status: 'cancelled_by_admin' };
   const p = { actor: w.actor, changes: [{ ...change, chargeable: false }] };
   await tx`select public.apply_lesson_changes(${tx.json(p)})`;
-}
-
-interface Rest {
-  lessons: readonly string[];
-  take: 'move' | 'cancel';
-}
-
-/** «This lesson and all after it», moved or cancelled from a lesson, as the api writes it. */
-export async function takeRest(tx: Tx, w: SharedWorld, rest: Rest): Promise<string> {
-  const to = { move: 'rescheduled', cancel: 'cancelled_by_admin' }[rest.take];
-  const changes = rest.lessons.map((id) => ({
-    ...{ id, from_status: 'scheduled', to_status: to, chargeable: false },
-  }));
-  const ends = (await moment(tx, '6 days')).slice(0, 10);
-  const p = {
-    ...{ actor: w.actor, changes },
-    end_rule: { id: w.rule, ends_on: ends, take: rest.take },
-  };
-  return outcome(tx, (sp) => sp`select public.apply_lesson_changes(${sp.json(p)})`);
-}
-
-/** The rows are older than what this transaction writes next, as they are in life. */
-export async function longAgo(tx: Tx, w: SharedWorld): Promise<void> {
-  await tx`update public.lessons set created_at = now() - interval '2 days' where rule_id = ${w.rule}`;
-  await tx`update public.schedule_rule_students set created_at = now() - interval '2 days'
-    where rule_id = ${w.rule}`;
 }
 
 /** The statuses of the three lessons, in their order. */

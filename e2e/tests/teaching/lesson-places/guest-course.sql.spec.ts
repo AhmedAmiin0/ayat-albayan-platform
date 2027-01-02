@@ -108,9 +108,12 @@ test.describe('the added student has a place on the lessons of another', () => {
       const w = await sharedWorld(tx);
       await place(tx, w, { scope: 'remaining' });
       const pause = await pauseCourse(tx, w, 'added');
-      expect((await refusalOf(tx, (sp) => stopCourse(sp, w, 'first'))).code).toBe(SHARED);
+      const paused = { code: SHARED, detail: { student_id: w.added, starts_at: null } };
+      expect(await refusalOf(tx, (sp) => stopCourse(sp, w, 'first'))).toEqual(paused);
+      expect(await stopIt(tx, w)).toEqual(paused);
       expect((await refusedPlace(tx, w, leaveRest())).code).toBe('course_paused');
       await resumeCourse(tx, w, pause);
+      expect((await stopIt(tx, w)).detail.starts_at).not.toBeNull();
       await place(tx, w, leaveRest());
       expect((await refusalOf(tx, (sp) => stopCourse(sp, w, 'first'))).code).toBe('ok');
     });

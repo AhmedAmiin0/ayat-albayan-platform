@@ -2,12 +2,19 @@ import { expect, test } from '@playwright/test';
 import { rolledBack } from '../../../support/core/rls';
 import {
   cancelLesson,
+  groupWorld,
   guestAlone,
   leave,
   leaveRest,
   onLessons,
+  pauseCourse,
   place,
+  refusalOf,
+  resumeCourse,
+  sameFamily,
+  sendRest,
   sharedWorld,
+  startOf,
   statusesOf,
   takeRest,
 } from '../../../support/teaching/lesson-places';
@@ -76,11 +83,49 @@ test.describe('moving or cancelling a lesson and all after it', () => {
     });
   });
 
-  test('a group without a package is cancelled together, also when one misses a lesson', async () => {
+  test('two families without a package: a cancel names the one who joined later', async () => {
     await rolledBack(async (tx) => {
-      const w = await sharedWorld(tx);
-      await tx`update public.schedule_rules set subscription_id = null where id = ${w.rule}`;
-      await place(tx, w, { scope: 'remaining' });
+      const w = await groupWorld(tx);
+      const all = { lessons: w.lessons, take: 'cancel' as const };
+      const refused = await refusalOf(tx, (sp) => sendRest(sp, w, all));
+      expect(refused).toMatchObject({
+        code: 'course_unattributed',
+        detail: { student_id: w.added },
+      });
+      expect(Date.parse(refused.detail.starts_at ?? '')).toBe(await startOf(tx, w.lessons[0]));
+      expect(await statusesOf(tx, w)).toEqual(OPEN);
+      await place(tx, w, leaveRest());
+      expect(await takeRest(tx, w, all)).toBe('ok');
+      expect(await statusesOf(tx, w)).not.toContain('scheduled');
+    });
+  });
+
+  test('two families on the lessons, one of them no longer on the rule: refused', async () => {
+    await rolledBack(async (tx) => {
+      const w = await groupWorld(tx);
+      await tx`delete from public.schedule_rule_students
+        where rule_id = ${w.rule} and student_id = ${w.added}`;
+      expect(await takeRest(tx, w, { lessons: w.lessons, take: 'cancel' })).toBe(SHARED);
+    });
+  });
+
+  test('the one to take off is paused: no lesson to open, resumed first', async () => {
+    await rolledBack(async (tx) => {
+      const w = await groupWorld(tx);
+      const all = { lessons: w.lessons, take: 'cancel' as const };
+      const pause = await pauseCourse(tx, w, 'added');
+      const paused = { student_id: w.added, starts_at: null };
+      expect((await refusalOf(tx, (sp) => sendRest(sp, w, all))).detail).toEqual(paused);
+      await resumeCourse(tx, w, pause);
+      await place(tx, w, leaveRest());
+      expect(await takeRest(tx, w, all)).toBe('ok');
+    });
+  });
+
+  test('brothers and sisters without a package are cancelled together', async () => {
+    await rolledBack(async (tx) => {
+      const w = await groupWorld(tx);
+      await sameFamily(tx, w);
       await place(tx, w, leave({ lesson: w.lessons[1] }));
       expect(await takeRest(tx, w, { lessons: w.lessons, take: 'cancel' })).toBe('ok');
     });
