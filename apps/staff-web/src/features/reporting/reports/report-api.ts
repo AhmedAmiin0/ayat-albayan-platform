@@ -7,7 +7,9 @@ import type {
   SignedDownload,
   SubmitBody,
 } from '@ab/shared';
+import type { QueryKey } from '@tanstack/react-query';
 import { createContext, use } from 'react';
+import { reportKeys } from '@/features/reporting/keys';
 import {
   attachmentUrl,
   removeAttachment,
@@ -41,6 +43,8 @@ export interface ReportApi {
   submitReport: Call<SubmitBody>;
   saveDraftV2: Call<ReportV2DraftBody>;
   submitReportV2: Call<ReportV2SubmitBody>;
+  /** The cached form these reports were read with. */
+  formKey: (lessonId: string) => QueryKey;
   /** A failed call in the form's words. */
   errorText: (error: unknown) => string;
   /** Whether the form shows attachments, the signed link included. */
@@ -53,6 +57,7 @@ const SESSION_REPORT_API: ReportApi = {
   submitReport,
   saveDraftV2,
   submitReportV2,
+  formKey: reportKeys.form,
   errorText: reportErrorText,
   attachments: true,
   files: { upload: uploadAttachment, remove: removeAttachment, url: attachmentUrl },

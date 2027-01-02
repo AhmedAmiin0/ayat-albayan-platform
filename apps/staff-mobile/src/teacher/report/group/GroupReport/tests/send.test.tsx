@@ -26,9 +26,9 @@ const answer = (label: string) =>
     const buttons: AlertButton[] = ask.mock.calls.at(-1)?.[2] ?? [];
     buttons.find((b) => b.text === label)?.onPress?.();
   });
-async function sendShown() {
+async function sendShown(name: string) {
   await fillShown();
-  await fireEvent.press(screen.getByText(t.reports.submit));
+  await fireEvent.press(screen.getByText(g.send.replace('{name}', name)));
 }
 
 beforeEach(() => {
@@ -40,8 +40,8 @@ beforeEach(() => {
 test('first sent: says for whom and who is left; the next form opens by itself with the focus', async () => {
   serveForm(mockApi, withSibling(formResponse()));
   await openForm();
-  await sendShown();
-  expect(await screen.findByText('أُرسل تقرير يوسف أحمد. لم يُرسل بعد تقرير: آية.')).toBeTruthy();
+  await sendShown('يوسف أحمد');
+  expect(await screen.findByText(/^تم استلام تقرير يوسف أحمد.* بقي تقرير آية\.$/)).toBeTruthy();
   expect(shown('آية')).toBeTruthy();
   expect(shown('يوسف أحمد')).toBeNull();
   expect(focus).toHaveBeenCalledTimes(1);
@@ -51,8 +51,8 @@ test('first sent: says for whom and who is left; the next form opens by itself w
 test('last sent: says the reports of all students are sent', async () => {
   serveForm(mockApi, withSibling(formResponse(SENT)));
   await openForm();
-  await sendShown();
-  expect(await screen.findByText(g.allSent)).toBeTruthy();
+  await sendShown('آية');
+  expect(await screen.findByText(new RegExp(g.allSent))).toBeTruthy();
   expect(screen.getByText('أُرسل 2 من 2')).toBeTruthy();
   expect(posts()).toEqual(['/reports/r-2/submit']);
 });
@@ -62,8 +62,8 @@ test('leaving after one of two: asks who is missing; «write it now» stays on t
   const app = await openForm('s-1');
   await back();
   expect(ask).toHaveBeenCalledTimes(1);
-  expect(ask.mock.calls[0]?.slice(0, 2)).toEqual([g.leave.title, 'لم يُرسل بعد تقرير: آية.']);
-  await answer(g.leave.stay);
+  expect(ask.mock.calls[0]?.slice(0, 2)).toEqual([g.leave.title.one, 'لم يُرسل بعد تقرير آية.']);
+  await answer(g.leave.stay.one);
   expect(app.pathname()).toBe('/teacher/reports/l-1');
   expect(shown('آية')).toBeTruthy();
 });

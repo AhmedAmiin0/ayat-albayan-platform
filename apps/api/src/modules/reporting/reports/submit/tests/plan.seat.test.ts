@@ -5,6 +5,7 @@ import {
   AFTER,
   FULL_GRADES,
   LESSON_ID,
+  lessonRow,
   reportRow,
   STARTS_AT,
 } from '@/modules/reporting/reports/tests/reports.fakes';
@@ -17,6 +18,7 @@ const lesson = (over: Partial<SubmitPlanInput['lesson']> = {}): SubmitPlanInput[
   id: LESSON_ID,
   status: 'scheduled',
   starts_at: STARTS_AT,
+  lesson_students: lessonRow().lesson_students,
   rule: { counted_on: 'seat' },
   ...over,
 });

@@ -83,6 +83,11 @@ test.describe('meetings', () => {
     const family = await seedFamily(`أم ${name}`, [name]);
     const studentId = family.studentIds[0] ?? '';
     const lessonId = await seedLesson({ teacherId, studentId, startsAt: inAnHour(), minutes: 30 });
+    // The link reads the lessons of its own student only: another family's runs now, its room open.
+    const other = await seedFamily(`أم أخرى ${name}`, [`أخرى${tag()}`]);
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60_000);
+    const running = await seedLesson({ teacherId, studentId: other.studentIds[0] ?? '', startsAt: fiveMinutesAgo, minutes: 30 });
+    await withSql((sql) => sql`update public.lessons set room_opened_at = now() where id = ${running}`);
     const admin = await asRole('admin');
     await admin.goto(`/admin/students/${studentId}`);
     await admin.getByRole('button', { name: ar.studentLink.create }).click();

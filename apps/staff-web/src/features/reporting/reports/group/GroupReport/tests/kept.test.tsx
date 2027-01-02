@@ -67,6 +67,6 @@ describe('changing the student loses nothing', () => {
     go('آية');
     go('سهيلة');
     expect(homework().value).toBe('تصحيح');
-    expect(screen.getByRole('button', { name: t.reports.resubmit })).toBeTruthy();
+    expect(screen.getByRole('button', { name: t.reports.group.resend.replace('{name}', 'سهيلة') })).toBeTruthy();
   });
 });
