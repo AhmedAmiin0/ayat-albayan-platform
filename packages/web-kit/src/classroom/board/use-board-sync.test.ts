@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { renderHook } from '@testing-library/react';
-import { decodeBoard, EMPTY_BOARD, type BoardState } from '@ab/client-core/board';
+import { decodeBoard, EMPTY_BOARD, type BoardState, type Drawer } from '@ab/client-core/board';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type {
   DataSendOptions,
@@ -11,13 +11,13 @@ import { useBoardSync } from './use-board-sync';
 
 afterEach(() => vi.useRealTimers());
 
-function fakeRoom() {
+function fakeRoom(here: Drawer[] = []) {
   let presence: (e: RoomPresence) => void = () => undefined;
   const sendData = vi.fn(async (_bytes: Uint8Array, _opts: DataSendOptions) => undefined);
   const room = {
     sendData,
     onData: () => () => undefined,
-    participants: () => [],
+    participants: () => here,
     onPresence: (l: (e: RoomPresence) => void) => {
       presence = l;
       return () => undefined;
@@ -84,5 +84,44 @@ describe('useBoardSync: a board opened while the room is still connecting', () =
     send({ t: 'clear' });
     to('connected');
     expect(sent().map(([t]) => t)).toEqual(['open', 'sync-request', 'clear']);
+  });
+});
+
+describe('useBoardSync: a board changed before the others know of this newcomer', () => {
+  const me = { identity: 't', role: 'teacher' as const };
+  const family: Drawer = { identity: 'g', role: 'guardian' };
+
+  function inRoom(pressedWhile: RoomStatus) {
+    vi.useFakeTimers();
+    const { room, sendData } = fakeRoom([family]);
+    const state = { current: open };
+    const { result, rerender, unmount } = renderHook(
+      ({ status }: { status: RoomStatus }) =>
+        useBoardSync({ room, status, me, state, dispatch: vi.fn() }),
+      { initialProps: { status: pressedWhile } },
+    );
+    result.current({ t: 'open', open: true });
+    rerender({ status: 'connected' });
+    const toFamily = () => sendData.mock.calls.filter(([, { to }]) => to?.includes('g'));
+    return { toFamily, unmount };
+  }
+
+  it.each<RoomStatus>(['connecting', 'connected'])(
+    'opened while %s: those who were there first get it again within a second',
+    (status) => {
+      const { toFamily } = inRoom(status);
+      expect(toFamily()).toEqual([]);
+      vi.advanceTimersByTime(1000);
+      expect(toFamily().map(([bytes]) => decodeBoard(bytes))).toEqual([
+        expect.objectContaining({ t: 'sync', open: true }),
+      ]);
+    },
+  );
+
+  it('is not sent again once this viewer has left', () => {
+    const { toFamily, unmount } = inRoom('connected');
+    unmount();
+    vi.advanceTimersByTime(20_000);
+    expect(toFamily()).toEqual([]);
   });
 });

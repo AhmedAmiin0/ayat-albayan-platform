@@ -9,6 +9,7 @@ import {
   type Drawer,
 } from '../model';
 import type { BoardGreeter, BoardPresence } from './board-room.port';
+import { earlyBoard } from './early-board';
 
 interface GreeterPorts {
   me: Drawer;
@@ -29,8 +30,10 @@ export function boardGreeter({ me, board, send }: GreeterPorts): BoardGreeter {
   const due = new Map<string, Repeats>();
   const holds = (): boolean =>
     canManageBoard(me.role) && shouldAnswerSync(board(), me.role) && firstOf(staff) === me.identity;
+  const show = (identity: string) => syncMessages(board()).forEach((msg) => send(msg, [identity]));
+  const early = earlyBoard({ me, show });
   const welcome = (identity: string) => {
-    if (holds()) syncMessages(board()).forEach((msg) => send(msg, [identity]));
+    if (holds()) show(identity);
   };
   const forget = (identity: string) => {
     due.get(identity)?.stop();
@@ -40,7 +43,10 @@ export function boardGreeter({ me, board, send }: GreeterPorts): BoardGreeter {
     if (canManageBoard(who.role)) staff.add(who.identity);
   };
   const PRESENCE: Readonly<Record<BoardPresence['t'], (who: Drawer) => void>> = {
-    here: seen,
+    here: (who) => {
+      seen(who);
+      early.here(who.identity);
+    },
     joined: (who) => {
       seen(who);
       forget(who.identity);
@@ -51,11 +57,16 @@ export function boardGreeter({ me, board, send }: GreeterPorts): BoardGreeter {
     },
     left: ({ identity }) => {
       staff.delete(identity);
+      early.left(identity);
       forget(identity);
     },
   };
   return {
     hear: (event) => PRESENCE[event.t](event.who),
-    stop: () => [...due.keys()].forEach(forget),
+    said: early.said,
+    stop: () => {
+      early.stop();
+      [...due.keys()].forEach(forget);
+    },
   };
 }

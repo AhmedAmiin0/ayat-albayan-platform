@@ -12,8 +12,8 @@ const ASK_GAP_MS = 3000;
 
 type Timer = ReturnType<typeof setTimeout>;
 
-/** Runs `run` after each of REPEAT_AFTER_MS; arming again starts the round over. */
-export function repeater(run: () => void): Repeats {
+/** Runs `run` after each of `after`; arming again starts the round over. */
+export function repeater(run: () => void, after = REPEAT_AFTER_MS): Repeats {
   let timers: Timer[] = [];
   const stop = () => {
     timers.forEach(clearTimeout);
@@ -21,7 +21,7 @@ export function repeater(run: () => void): Repeats {
   };
   const arm = () => {
     stop();
-    timers = REPEAT_AFTER_MS.map((ms) => setTimeout(run, ms));
+    timers = after.map((ms) => setTimeout(run, ms));
   };
   return { arm, stop };
 }

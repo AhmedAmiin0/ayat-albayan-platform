@@ -41,7 +41,10 @@ export function connectBoard(board: BoardStore, transport: BoardTransport): () =
     send: (msg, to) => board.send(msg, to),
   });
   const offs = [
-    board.onSend((msg, to) => transport.send(encodeBoard(msg), to)),
+    board.onSend((msg, to) => {
+      transport.send(encodeBoard(msg), to);
+      greet.said(msg, to);
+    }),
     transport.listen((packet) => hear(board, packet)),
     transport.presence(greet.hear),
     greet.stop,
