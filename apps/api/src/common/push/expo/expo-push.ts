@@ -36,9 +36,9 @@ export interface ExpoMessage {
   data: Record<string, string>;
   sound?: 'default';
   channelId?: string;
-  /** A message push (wakesInbox): FCM high priority, so Android delivers it now, even in Doze. */
+  /** FCM high priority: Android delivers it now, even in Doze (wakesInbox, urgent kinds). */
   priority?: 'high';
-  /** …and a background wake-up (iOS content-available; the app's task syncs its store). */
+  /** A background wake-up too (iOS content-available; the app's task syncs its store). */
   _contentAvailable?: true;
   /** The attend and decline buttons the apps register (docs/76 §5). */
   categoryId?: string;
