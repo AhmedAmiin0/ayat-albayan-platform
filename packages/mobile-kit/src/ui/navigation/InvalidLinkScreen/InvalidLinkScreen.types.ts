@@ -8,9 +8,11 @@ export interface InvalidLinkScreenProps {
   onHome: () => void;
   /**
    * Why the app cannot show it; `gone` (unknown, expired, malformed) by default, `notOpened` for a
-   * good link whose page did not open.
+   * good link whose page did not open, `lessonNotOpened` when no answer came for a lesson's.
    */
   reason?: InvalidLinkReason;
+  /** Given, trying again in the app is the first way on, above the browser. */
+  onRetry?: (() => void) | undefined;
   /** Given, a sign-out button lets the reader sign in with the account the link is for. */
   onSignOut?: () => void;
 }
@@ -22,5 +24,6 @@ export interface InvalidLinkScreenView {
   openInBrowser: () => void;
   /** The last press opened no browser, in words. */
   problem: string | null;
+  retry: (() => void) | undefined;
   signOut: (() => void) | undefined;
 }

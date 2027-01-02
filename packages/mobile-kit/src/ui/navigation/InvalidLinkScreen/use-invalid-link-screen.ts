@@ -11,11 +11,13 @@ const BODY = z.record(invalidLinkReasonSchema, z.string()).readonly().decode({
   gone: t.appLinks.invalidBody,
   wrongAccount: t.appLinks.wrongAccountBody,
   notOpened: t.appLinks.notOpenedBody,
+  lessonNotOpened: t.appLinks.lessonNotOpenedBody,
 });
 
 export function useInvalidLinkScreen({
   url,
   reason = 'gone',
+  onRetry,
   onSignOut,
 }: InvalidLinkScreenProps): InvalidLinkScreenView {
   const { color } = useTheme();
@@ -33,6 +35,7 @@ export function useInvalidLinkScreen({
     body: BODY[reason],
     openInBrowser,
     problem: failed ? t.appLinks.browserFailed : null,
+    retry: onRetry,
     signOut: onSignOut,
   };
 }
