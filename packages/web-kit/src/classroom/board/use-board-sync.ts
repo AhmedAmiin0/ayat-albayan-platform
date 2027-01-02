@@ -42,12 +42,19 @@ function useBoardGreet({ room, status, me, state, send }: GreetOptions): void {
 
 /**
  * The board on the data channel (topic `board`, reliable): incoming messages go to the reducer,
- * a sync-request is answered to the asker only, and on connecting we ask once ourselves.
+ * a sync-request is answered to the asker only, and on connecting we ask once ourselves. LiveKit
+ * refuses what is sent before the first connection, and a guardian cannot ask for it later, so
+ * that waits and goes out first.
  */
 export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOptions): BoardSend {
   const { sendData, onData } = room;
+  const asked = useRef(false);
+  const early = useRef<Parameters<BoardSend>[]>([]);
   const send = useCallback<BoardSend>(
-    (msg, to) => sendData(encodeBoard(msg), { topic: BOARD_TOPIC, ...(to && { to }) }),
+    (msg, to) => {
+      if (asked.current) sendData(encodeBoard(msg), { topic: BOARD_TOPIC, ...(to && { to }) });
+      else early.current.push([msg, to]);
+    },
     [sendData],
   );
   const role = me.role;
@@ -68,10 +75,10 @@ export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOpt
 
   useBoardGreet({ room, status, me, state, send });
 
-  const asked = useRef(false);
   useEffect(() => {
     if (status !== 'connected' || asked.current) return;
     asked.current = true;
+    early.current.splice(0).forEach((held) => send(...held));
     send({ t: 'sync-request' });
   }, [status, send]);
 
