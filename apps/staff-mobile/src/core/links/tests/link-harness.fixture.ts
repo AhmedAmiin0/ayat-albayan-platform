@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { UserRole } from '@ab/catalog';
+import { focusManager } from '@tanstack/react-query';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { queryClient, pathKey } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -89,10 +90,20 @@ export async function openLink(gate: 'out' | UserRole, url: string) {
   };
 }
 
+/** The app leaves the front and returns, as when the same link is pressed again in WhatsApp. */
+export async function pressAgain(): Promise<void> {
+  await act(async () => focusManager.setFocused(false));
+  await act(async () => focusManager.setFocused(true));
+}
+
+/** The clock moves on with the app in front; timers that fall due on the way fire. */
+export const pass = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms));
+
 export async function resetLinks(): Promise<void> {
   jest.clearAllMocks();
   mockApi.clear();
   queryClient.clear();
+  focusManager.setFocused(undefined);
   await AsyncStorage.clear();
   mockNative.module = {};
   mockAnswers.settings = {};
@@ -103,4 +114,6 @@ export async function resetLinks(): Promise<void> {
 
 export const joinReads = () =>
   mockApi.reads().filter((read) => read.path.startsWith('/teacher/join-links/'));
+export const roomJoins = () =>
+  mockApi.writes().filter((write) => write.path === `/lessons/${LESSON}/room/join`);
 export const invalid = () => screen.findByTestId('invalid-link-screen');

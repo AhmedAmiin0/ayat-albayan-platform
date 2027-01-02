@@ -19,8 +19,9 @@ export function useMeetingJoinLink({ token }: MeetingJoinLinkProps): MeetingJoin
     ...meetingByLinkQueryOptions(call, token),
     enabled: !NOBODY.has(gate),
   });
-  const refused = useEnterRoom('meeting', meeting.data?.id ?? null);
-  const onWeb = gate === 'out' || meeting.isError || refused;
+  const { data, dataUpdatedAt: answeredAt } = meeting;
+  const { error } = useEnterRoom({ kind: 'meeting', id: data?.id ?? null, answeredAt });
+  const onWeb = gate === 'out' || meeting.isError || error !== null;
   const failedUrl = useOpenExternal(onWeb ? meetingPageUrl(token) : null, gate);
   return { failedUrl, goHome: goHomeFrom(gate) };
 }

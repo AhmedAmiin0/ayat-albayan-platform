@@ -89,6 +89,15 @@ test('from a link screen with the setting off: the landing beneath the browser',
   expect(Linking.openURL).toHaveBeenCalledWith(`https://app.ayatalbayan.com/classroom/${ID}`);
 });
 
+test('the reader left the link’s screen before the join answered: nothing opens', async () => {
+  const gone = { beneath: '/teacher/today', here: () => false } as const;
+  expect(await openRoom(meeting, true, gone)).toBe(false);
+  expect([mockReplace, mockPush].map((f) => f.mock.calls.length)).toEqual([0, 0]);
+  expect(Linking.openURL).not.toHaveBeenCalled();
+  expect(await openRoom(meeting, true, { ...gone, here: () => true })).toBe(true);
+  expect(mockPush).toHaveBeenCalledWith(`/room/meeting/${ID}`);
+});
+
 test('a refusal throws before anything opens', async () => {
   mockApi.onWrite(() => Promise.reject(new ApiError(409, { code: 'meeting_ended' })));
   await expect(openRoom(meeting, true, { beneath: '/teacher/today' })).rejects.toBeInstanceOf(

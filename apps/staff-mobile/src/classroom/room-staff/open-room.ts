@@ -25,6 +25,14 @@ interface OpenOptions extends RoomEntry {
    * it once the join succeeds, so the room's back and the browser's return land there.
    */
   beneath?: Href;
+  /** Asked once the join answered: nothing opens for a reader who left the pressed screen. */
+  here?: () => boolean;
+}
+
+/** `answer` is null for a lesson ended for everyone that may still reopen. */
+interface Joined {
+  target: RoomTarget;
+  answer: RoomJoinResult | null;
 }
 
 const afterSheet = (): Promise<void> => new Promise((r) => setTimeout(r, SHEET_CLOSE_MS));
@@ -34,8 +42,7 @@ const joinOrEnded = (target: RoomTarget): Promise<RoomJoinResult | null> =>
   unlessReopenable(sendJoin(target));
 
 /** Falls back to the browser when LiveKit is missing, never a room screen that cannot start. */
-async function enter(target: RoomTarget, inApp: boolean, options: OpenOptions) {
-  const answer = await joinOrEnded(target);
+async function show({ target, answer }: Joined, inApp: boolean, options: OpenOptions) {
   if (options.beneath !== undefined) router.replace(options.beneath);
   if (roomMode(inApp, (await liveKitNative()) !== null) === 'browser') {
     await Linking.openURL(roomWebUrl(target));
@@ -49,8 +56,21 @@ async function enter(target: RoomTarget, inApp: boolean, options: OpenOptions) {
   router.push(roomRoute(target, options));
 }
 
-/** In a room already (the chat banner over it), back to it: no second join, no second room. */
-export async function openRoom(target: RoomTarget, inApp: boolean, options: OpenOptions = {}) {
-  if (backToRunningRoom()) return;
-  await enter(target, inApp, options);
+const stays = (): boolean => true;
+
+/**
+ * In a room already (the chat banner over it), back to it: no second join, no second room. False
+ * when nothing opened because the reader left first (`here`).
+ */
+export async function openRoom(
+  target: RoomTarget,
+  inApp: boolean,
+  options: OpenOptions = {},
+): Promise<boolean> {
+  if (backToRunningRoom()) return true;
+  const { here = stays } = options;
+  const answer = await joinOrEnded(target);
+  if (!here()) return false;
+  await show({ target, answer }, inApp, options);
+  return true;
 }

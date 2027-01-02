@@ -3,9 +3,9 @@ import {
   joinReads,
   LESSON,
   mockAnswers,
-  mockApi,
   openLink,
   resetLinks,
+  roomJoins,
   TOKEN,
 } from './link-harness.fixture';
 import { ApiError, teacherJoinKeys } from '@ab/client-core';
@@ -16,7 +16,6 @@ import { Linking } from 'react-native';
 import { queryClient, t } from '@ab/mobile-kit';
 
 const CLASSROOM = { where: 'classroom', lesson_id: LESSON, url: null };
-const roomJoins = () => mockApi.writes().filter((w) => w.path === `/lessons/${LESSON}/room/join`);
 
 beforeEach(async () => {
   await resetLinks();

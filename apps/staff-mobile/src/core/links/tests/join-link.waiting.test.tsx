@@ -1,0 +1,83 @@
+import {
+  joinReads,
+  LESSON,
+  mockAnswers,
+  openLink,
+  pass,
+  pressAgain,
+  resetLinks,
+  roomJoins,
+  TOKEN,
+} from './link-harness.fixture';
+import { currentServerNow } from '@ab/client-core';
+import { act, screen } from 'expo-router/testing-library';
+import { router as nav } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
+
+// docs/72 Part 6: a lesson's link pressed before its room opens, kept on screen until it does.
+
+const MINUTE = 60_000;
+const LINK = `/link/join/${TOKEN}`;
+const ROOM = `room lesson ${LESSON}`;
+const classroom = { where: 'classroom', lesson_id: LESSON, url: null };
+/** The room opens this long after the press. */
+const opensIn = (ms: number) => {
+  const opens = currentServerNow().getTime() + ms;
+  const page = `https://app.ayatalbayan.com/classroom/${LESSON}`;
+  const opens_at = new Date(opens).toISOString();
+  const early = { where: 'external', lesson_id: LESSON, url: page, opens_at };
+  mockAnswers.join = () => (currentServerNow().getTime() < opens ? early : classroom);
+};
+const notOpen = () => screen.findByText(/^لم تُفتح الحلقة بعد/);
+const aboveIt = async () => {
+  await act(async () => nav.push('/teacher/today/report/1'));
+  expect(await screen.findByText('report-form 1')).toBeTruthy();
+};
+
+beforeEach(async () => {
+  jest.useFakeTimers();
+  await resetLinks();
+});
+
+test('waiting on the screen: let in by itself once the room opens, by one join', async () => {
+  opensIn(MINUTE);
+  const router = await openLink('teacher', LINK);
+  expect(await notOpen()).toBeTruthy();
+  await pass(30_000);
+  expect([joinReads().length, roomJoins().length]).toEqual([1, 0]);
+  await pass(35_000);
+  expect(await screen.findByText(ROOM)).toBeTruthy();
+  expect(router.pathname()).toBe(`/room/lesson/${LESSON}`);
+  expect([joinReads().length, roomJoins().length]).toEqual([2, 1]);
+  expect(openBrowserAsync).not.toHaveBeenCalled();
+});
+
+test('another screen above it: nothing is taken from under the reader, until they return', async () => {
+  opensIn(MINUTE);
+  const router = await openLink('teacher', LINK);
+  await notOpen();
+  await aboveIt();
+  await pass(5 * MINUTE);
+  expect(joinReads()).toHaveLength(1);
+  await pressAgain();
+  expect(roomJoins()).toEqual([]);
+  expect(router.pathname()).toBe('/teacher/today/report/1');
+  await act(async () => nav.back());
+  await pass(6_000);
+  expect(await screen.findByText(ROOM)).toBeTruthy();
+  expect(roomJoins()).toHaveLength(1);
+});
+
+test('pressed a second time above the first: one join, and back from the room is the landing', async () => {
+  opensIn(MINUTE);
+  const router = await openLink('teacher', LINK);
+  await notOpen();
+  await aboveIt();
+  await pass(5 * MINUTE);
+  await act(async () => nav.push(LINK));
+  expect(await screen.findByText(ROOM)).toBeTruthy();
+  await pass(MINUTE);
+  expect(roomJoins()).toHaveLength(1);
+  await act(async () => nav.back());
+  expect(router.pathname()).toBe('/teacher/today');
+});
