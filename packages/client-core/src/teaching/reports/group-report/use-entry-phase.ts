@@ -2,7 +2,8 @@ import type { Program } from '@ab/catalog';
 import { draftBody, reportDraftSchema, type FormValues, type ReportView } from '@ab/shared';
 import { reportEntryValues } from '../entry-values';
 import { unsentEdit } from './form-phase';
-import { sameBody, useHeldText, type HeldForm, type HeldState } from './held';
+import { sameBody, type HeldForm, type HeldState } from './held-text';
+import { useHeldText } from './use-held-text';
 
 interface EntryPhase extends Pick<
   HeldForm,

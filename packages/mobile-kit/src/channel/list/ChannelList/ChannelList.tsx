@@ -12,12 +12,11 @@ import { useChannelList } from './use-channel-list';
 
 /** Inverted to open on the newest; `now` ticks per minute, closing the 15-minute edit window. */
 export function ChannelList({ refs, query, mode, actions, heldId, cards }: ChannelListProps) {
-  const { rows, clock, listRef, lit, jump, answered, ...list } = useChannelList({
+  const { rows, clock, listRef, lit, jump, answered, floating, newest, ...list } = useChannelList({
     refs,
     query,
     mode,
   });
-  const { floating, newest } = list;
   if (rows.length === 0) {
     return (
       <View style={{ flex: 1 }}>

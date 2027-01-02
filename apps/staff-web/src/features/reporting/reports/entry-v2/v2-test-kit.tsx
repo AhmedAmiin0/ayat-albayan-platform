@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { Mock } from 'vitest';
 import { formResponse, reportView } from '@/features/reporting/reports/report-fixture';
-import { InRouter } from '@/features/reporting/reports/report-form-kit';
+import { inRouter } from '@/features/reporting/reports/report-form-kit';
 import { ReportFormPage } from '@/features/reporting/reports/ReportFormPage';
 
 // Test-only helpers for the new form (form_version 2): one Quran student with a 4-lesson package.
@@ -46,9 +46,7 @@ export async function openV2(opts: {
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <InRouter>
-        <ReportFormPage lessonId="l-1" role={opts.role ?? 'teacher'} />
-      </InRouter>
+      {inRouter(<ReportFormPage lessonId="l-1" role={opts.role ?? 'teacher'} />)}
     </QueryClientProvider>,
   );
   return screen.findByRole('article');

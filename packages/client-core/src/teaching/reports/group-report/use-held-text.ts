@@ -1,10 +1,9 @@
 import type { ReportView } from '@ab/shared';
-import { useUnsentMark } from '../../../report-draft';
-import type { FormSends } from '../group-report.types';
-import { heldText, newerCopy } from './held-text';
-import type { HeldFacts, HeldForm, HeldState } from './held-text.types';
-import { sendPhase, sendRefused } from '../send-outcome';
-import { useTellPhase } from '../student-form-port';
+import { useUnsentMark } from '../../report-draft';
+import type { FormSends } from './group-report.types';
+import { heldText, newerCopy, type HeldFacts, type HeldForm, type HeldState } from './held-text';
+import { sendPhase, sendRefused } from './send-outcome';
+import { useTellPhase } from './student-form-port';
 
 interface Words extends Pick<HeldFacts, 'changed' | 'tried' | 'unsent'> {
   /** A refusal leaves words behind: a first send always does, a correction once it was typed. */

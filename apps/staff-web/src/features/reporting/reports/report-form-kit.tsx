@@ -8,16 +8,16 @@ import {
   RouterContextProvider,
 } from '@tanstack/react-router';
 import { fireEvent, render, screen, within } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import type { ReactElement } from 'react';
 import type { Mock } from 'vitest';
 import { t } from '@ab/web-kit';
 import { FULL_GRADES } from './report-fixture';
 import { ReportFormPage } from './ReportFormPage';
 
 /** The form asks before leaving, so it stands inside a router. */
-export function InRouter({ children }: { children: ReactNode }) {
+export function inRouter(page: ReactElement): ReactElement {
   const router = createRouter({ routeTree: createRootRoute(), history: createMemoryHistory() });
-  return <RouterContextProvider router={router}>{children}</RouterContextProvider>;
+  return <RouterContextProvider router={router}>{page}</RouterContextProvider>;
 }
 
 /** The teacher's form for lesson l-1; `apiFetch` (the test's mock) answers the form GET. */
@@ -28,9 +28,7 @@ export function renderReportForm(apiFetch: Mock, form: ReportFormResponse) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <InRouter>
-        <ReportFormPage lessonId="l-1" role="teacher" />
-      </InRouter>
+      {inRouter(<ReportFormPage lessonId="l-1" role="teacher" />)}
     </QueryClientProvider>,
   );
   return client;

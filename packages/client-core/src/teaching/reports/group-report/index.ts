@@ -9,7 +9,8 @@ export type {
 } from './words';
 export type { StepLines } from './words';
 export { unsentEdit } from './form-phase';
-export { sameBody, useHeldText, type HeldState } from './held';
+export { sameBody, type HeldState } from './held-text';
+export { useHeldText } from './use-held-text';
 export { missingReports, missingReportWords, reportStudentId } from './words';
 export { namesLine } from './words';
 export { StudentFormContext, useStudentForm } from './student-form-port';
