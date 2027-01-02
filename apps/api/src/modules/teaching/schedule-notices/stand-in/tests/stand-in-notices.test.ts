@@ -53,6 +53,12 @@ describe('StandInNotices: a stand-in at the same hour (docs/83 §5.7)', () => {
     expect(pushes.flatMap((p) => p.profileIds).sort()).toEqual(['pG1', 'pG3', 'pS2', 'pT1', 'pT2']);
     expect(words.pG1?.[2]).toContain('حلقة سهيلة ومريم يوم');
     expect(words.pT2?.[2]).toContain('حلقة مع سهيلة ومريم وليلى يوم');
+    const opens = Object.fromEntries(pushes.map((p) => [p.profileIds.join(), p.data]));
+    expect(opens).toMatchObject({
+      pG1: { lessonId: 'L2', studentId: 'S1' },
+      pG3: { lessonId: 'L2', studentId: 'S3' },
+      pT2: { lessonId: 'L2', studentId: 'S1' },
+    });
   });
 
   it('a lesson given back: its own teacher keeps it, and nobody reads «this time only»', async () => {
