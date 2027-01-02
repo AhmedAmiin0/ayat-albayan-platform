@@ -1,0 +1,61 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`the generated MainActivity.kt (snapshot: review any change against docs/72 Part 6) 1`] = `
+"package com.example.app
+
+import android.content.Intent
+
+import android.os.Build
+import android.os.Bundle
+
+import com.facebook.react.ReactActivity
+
+class MainActivity : ReactActivity() {
+  // plugins/pressed-link (docs/72 Part 6)
+  @Volatile private var abTouched = false
+  private val abBeforeReload: () -> Unit = { if (abTouched && abIsLink(intent)) abForgetLink() }
+
+  private fun abIsLink(intent: Intent): Boolean =
+    intent.action == Intent.ACTION_VIEW && intent.data != null
+
+  private fun abForgetLink() {
+    intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setPackage(packageName)
+  }
+
+  private fun abDropOldLink(savedInstanceState: Bundle?) {
+    val fromHistory = (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
+    if (abIsLink(intent) && (savedInstanceState != null || fromHistory)) abForgetLink()
+  }
+
+  private fun abKeepLink(intent: Intent) {
+    if (!abIsLink(intent)) return
+    abTouched = false
+    setIntent(intent)
+  }
+
+  override fun onUserInteraction() {
+    super.onUserInteraction()
+    abTouched = true
+  }
+
+  override fun onDestroy() {
+    reactHost?.removeBeforeDestroyListener(abBeforeReload)
+    super.onDestroy()
+  }
+
+  override fun onNewIntent(intent: Intent) {
+    abKeepLink(intent)
+    super.onNewIntent(intent)
+  }
+
+  override fun onCreate(savedInstanceState: Bundle?) {
+    abDropOldLink(savedInstanceState)
+    setTheme(R.style.AppTheme);
+    super.onCreate(null)
+    reactHost?.addBeforeDestroyListener(abBeforeReload)
+  }
+
+  override fun getMainComponentName(): String = "main"
+}
+"
+`;

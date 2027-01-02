@@ -79,6 +79,7 @@
           "secureWindows": true
         }
       ],
+      "../../packages/mobile-kit/plugins/pressed-link/app.plugin.ts",
       "./plugins/no-audio-capture/app.plugin.ts",
       "./plugins/portrait-optional/app.plugin.ts",
       "expo-router",
