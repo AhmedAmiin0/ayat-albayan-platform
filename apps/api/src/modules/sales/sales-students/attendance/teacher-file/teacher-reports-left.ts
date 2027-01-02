@@ -1,5 +1,9 @@
 import { isClosedLesson } from '@ab/schedule';
-import type { AttendanceTableRow, StudentAttendanceTable } from '@ab/shared';
+import type {
+  AttendanceTableRow,
+  StudentAttendanceTable,
+  TeacherAttendanceTable,
+} from '@ab/shared';
 import type { ReportLeftRow } from '@/modules/sales/sales-students/attendance/student-attendance.rows';
 
 const isDue = (row: AttendanceTableRow): boolean => row.report_sent && !isClosedLesson(row.status);
@@ -12,7 +16,7 @@ export const sentLessonIds = (table: StudentAttendanceTable): string[] =>
 export function withReportsLeft(
   table: StudentAttendanceTable,
   rows: readonly ReportLeftRow[],
-): StudentAttendanceTable {
+): TeacherAttendanceTable {
   const leftOf = (lessonId: string) =>
     rows.flatMap((r) => (r.lesson_id === lessonId && r.student ? [r.student] : []));
   const items = table.items.map((row) => {

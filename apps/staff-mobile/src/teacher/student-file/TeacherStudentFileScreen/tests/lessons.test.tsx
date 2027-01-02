@@ -1,4 +1,4 @@
-import type { AttendanceTableRow, StudentAttendanceTable } from '@ab/shared';
+import type { TeacherLogRow, TeacherAttendanceTable } from '@ab/shared';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { monthOf } from '@/sales/sales';
@@ -58,7 +58,7 @@ test('the month log: outcomes, the cancel and move reasons, the report action pe
   ).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: `/teachers/me/students/${STUDENT_ID}/attendance`,
+    path: `/teachers/me/students/${STUDENT_ID}/attendance?with=reports_left`,
   });
   expect(screen.getByText(before(log.movedFrom))).toBeTruthy();
   expect(screen.getByText(log.moveReason.replace('{reason}', 'مرض المعلمة'))).toBeTruthy();
@@ -90,8 +90,8 @@ test('this report is sent, another student’s is not: the row names who is left
     byPath(async (path: string) => {
       const body = await answers(path);
       if (!path.includes('/attendance')) return body;
-      const log = body as StudentAttendanceTable;
-      const named = (row: AttendanceTableRow) =>
+      const log = body as TeacherAttendanceTable;
+      const named = (row: TeacherLogRow) =>
         row.lesson_id === LESSON.edit ? { ...row, reports_left: left } : row;
       return { ...log, items: log.items.map(named) };
     }),
@@ -106,7 +106,7 @@ test('a month pill reads that month in her zone', async () => {
   await fireEvent.press(await screen.findByRole('tab', { name: monthOf('2026-10') }));
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10`,
+    path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10&with=reports_left`,
   });
 });
 

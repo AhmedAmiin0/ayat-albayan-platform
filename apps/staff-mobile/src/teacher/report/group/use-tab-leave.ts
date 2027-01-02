@@ -8,16 +8,25 @@ interface TabLeave {
   leaveIt: () => void;
 }
 
+interface TabsState {
+  index: number;
+  routes: readonly { key: string; name: string }[];
+}
+
+/** The left tab's name. A screen over the tabs blurs them too: only another tab is a leave. */
+function leftTab(state: TabsState | undefined, tabKey: string | undefined): string | null {
+  const { routes, index } = state ?? { routes: [], index: 0 };
+  const moved = routes[index]?.key !== tabKey;
+  return moved ? (routes.find((r) => r.key === tabKey)?.name ?? null) : null;
+}
+
 /** `onLeave` once the tab that holds this screen gave way to another tab, while `active`. */
 export function useTabLeave(active: boolean, onLeave: (leave: TabLeave) => void): void {
   const tabs = useNavigation().getParent();
   const [settled, setSettled] = useState(false);
   const left = useEffectEvent((tabKey: string | undefined) => {
-    const state = tabs?.getState();
-    const own = state?.routes.find((r) => r.key === tabKey);
-    // A screen over the tabs blurs them too: only another tab on show is a leave.
-    if (!tabs || !own || state?.routes[state.index]?.key === tabKey) return;
-    onLeave({ comeBack: () => tabs.navigate(own.name), leaveIt: () => setSettled(true) });
+    const own = leftTab(tabs?.getState(), tabKey);
+    if (own) onLeave({ comeBack: () => tabs?.navigate(own), leaveIt: () => setSettled(true) });
   });
   const watching = active && !settled;
   useEffect(

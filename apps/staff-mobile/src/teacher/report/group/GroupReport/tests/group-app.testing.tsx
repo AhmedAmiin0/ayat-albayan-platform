@@ -10,7 +10,7 @@ import { ReportFormScreen } from '@/teacher/report/screens/ReportFormScreen';
 
 // Test-only: the form over its list in a real stack, and an api that holds each report apart.
 
-const ME = { id: 't-abrar', display_name_ar: 'أبرار', tz: 'Africa/Cairo', students: [] };
+const ME = { id: 't-abrar', display_name_ar: 'Abrar', tz: 'Africa/Cairo', students: [] };
 
 /** The api's answers; the form's report ids name whose report is written. */
 export function serveForm(api: ReturnType<typeof mockCall>, form: ReportFormResponse) {
@@ -57,6 +57,6 @@ export async function fillShown() {
     await fireEvent.press(radio);
   for (const key of TEXTS) {
     const box = screen.getAllByLabelText(t.reports[key]).find((n) => n.props.multiline);
-    if (box) await fireEvent.changeText(box, 'تم');
+    if (box) await fireEvent.changeText(box, 'done');
   }
 }

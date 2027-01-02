@@ -1,12 +1,12 @@
 import { fillSlots, logReportAction, type LogReportAction } from '@ab/client-core';
-import type { AttendanceTableRow } from '@ab/shared';
+import type { TeacherLogRow } from '@ab/shared';
 import type { ReactNode } from 'react';
 import { reportFormHref, ReportLink, RowWindow } from '@/features/reporting/reports';
 import { t, useNow } from '@ab/web-kit';
 import { LessonDisclosure } from './LessonDisclosure';
 
 type Row = Pick<
-  AttendanceTableRow,
+  TeacherLogRow,
   'lesson_id' | 'status' | 'starts_at' | 'report' | 'report_id' | 'reports_left'
 >;
 type Cell = (row: Row, href: string) => ReactNode;

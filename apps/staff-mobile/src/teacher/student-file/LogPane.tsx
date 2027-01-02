@@ -1,5 +1,5 @@
 import { fillSlots, logReportAction, type LogReportAction } from '@ab/client-core';
-import type { AttendanceTableRow, StudentAttendanceTable } from '@ab/shared';
+import type { AttendanceTableRow, TeacherAttendanceTable, TeacherLogRow } from '@ab/shared';
 import type { ClockCycle } from '@ab/time';
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
@@ -12,7 +12,7 @@ import { AttendanceLogHead, AttendanceLogRow } from '@/sales/sales';
 import { useTeacherAttendance } from '@/teacher/board/teacher-board-api';
 import { UpcomingLessons } from './UpcomingLessons';
 
-const keyOf = (row: AttendanceTableRow) => row.lesson_id;
+const keyOf = (row: TeacherLogRow) => row.lesson_id;
 
 /** The report cell's word for her action on a row (docs/47). */
 const LABEL: Record<LogReportAction, () => string> = {
@@ -21,17 +21,17 @@ const LABEL: Record<LogReportAction, () => string> = {
   write: () => t.teacherBoard.writeReport,
 };
 
-const isLeft = (row: AttendanceTableRow) => (row.reports_left ?? []).length > 0;
+const isLeft = (row: TeacherLogRow) => (row.reports_left ?? []).length > 0;
 
 /** The report cell: who is left once this student's is sent, else her own action here. */
-function reportWord(row: AttendanceTableRow, action: LogReportAction | null): string | null {
+function reportWord(row: TeacherLogRow, action: LogReportAction | null): string | null {
   if (!isLeft(row)) return action && LABEL[action]();
   const names = (row.reports_left ?? []).map((s) => s.name).join(t.common.listSeparator);
   return fillSlots(t.reports.group.left, { names });
 }
 
 interface LogRowProps {
-  row: AttendanceTableRow;
+  row: TeacherLogRow;
   /** Whose file this is. */
   studentId: string;
   index: number;
@@ -57,7 +57,7 @@ function LogRow({ row, studentId, index, at }: LogRowProps) {
 }
 
 interface MonthHeadProps {
-  data: StudentAttendanceTable | undefined;
+  data: TeacherAttendanceTable | undefined;
   month: string | null;
   onMonth: (month: string) => void;
   tz: string;

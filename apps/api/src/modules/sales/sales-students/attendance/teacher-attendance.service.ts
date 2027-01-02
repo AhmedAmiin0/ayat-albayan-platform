@@ -1,4 +1,4 @@
-import type { StudentAttendanceTable } from '@ab/shared';
+import type { TeacherAttendanceTable } from '@ab/shared';
 import { Inject, Injectable } from '@nestjs/common';
 import { ReportsSettings } from '@/modules/reporting/reports';
 import { attendanceWindow, monthIn, toAttendanceTable } from './student-attendance.mapper';
@@ -12,6 +12,8 @@ interface TeacherAttendanceInput {
   studentId: string;
   /** "YYYY-MM" in her zone; absent: the current month. */
   month?: string | undefined;
+  /** The app asked who else of each lesson is still without a report. */
+  reportsLeft?: boolean;
 }
 
 /** docs/46 C5: only her own lessons with the student, in her zone; others never show. */
@@ -23,7 +25,7 @@ export class TeacherAttendanceService {
     @Inject(ReportsSettings) private readonly settings: ReportsSettings,
   ) {}
 
-  async table(input: TeacherAttendanceInput, now = new Date()): Promise<StudentAttendanceTable> {
+  async table(input: TeacherAttendanceInput, now = new Date()): Promise<TeacherAttendanceTable> {
     const { studentId } = input;
     const me = await this.access.owner(input.profileId, studentId, now);
     const month = input.month ?? monthIn(now, me.tz);
@@ -37,6 +39,7 @@ export class TeacherAttendanceService {
     const read = { month, lessons, reports, starts, mine: true, tz: me.tz };
     const minutes = settings.report_teacher_edit_minutes;
     const table = toAttendanceTable({ ...read, reader: 'teacher', minutes }, now);
+    if (!input.reportsLeft) return table;
     return withReportsLeft(table, await this.repo.reportsLeft(studentId, sentLessonIds(table)));
   }
 }

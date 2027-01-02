@@ -69,11 +69,22 @@ describe('GET /teachers/me/students/:id/attendance — her own «سجل الحض
     ]);
     const aya = { id: OTHER, name: 'آية' };
     t.attendance.reportsLeft.mockResolvedValue([{ lesson_id: uuidOf('held'), student: aya }]);
-    const items = (await t.call('GET', url(STUDENT), { token: 'teacher' })).json().items;
+    const asked = url(STUDENT, '?with=reports_left');
+    const items = (await t.call('GET', asked, { token: 'teacher' })).json().items;
     expect(items[0].reports_left).toEqual([aya]);
     expect(items[1]).not.toHaveProperty('reports_left');
     // One read for the month, and only of the lessons whose own report is in.
     expect(t.attendance.reportsLeft.mock.calls).toEqual([[STUDENT, [uuidOf('held')]]]);
+  });
+
+  it('an installed app does not ask for who is left: no new key, and nothing more is read', async () => {
+    t.attendance.reportsLeft.mockResolvedValue([
+      { lesson_id: uuidOf('held'), student: { id: OTHER, name: 'آية' } },
+    ]);
+    const res = await t.call('GET', url(STUDENT), { token: 'teacher' });
+    expect(res.statusCode).toBe(200);
+    expect(res.body).not.toContain('reports_left');
+    expect(t.attendance.reportsLeft).not.toHaveBeenCalled();
   });
 
   it('not hers but taught (completed) within 90 days → 200, her lessons only', async () => {
