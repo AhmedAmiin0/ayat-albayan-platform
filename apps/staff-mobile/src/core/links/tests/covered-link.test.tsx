@@ -3,6 +3,7 @@ import {
   LESSON,
   mockAnswers,
   mockApi,
+  moveGate,
   openLink,
   pass,
   resetLinks,
@@ -112,4 +113,15 @@ test('a Google Meet lesson answered under another screen: no tab then, and none 
   await pass(1_000);
   expect(router.pathname()).toBe(LANDING);
   expect(openBrowserAsync).not.toHaveBeenCalled();
+});
+
+test('signing in on the link’s own screen covers nothing: the lesson opens', async () => {
+  mockAnswers.join = () => classroom(LESSON);
+  const router = await openLink('out', '/login');
+  await pressLink(BUTTON);
+  expect(await screen.findByText(t.auth.loginTitle)).toBeTruthy();
+  await moveGate('teacher');
+  expect(await screen.findByText(roomOf(LESSON))).toBeTruthy();
+  expect(router.pathname()).toBe(`/room/lesson/${LESSON}`);
+  expect(joins()).toEqual([joinOf(LESSON)]);
 });
