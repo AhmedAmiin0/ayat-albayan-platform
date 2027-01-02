@@ -1,4 +1,4 @@
-import type { InvalidLinkScreenProps } from '@ab/mobile-kit';
+import type { LinkFailure } from '@/core/links/link-failure.types';
 
 export interface JoinTargetProps {
   /** The signed teacher join token, already in its schema's shape. */
@@ -6,9 +6,6 @@ export interface JoinTargetProps {
   /** The link as it was sent. */
   url: string;
 }
-
-/** The invalid-link screen's link, its reason and, when nobody answered, the way to try again. */
-export type LinkFailure = Pick<InvalidLinkScreenProps, 'url' | 'reason' | 'onRetry'>;
 
 export interface JoinTargetView {
   /**

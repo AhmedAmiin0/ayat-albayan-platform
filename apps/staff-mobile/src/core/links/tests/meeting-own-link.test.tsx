@@ -54,8 +54,11 @@ describe('the link of a teacher picked from the staff, which names the meeting a
     expect(await screen.findByText(ROOM)).toBeTruthy();
   });
 
-  test('a room the app cannot open: the staff web’s own page of it', async () => {
-    mockAnswers.roomJoin = refuse(503);
+  test.each([
+    ['a login that may not enter', 403],
+    ['a meeting that is gone', 404],
+  ])('%s: the staff web’s own page of it, which says so', async (_who, status) => {
+    mockAnswers.roomJoin = refuse(status);
     await openLink('teacher', OWN_LINK);
     expect(await screen.findByText('teacher-today')).toBeTruthy();
     const page = `https://app.ayatalbayan.com/meeting/${MEETING}`;

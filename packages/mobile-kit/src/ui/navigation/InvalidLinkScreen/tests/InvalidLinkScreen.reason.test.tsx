@@ -50,12 +50,15 @@ test('the screen owns both safe areas and scrolls, so a large font keeps the but
   expect(within(scroller).getByRole('button', { name: L.home })).toBeOnTheScreen();
 });
 
-test('lessonNotOpened: not called old, and trying again is the first way on', async () => {
+test.each([
+  ['lessonNotOpened', L.lessonNotOpenedBody],
+  ['meetingNotOpened', L.meetingNotOpenedBody],
+] as const)('%s: not called old, and trying again is the first way on', async (reason, body) => {
   const onRetry = jest.fn();
   await render(
-    <InvalidLinkScreen url={LINK} onHome={jest.fn()} reason="lessonNotOpened" onRetry={onRetry} />,
+    <InvalidLinkScreen url={LINK} onHome={jest.fn()} reason={reason} onRetry={onRetry} />,
   );
-  expect(screen.getByText(L.lessonNotOpenedBody)).toBeOnTheScreen();
+  expect(screen.getByText(body)).toBeOnTheScreen();
   expect(screen.queryByText(L.invalidBody)).toBeNull();
   const names = screen.getAllByRole('button').map((b) => b.props.accessibilityLabel);
   expect(names).toEqual([t.mobile.retry, L.openInBrowser, L.home]);

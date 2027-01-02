@@ -2,7 +2,7 @@ import { isNoAnswer } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import type { TeacherJoinTarget } from '@ab/shared';
 import { whenIn, type ViewerClock } from '@/core/lib/clock';
-import type { LinkFailure } from './JoinTarget.types';
+import type { LinkFailure } from '@/core/links/link-failure.types';
 
 type Target = TeacherJoinTarget | undefined;
 

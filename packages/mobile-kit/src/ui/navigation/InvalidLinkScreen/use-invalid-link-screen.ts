@@ -12,6 +12,7 @@ const BODY = z.record(invalidLinkReasonSchema, z.string()).readonly().decode({
   wrongAccount: t.appLinks.wrongAccountBody,
   notOpened: t.appLinks.notOpenedBody,
   lessonNotOpened: t.appLinks.lessonNotOpenedBody,
+  meetingNotOpened: t.appLinks.meetingNotOpenedBody,
 });
 
 export function useInvalidLinkScreen({

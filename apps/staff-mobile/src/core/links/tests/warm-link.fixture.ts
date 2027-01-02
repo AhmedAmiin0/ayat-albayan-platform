@@ -18,10 +18,12 @@ export function catchLinks(): void {
   });
 }
 
-/** A link pressed in another app, or a call answered on the lock screen, with this one open. */
-export const pressLink = (url: string) =>
-  act(async () => {
-    focusManager.setFocused(false);
-    listeners.forEach((listener) => listener({ url }));
-    focusManager.setFocused(true);
-  });
+/**
+ * A link pressed in another app, or a call answered on the lock screen, with this one open. The
+ * phone hands the address over first, and only then says that the app is in front.
+ */
+export async function pressLink(url: string): Promise<void> {
+  await act(async () => focusManager.setFocused(false));
+  await act(async () => listeners.forEach((listener) => listener({ url })));
+  await act(async () => focusManager.setFocused(true));
+}

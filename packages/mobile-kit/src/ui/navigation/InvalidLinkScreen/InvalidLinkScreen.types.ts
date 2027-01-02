@@ -8,7 +8,7 @@ export interface InvalidLinkScreenProps {
   onHome: () => void;
   /**
    * Why the app cannot show it; `gone` (unknown, expired, malformed) by default, `notOpened` for a
-   * good link whose page did not open, `lessonNotOpened` when no answer came for a lesson's.
+   * good link whose page did not open, `lessonNotOpened` or `meetingNotOpened` when no answer came.
    */
   reason?: InvalidLinkReason;
   /** Given, trying again in the app is the first way on, above the browser. */

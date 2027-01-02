@@ -4,7 +4,10 @@ export interface LinkedRoom {
   kind: RoomKind;
   /** null: not known yet, or not held in our rooms. */
   id: string | null;
-  /** When the api last named this room, on the device's clock; a newer one is a newer press. */
+  /**
+   * When the link last named this room, on the device's clock: the api's answer about it, or the
+   * return to the app for a link that asks nothing. A newer one is a newer press.
+   */
   answeredAt: number;
 }
 
