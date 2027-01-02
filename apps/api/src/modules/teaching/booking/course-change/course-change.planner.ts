@@ -7,7 +7,6 @@ import { CourseLessonRepo, type MovedLesson } from './course-change.lessons';
 import {
   assertChange,
   assertStart,
-  courseShare,
   isNewFrom,
   planChange,
   type ChangePlan,
@@ -62,8 +61,8 @@ const bookedTeacher = (
   active: readonly ChangeRule[],
 ): string | undefined => req.teacherId ?? active[0]?.teacher_id;
 
-/** A lesson an old rule will still generate before the change point: booked, chargeable. */
-const PROJECTED: CourseLessonFact = { status: 'scheduled', chargeable: true, makeup: false, instant: false };
+/** Uses the package without a row of this course: still to generate, or on another course. */
+const TAKEN: CourseLessonFact = { status: 'scheduled', chargeable: true, makeup: false, instant: false };
 
 /** The change point is max(start of startsOn in the course zone, now). */
 @Injectable()
@@ -99,17 +98,15 @@ export class CourseChangePlanner {
     assertStart(req, { rules: all, teacherChanged, teacherId });
     const cutoff = new Date(Math.max(startOfLocalDay(req.startsOn, tz).getTime(), now.getTime()));
     const moved = await this.lessons.openFrom(all.map((r) => r.id), cutoff);
-    const { own, before } = await this.used({ loaded, moved, req, now });
-    const toBook = await this.lessons.toBook({ studentId: sub.student_id, subscriptionId: sub.id });
-    const lessonsTotal = courseShare(facts.lessonsTotal, own, toBook);
+    const before = await this.used({ loaded, moved, req, now });
     const horizonWeeks = (await this.settings.read()).booking_horizon_weeks;
-    const plan = planChange({ req, facts: { ...facts, lessonsTotal, before }, now, horizonWeeks });
+    const plan = planChange({ req, facts: { ...facts, before }, now, horizonWeeks });
     const others = await this.queries.others(sub, all.map((r) => r.id));
     if (courseOverlaps(others, { from: req.startsOn, to: plan.endsOn })) {
       throw httpError(HttpStatus.CONFLICT, 'course_exists');
     }
     const back = await this.start.back(sub, firstDayOf(plan, req, tz));
-    return { ...loaded, plan, counted: lessonsTotal - plan.remaining, moved, ...back };
+    return { ...loaded, plan, counted: facts.lessonsTotal - plan.remaining, moved, ...back };
   }
 
   /** change_course moves the start back in its transaction (migration 20261219000700). */
@@ -130,14 +127,16 @@ export class CourseChangePlanner {
   /**
    * What the course has used (review fix 2): every lesson of the student on the course's rules, any
    * time, that is not moved (a counted lesson after the change point stays counted), plus the
-   * occurrences the old active rules will still generate before the change point.
+   * occurrences the old active rules will still generate before the change point and the package's
+   * lessons on another student's course (R-SCH-13), which no change of this one moves.
    */
-  private async used(input: { loaded: Loaded; moved: readonly MovedLesson[]; req: CourseChangeRequest; now: Date }): Promise<{ own: CourseLessonFact[]; before: CourseLessonFact[] }> {
+  private async used(input: { loaded: Loaded; moved: readonly MovedLesson[]; req: CourseChangeRequest; now: Date }): Promise<CourseLessonFact[]> {
     const { sub, active, all } = input.loaded;
     const movedIds = new Set(input.moved.map((m) => m.id));
-    const own = inPeriod(await this.lessons.ofCourse({ ruleIds: all.map((r) => r.id), studentId: sub.student_id }), all);
+    const lessons = inPeriod(await this.lessons.ofCourse({ ruleIds: all.map((r) => r.id), studentId: sub.student_id }), all);
     const held = await this.lessons.held(active.map((r) => r.id));
     const projected = unmaterialised({ rules: active, held, now: input.now, startsOn: input.req.startsOn });
-    return { own, before: [...own.filter((l) => !movedIds.has(l.id)), ...Array.from({ length: projected }, () => PROJECTED)] };
+    const elsewhere = await this.lessons.elsewhere(sub.id, input.req.startsOn);
+    return [...lessons.filter((l) => !movedIds.has(l.id)), ...Array.from({ length: projected + elsewhere }, () => TAKEN)];
   }
 }

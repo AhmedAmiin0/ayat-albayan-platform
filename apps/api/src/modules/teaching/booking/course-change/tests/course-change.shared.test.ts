@@ -4,63 +4,70 @@ import { errorCode } from '@/common/http/errors';
 import {
   ADMIN,
   BODY,
-  S1,
   setup,
   SUB_ID,
 } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 
-// The own course of a student who also stands on another student's course (R-SCH-13).
-// Every package holds 8 lessons.
+// The own course of a student who also stands on another student's course (R-SCH-13). Package of 8.
 
 const lesson = (id: string, status: string) => ({
   ...{ id, status, rule_id: 'ra', local_date: null },
   ...{ chargeable: true, makeup: false, instant: false },
 });
-const open = (n: number) => Array.from({ length: n }, (_, i) => lesson(`l${i}`, 'scheduled'));
+const run = (status: string, n: number) =>
+  Array.from({ length: n }, (_, i) => lesson(`${status}${i}`, status));
 
-/** `own`: the lessons of the course itself, every open one moves; `toBook`: without a date. */
-function course(own: ReturnType<typeof lesson>[], toBook: number | null) {
+interface Course {
+  /** Lessons of the package on the other course, held or ahead. */
+  elsewhere: number;
+  held?: number;
+  /** Open lessons, which all move. */
+  open?: number;
+  cancelled?: number;
+}
+
+function course({ elsewhere, held = 0, open = 0, cancelled = 0 }: Course) {
   const t = setup();
-  t.lessons.ofCourse.mockResolvedValue(own);
-  t.lessons.openFrom.mockResolvedValue(own.filter((l) => l.status === 'scheduled'));
-  t.lessons.toBook.mockResolvedValue(toBook);
+  const moving = run('scheduled', open);
+  const settled = [...run('completed', held), ...run('cancelled_by_teacher', cancelled)];
+  t.lessons.ofCourse.mockResolvedValue([...settled, ...moving]);
+  t.lessons.openFrom.mockResolvedValue(moving);
+  t.lessons.elsewhere.mockResolvedValue(elsewhere);
   const check = () => t.service.check(courseChangeCheckSchema.parse(BODY), ADMIN);
   return { ...t, check };
 }
 
-describe('CourseChange: lessons on another student’s course have their date already', () => {
+describe('CourseChange: lessons on another student’s course stay where they are', () => {
   beforeEach(() => vi.useFakeTimers({ now: new Date('2026-10-18T08:00:00Z'), toFake: ['Date'] }));
   afterEach(() => vi.useRealTimers());
 
-  it('2 shared, 6 of their own that move: 6 on the new days, not 8', async () => {
-    const t = course(open(6), 0);
-    expect((await t.check()).remaining).toBe(6);
-    expect(t.lessons.toBook).toHaveBeenCalledWith({ studentId: S1, subscriptionId: SUB_ID });
-  });
-
-  it('2 shared, 1 held, 1 that moves, 4 without a date: 5', async () => {
-    const own = [lesson('c1', 'completed'), lesson('l9', 'scheduled')];
-    expect((await course(own, 4).check()).remaining).toBe(5);
+  it.each([
+    ['the shared lessons came first', { elsewhere: 2, open: 6 }, 6],
+    ['the own course was full before them', { elsewhere: 2, open: 8 }, 6],
+    ['some were held', { elsewhere: 2, held: 3, open: 5 }, 3],
+    ['one was cancelled by the teacher', { elsewhere: 2, open: 7, cancelled: 1 }, 6],
+    ['some have no date yet', { elsewhere: 2, held: 1, open: 1 }, 5],
+    ['none is on another course', { elsewhere: 0, open: 6 }, 8],
+  ])('%s', async (_, of, remaining) => {
+    expect((await course(of).check()).remaining).toBe(remaining);
   });
 
   it('the old days still to generate before the change are not booked twice', async () => {
-    const t = course(open(2), 4);
+    const t = course({ elsewhere: 2, open: 2 });
     t.lessons.held.mockResolvedValue(new Set());
     expect((await t.check()).remaining).toBe(4);
   });
 
-  it('never above the package: an earlier package pays for the shared lessons', async () => {
-    expect((await course(open(8), 6).check()).remaining).toBe(8);
-  });
-
-  it('every lesson has its date and none moves: 409 course_finished', async () => {
-    const failed = course([lesson('c1', 'completed')], 0)
+  it('the package is used up by both courses: 409 course_finished', async () => {
+    const failed = course({ elsewhere: 4, held: 5, open: 3 })
       .check()
       .catch((e: unknown) => errorCode(e));
     expect(await failed).toBe('course_finished');
   });
 
-  it('a student on no other course: the package, as before', async () => {
-    expect((await course(open(6), null).check()).remaining).toBe(8);
+  it('asks for this package, from the day the change starts', async () => {
+    const t = course({ elsewhere: 0 });
+    await t.check();
+    expect(t.lessons.elsewhere).toHaveBeenCalledWith(SUB_ID, BODY.startsOn);
   });
 });

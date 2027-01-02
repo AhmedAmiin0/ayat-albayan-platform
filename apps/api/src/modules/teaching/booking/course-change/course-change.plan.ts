@@ -88,18 +88,6 @@ export function assertStart(req: CourseChangeRequest, facts: StartFacts): void {
   if (same) throw httpError(HttpStatus.BAD_REQUEST, 'no_change');
 }
 
-/**
- * How many lessons the course may hold: the package, or for a student who also stands on another
- * student's course (`toBook`, R-SCH-13) the lessons here and those without a date, never more than
- * the package.
- */
-export const courseShare = (
-  total: number,
-  own: readonly CourseLessonFact[],
-  toBook: number | null,
-): number =>
-  toBook === null ? total : Math.min(total, toBook + total - courseRemaining(total, own));
-
 export type ChangePlan = {
   /** One plan per distinct time (planSeries), the first rule's first. */
   plans: Plan[];

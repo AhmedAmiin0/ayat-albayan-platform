@@ -2,6 +2,7 @@ import type { CourseLessonFact } from '@ab/shared';
 import { OPEN_LESSON_STATUSES } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { pgError } from '@/common/db/errors';
 import { readAll } from '@/common/db/read-all';
 import { generatedKey } from '@/modules/teaching/scheduling/rules/rule-projection';
 import { toBookOf } from '@/modules/teaching/booking/core/course-count';
@@ -53,6 +54,17 @@ export class CourseLessonRepo {
   /** The lessons without a date of a student added to another course; null for everybody else. */
   toBook(of: { studentId: string; subscriptionId: string }): Promise<number | null> {
     return toBookOf(this.db, of.studentId, of.subscriptionId);
+  }
+
+  /**
+   * How many lessons of the package are on another student's course (lessons_elsewhere), from
+   * `startsOn` on when that is before the package's first day: the change moves the start back.
+   */
+  async elsewhere(subscriptionId: string, startsOn: string): Promise<number> {
+    const args = { p_subscription: subscriptionId, p_from: startsOn };
+    const { data, error } = await this.db.rpc('lessons_elsewhere', args);
+    if (error) throw pgError(error);
+    return data;
   }
 
   /**

@@ -95,7 +95,7 @@ export function setup(o: { rules?: ChangeRule[]; owned?: string[]; fit?: Teacher
   // Every Mon/Wed lesson up to the change point exists (none to project); the course used none yet.
   const lessons = {
     ofCourse: vi.fn().mockResolvedValue([]),
-    toBook: vi.fn().mockResolvedValue(null),
+    elsewhere: vi.fn().mockResolvedValue(0),
     openFrom: vi.fn().mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra' }]),
     held: vi.fn().mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21'])),
   };

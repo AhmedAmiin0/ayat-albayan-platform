@@ -34,6 +34,13 @@ export async function toBook(tx: Tx, student: string, sub: string): Promise<numb
   return row?.n ?? null;
 }
 
+/** The package's lessons on another's course; `from`: the day a change starts, days from today. */
+export async function elsewhere(tx: Tx, sub: string, from = 365): Promise<number | undefined> {
+  const [row] = await tx<{ n: number }[]>`select public.lessons_elsewhere(${sub},
+    (now() at time zone 'Asia/Riyadh')::date + ${from}::int) as n`;
+  return row?.n;
+}
+
 const raised = z.object({ message: z.string(), detail: z.string().optional() });
 
 /** The code and the detail of a refusal; 'ok' when it was none. */

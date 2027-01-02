@@ -14,6 +14,8 @@
 --   package_to_book(student, package): the lessons of the package without a date (R-SCH-13): what it
 --     has left minus the counted lessons ahead it will pay for, in the order of its balance view.
 --     null for a student who never had a counted place on another student's course.
+--   lessons_elsewhere(package, from): how many of its lessons are on another student's course, past
+--     and ahead. A change of the package's own course leaves them, so it plans that many fewer.
 -- A weekly place ties while its rule is paused or still has an open lesson to open it from, and a
 -- group also while one of it is paused (they come back first); the way
 -- out is always change_lesson_students (20261230000110), once a paused course is resumed: it takes
@@ -28,6 +30,7 @@
 -- MANUAL ROLLBACK: only once every added student is taken off, which the code goes back after too
 --   (20261230000100). Then run again, each from the file named above, only the
 --   statements «create or replace function» of the five; then drop function
+--   public.lessons_elsewhere(uuid, date),
 --   public.package_to_book(uuid, uuid), public.student_pause_tie(uuid), public.course_tie(uuid, text),
 --   public.course_ties(uuid, timestamptz), public.rule_lesson_of(uuid, uuid, timestamptz).
 
@@ -217,6 +220,39 @@ create or replace function public.package_to_book(p_student uuid, p_subscription
 $$;
 revoke execute on function public.package_to_book(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.package_to_book(uuid, uuid) to service_role;
+
+-- A lesson belongs to the package in whose days it lies, as one of a rule without a package does
+-- (course_rules_of): from its first day, or p_from when a change moves it back, to the next one's.
+create or replace function public.lessons_elsewhere(p_subscription uuid, p_from date)
+  returns integer language sql stable set search_path = '' as $$
+  with s as (
+    select s.student_id, st.tz, least(s.starts_on, p_from) as from_on, (
+             select min(o.starts_on) from public.subscriptions o
+              where o.student_id = s.student_id and o.id <> s.id
+                and (o.status <> 'cancelled' or o.cancel_kind = 'stopped')
+                and (o.starts_on, o.created_at, o.id) > (s.starts_on, s.created_at, s.id)
+           ) as until_on
+      from public.subscriptions s join public.students st on st.id = s.student_id
+     where s.id = p_subscription
+  )
+  select count(*)::int
+    from s
+    join public.lesson_students ls on ls.student_id = s.student_id
+    join public.lessons l on l.id = ls.lesson_id
+    join public.schedule_rules r on r.id = l.rule_id
+    left join public.subscriptions o on o.id = r.subscription_id
+   where ls.counted and ls.chargeable and not l.instant and l.makeup_of_id is null
+     and l.status in ('scheduled', 'confirmed', 'completed', 'late', 'no_show', 'excused')
+     and r.counted_on = 'package' and r.package is distinct from 'trial'
+     and (l.starts_at at time zone s.tz)::date >= s.from_on
+     and (s.until_on is null or (l.starts_at at time zone s.tz)::date < s.until_on)
+     and case when o.id is not null then o.student_id <> s.student_id
+              else exists (select 1 from public.schedule_rule_students rs where rs.rule_id = r.id)
+                and not exists (select 1 from public.schedule_rule_students rs
+                                 where rs.rule_id = r.id and rs.student_id = s.student_id) end
+$$;
+revoke execute on function public.lessons_elsewhere(uuid, date) from public, anon, authenticated;
+grant execute on function public.lessons_elsewhere(uuid, date) to service_role;
 
 create or replace function public.course_stop_plan(p_subscription uuid, p_at timestamptz) returns jsonb
   language sql stable set search_path = '' as $$

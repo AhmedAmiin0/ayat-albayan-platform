@@ -47,19 +47,19 @@ function mocks() {
       ...{ others: vi.fn(), tie: vi.fn() },
       ...{ contacts: vi.fn(), teacherLink: vi.fn(), teacherMode: vi.fn() },
     },
-    lessons: { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn(), toBook: vi.fn() },
+    lessons: {
+      ...{ ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() },
+      ...{ toBook: vi.fn(), elsewhere: vi.fn() },
+    },
     shared: { read: vi.fn() },
     repo: {
       ...{ currentSubscription: vi.fn(), studentTeacher: vi.fn(), teacher: vi.fn() },
       ...{ upcoming: vi.fn(), assignTeacher: vi.fn() },
     },
-    views: { view: vi.fn(), booked: vi.fn() },
-    extendRepo: { extendRules: vi.fn() },
-    drafts: { status: vi.fn() },
-    ruleExtend: { extend: vi.fn() },
+    ...{ views: { view: vi.fn(), booked: vi.fn() }, extendRepo: { extendRules: vi.fn() } },
+    ...{ drafts: { status: vi.fn() }, ruleExtend: { extend: vi.fn() } },
     options: { list: vi.fn() },
-    sales: { ownership: vi.fn() },
-    packages: { studentBalance: vi.fn() },
+    ...{ sales: { ownership: vi.fn() }, packages: { studentBalance: vi.fn() } },
     fit: { assertPair: vi.fn(), listFor: vi.fn() },
   };
 }
@@ -82,6 +82,7 @@ function reset(m: ReturnType<typeof mocks>): void {
   m.queries.teacherMode.mockResolvedValue(null);
   m.lessons.ofCourse.mockResolvedValue([]);
   m.lessons.toBook.mockResolvedValue(null);
+  m.lessons.elsewhere.mockResolvedValue(0);
   m.shared.read.mockResolvedValue(null);
   m.lessons.openFrom.mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra' }]);
   m.lessons.held.mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21']));

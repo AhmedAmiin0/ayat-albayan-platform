@@ -7352,6 +7352,7 @@ export type Database = {
         Returns: { lesson_id: string; starts_at: string; ends_at: string }[];
       };
       course_tie: { Args: { p_flow: string; p_subscription: string }; Returns: Json };
+      lessons_elsewhere: { Args: { p_from: string; p_subscription: string }; Returns: number };
       package_to_book: {
         Args: { p_student: string; p_subscription: string };
         Returns: number | null;
