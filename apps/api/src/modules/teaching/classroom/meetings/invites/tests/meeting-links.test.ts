@@ -18,19 +18,20 @@ const student = {
   profile_id: null,
   phone_e164: null,
 };
-const isTeacher = vi.fn().mockResolvedValue(false);
+const nobodys: ReadonlySet<string> = new Set();
+const teachersAmong = vi.fn().mockResolvedValue(nobodys);
 const links = (on: boolean, family: string | null = FAMILY) =>
   new MeetingLinks(
     LINK_ORIGIN,
     family,
     readerOf(ClassroomSettings, { family_meeting_links_in_app: on }),
-    { isTeacher },
+    { teachersAmong },
   );
 const nobody = { profile_id: null, phone_e164: null };
 
 describe('MeetingLinks (docs/81 §6)', () => {
   it('a student’s invitation opens the family app while the setting is on', async () => {
-    const link = await links(true).personal(student, TOKEN);
+    const link = await links(true).personal(student, TOKEN, nobodys);
     expect(link).toBe(`${FAMILY}/join/${TOKEN}?m=${M}&s=${S}`);
     expect(linkRowOf(link)).toMatchObject({ app: 'family', claimed: true, prefix: '/join/' });
     expect(meetingLinkOf(link)).toEqual({ token: TOKEN, ref: { meetingId: M, studentId: S } });
@@ -38,52 +39,63 @@ describe('MeetingLinks (docs/81 §6)', () => {
 
   it('the setting off, or no family address: the shared /m/ link', async () => {
     const web = `${LINK_ORIGIN}/m/${TOKEN}`;
-    expect(await links(false).personal(student, TOKEN)).toBe(web);
-    expect(await links(true, null).personal(student, TOKEN)).toBe(web);
+    expect(await links(false).personal(student, TOKEN, nobodys)).toBe(web);
+    expect(await links(true, null).personal(student, TOKEN, nobodys)).toBe(web);
   });
 
   it('a typed phone’s and the general link stay /m/', async () => {
     const on = links(true);
     const invitee = { ...nobody, kind: 'phone', meeting_id: M, student_id: null };
-    expect(await on.personal(invitee, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
+    expect(await on.personal(invitee, TOKEN, nobodys)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
     expect(linkRowOf(on.shared(TOKEN))).toMatchObject({ ...SHARED_LINK, prefix: '/m/' });
   });
 });
 
 describe('MeetingLinks for a teacher (docs/72 Part 6)', () => {
   const API = 'https://api.ayatalbayan.com';
+  const NUMBER = '+201000000101';
   const picked = { ...nobody, kind: 'staff', meeting_id: M, student_id: null, profile_id: S };
-  const typed = { ...picked, kind: 'phone', profile_id: null, phone_e164: '+201000000101' };
+  const typed = { ...picked, kind: 'phone', profile_id: null, phone_e164: NUMBER };
+  const both: ReadonlySet<string> = new Set([S, NUMBER]);
+  /** The same two and a family, as the invitation knows them before their rows are stored. */
+  const staffMember = { kind: 'staff', profileId: S, phone: null } as const;
+  const number = { kind: 'phone', profileId: null, phone: NUMBER } as const;
+  const family = { kind: 'student', profileId: null, phone: '+201000000102' } as const;
   beforeEach(() => {
     vi.stubEnv('API_PUBLIC_URL', API);
-    isTeacher.mockReset().mockResolvedValue(true);
+    teachersAmong.mockReset().mockResolvedValue(both);
   });
   afterEach(() => vi.unstubAllEnvs());
 
   it('picked from the staff or typed by number: a link the installed staff app claims', async () => {
-    const own = [await links(false).staff(picked), await links(false).personal(typed, TOKEN)];
+    const own = [links(false).staff(picked, both), await links(false).personal(typed, TOKEN, both)];
     expect(own).toEqual([`${API}/join/${M}.meeting`, `${API}/join/${TOKEN}.meeting`]);
     for (const link of own)
       expect(linkRowOf(link ?? '')).toMatchObject({ app: 'staff', claimed: true });
-    expect(isTeacher.mock.calls).toEqual([[picked], [typed]]);
   });
 
-  it('no public address of the api: no link of their own, a typed number keeps /m/', async () => {
+  it('the whole list is asked about at once, by login or number, never a family’s', async () => {
+    expect(await links(false).teachers([staffMember, number, family])).toEqual(both);
+    expect(teachersAmong.mock.calls).toEqual([[{ profileIds: [S], phones: [NUMBER] }]]);
+  });
+
+  it('no public address of the api: no read, no link of their own, a typed number keeps /m/', async () => {
     vi.stubEnv('API_PUBLIC_URL', '');
-    expect(await links(true).staff(picked)).toBeNull();
-    expect(await links(true).personal(typed, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
+    expect(await links(true).teachers([staffMember, number])).toEqual(nobodys);
+    expect(teachersAmong).not.toHaveBeenCalled();
+    expect(links(true).staff(picked, both)).toBeNull();
+    expect(await links(true).personal(typed, TOKEN, both)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
   });
 
-  it('any other staff member: no link of their own, since their app opens none', async () => {
-    isTeacher.mockResolvedValue(false);
-    expect(await links(true).staff(picked)).toBeNull();
+  it('any other staff member: no link of their own, since their app opens none', () => {
+    expect(links(true).staff(picked, nobodys)).toBeNull();
   });
 
-  it('a family’s link never asks who is a teacher, and is never a teacher’s', async () => {
-    const own = await links(true).personal(student, TOKEN);
+  it('a family’s link is never a teacher’s, even on a teacher’s number', async () => {
+    const parent = { ...student, phone_e164: NUMBER };
+    const own = await links(true).personal(parent, TOKEN, both);
     expect(own).toBe(`${FAMILY}/join/${TOKEN}?m=${M}&s=${S}`);
-    expect(await links(false).personal(student, TOKEN)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
-    expect(isTeacher).not.toHaveBeenCalled();
+    expect(await links(false).personal(parent, TOKEN, both)).toBe(`${LINK_ORIGIN}/m/${TOKEN}`);
   });
 });
 

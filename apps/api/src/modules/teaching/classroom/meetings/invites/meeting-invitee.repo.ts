@@ -34,6 +34,12 @@ interface StudentPick {
   guardian: { id: string; name: string; phone_e164: string; tz: string } | null;
 }
 
+/** Invitees as the teachers table knows them: a login picked from the staff, or a typed number. */
+interface InviteeKeys {
+  profileIds: readonly string[];
+  phones: readonly string[];
+}
+
 const STUDENT_COLUMNS = 'id, name, code, guardian:guardians(id, name, phone_e164, tz)';
 
 /**
@@ -94,23 +100,23 @@ export class MeetingInviteeRepo {
   }
 
   /**
-   * An active teacher with an enabled teacher login: picked from the staff by profile, or the one
-   * a typed number is on record for.
+   * Who of these is an active teacher with an enabled teacher login, in one read: picked from the
+   * staff by profile, or the one a typed number is on record for. Both are unique to one teacher.
    */
-  async isTeacher(i: { profile_id: string | null; phone_e164: string | null }): Promise<boolean> {
-    const [column, value] = i.profile_id
-      ? (['profile_id', i.profile_id] as const)
-      : (['phone_e164', i.phone_e164] as const);
-    if (!value) return false;
+  async teachersAmong(asked: InviteeKeys): Promise<ReadonlySet<string>> {
+    const either = Object.entries({ profile_id: asked.profileIds, phone_e164: asked.phones })
+      .filter(([, keys]) => keys.length > 0)
+      .map(([column, keys]) => `${column}.in.(${keys.join(',')})`);
+    if (either.length === 0) return new Set();
     const found = rows(await this.db
       .from('teachers')
-      .select('id, login:profiles!teachers_profile_id_fkey!inner(role)')
-      .eq(column, value)
+      .select('profile_id, phone_e164, login:profiles!teachers_profile_id_fkey!inner(role)')
+      .or(either.join(','))
       .eq('status', 'active')
       .eq('login.role', 'teacher')
       .is('login.disabled_at', null)
-      .limit(1));
-    return found.length > 0;
+      .limit(asked.profileIds.length + asked.phones.length));
+    return new Set(found.flatMap((t) => [t.profile_id, t.phone_e164]).filter((k) => k !== null));
   }
 
   /** The creator's tz: the time of an invitation to an unknown number reads in it. */

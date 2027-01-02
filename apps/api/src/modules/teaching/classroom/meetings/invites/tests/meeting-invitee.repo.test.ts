@@ -38,29 +38,46 @@ describe('MeetingInviteeQueries.guardianByPhone (a typed number)', () => {
   });
 });
 
-describe('MeetingInviteeRepo.isTeacher: whose app opens a /join/ link', () => {
-  const asked = (f: ReturnType<typeof fakeDb>) =>
-    f.calls.filter((c) => c.table === 'teachers' && c.method !== 'limit').map((c) => c.args);
+describe('MeetingInviteeRepo.teachersAmong: whose app opens a /join/ link', () => {
+  const NUMBER = '+201000000101';
+  const teacher = { profile_id: 'p1', phone_e164: '+201000000109' };
+  const asked = (f: ReturnType<typeof fakeDb>) => f.calls.map((c) => c.args);
 
-  it('an active teacher with an enabled teacher login, by the login or the number', async () => {
-    const f = fakeDb({ teachers: [{ data: [{ id: 't1' }] }] });
-    const invitee = { profile_id: 'p1', phone_e164: null };
-    expect(await new MeetingInviteeRepo(f.db).isTeacher(invitee)).toBe(true);
-    expect(asked(f)).toContainEqual(['profile_id', 'p1']);
+  it('active teachers with an enabled teacher login, by login or number, in one read', async () => {
+    const f = fakeDb({ teachers: [{ data: [teacher, { profile_id: 'p9', phone_e164: NUMBER }] }] });
+    const people = { profileIds: ['p1', 'p2'], phones: [NUMBER, '+201000000102'] };
+    const found = await new MeetingInviteeRepo(f.db).teachersAmong(people);
+    const known = [...people.profileIds, ...people.phones].map((key) => found.has(key));
+    expect(known).toEqual([true, false, true, false]);
+    expect(f.trips).toEqual(['teachers']);
+    const either = `profile_id.in.(p1,p2),phone_e164.in.(${NUMBER},+201000000102)`;
+    expect(f.argsOf('teachers', 'or')).toEqual([either]);
     expect(asked(f)).toContainEqual(['status', 'active']);
     expect(asked(f)).toContainEqual(['login.role', 'teacher']);
     expect(asked(f)).toContainEqual(['login.disabled_at', null]);
-    const typed = fakeDb({ teachers: [{ data: [] }] });
-    const number = { profile_id: null, phone_e164: '+201000000101' };
-    expect(await new MeetingInviteeRepo(typed.db).isTeacher(number)).toBe(false);
-    expect(asked(typed)).toContainEqual(['phone_e164', '+201000000101']);
+    expect(f.argsOf('teachers', 'limit')).toEqual([4]);
   });
 
-  it('an invitee with neither is nobody’s teacher, with no read', async () => {
+  it('a teacher with no number on record is found by the login alone', async () => {
+    const f = fakeDb({ teachers: [{ data: [{ profile_id: 'p1', phone_e164: null }] }] });
+    const people = { profileIds: ['p1'], phones: [] };
+    expect(await new MeetingInviteeRepo(f.db).teachersAmong(people)).toEqual(new Set(['p1']));
+    expect(f.argsOf('teachers', 'or')).toEqual(['profile_id.in.(p1)']);
+  });
+
+  it('nobody to ask about: nobody’s teacher, with no read', async () => {
     const f = fakeDb({});
-    const invitee = { profile_id: null, phone_e164: null };
-    expect(await new MeetingInviteeRepo(f.db).isTeacher(invitee)).toBe(false);
+    const nobody = { profileIds: [], phones: [] };
+    expect(await new MeetingInviteeRepo(f.db).teachersAmong(nobody)).toEqual(new Set());
     expect(f.trips).toEqual([]);
+  });
+
+  it('a failed read rejects: an unknown answer is never «not a teacher»', async () => {
+    const { db } = fakeDb({ teachers: [{ error: PG_ERRORS.other }] });
+    const people = { profileIds: ['p1'], phones: [] };
+    expect(await answerOfRejection(new MeetingInviteeRepo(db).teachersAmong(people))).toEqual(
+      FAILED,
+    );
   });
 });
 

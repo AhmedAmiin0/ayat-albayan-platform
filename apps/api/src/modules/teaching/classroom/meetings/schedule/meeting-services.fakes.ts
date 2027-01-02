@@ -63,7 +63,7 @@ export function meetingServices(settings: Partial<AcademySettings> = {}) {
     invites: new MeetingInvitesService(
       meetings,
       flow,
-      new MeetingInvitesDeps(resolver, picks, invitees),
+      new MeetingInvitesDeps(resolver, picks, invitees, links),
     ),
   };
 }

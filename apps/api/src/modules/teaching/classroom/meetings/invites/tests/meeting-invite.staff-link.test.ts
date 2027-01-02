@@ -32,7 +32,7 @@ function services(teacher: boolean) {
   const s = meetingServices();
   s.mq.byId.mockResolvedValue(scheduledRow());
   s.m.picks.staff.mockResolvedValue([profile]);
-  s.m.picks.isTeacher.mockResolvedValue(teacher);
+  s.m.picks.teachersAmong.mockResolvedValue(new Set(teacher ? [STAFF_ID, OPEN_PHONE] : []));
   s.m.threads.thread.mockImplementation(async (phone: string) => openThread(phone, NOW));
   return s;
 }
@@ -67,7 +67,7 @@ describe('the link of an invited teacher', () => {
 
   it('the link is known before the bell: a read that fails tells nobody', async () => {
     const s = services(true);
-    s.m.picks.isTeacher.mockRejectedValue(new Error('db error'));
+    s.m.picks.teachersAmong.mockRejectedValue(new Error('db error'));
     const input = { user: ADMIN, id: MEETING_ID, invitees: [staff] };
     await expect(s.invites.add(input, NOW)).rejects.toThrow('db error');
     expect(s.m.push.notifyProfiles).not.toHaveBeenCalled();
