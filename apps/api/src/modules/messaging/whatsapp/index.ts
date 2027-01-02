@@ -73,6 +73,7 @@ export {
   isAutomatic,
   isRenewalMessage,
   RENEWAL_KEYS,
+  renewalFailsAlone,
 } from './sender/automatic';
 export {
   type DropInput,

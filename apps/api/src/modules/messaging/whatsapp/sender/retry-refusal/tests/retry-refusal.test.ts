@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { messageRow } from '@/modules/messaging/whatsapp/sender/sender.fakes';
+import { RENEWAL_KEYS } from '@/modules/messaging/whatsapp/sender/automatic';
 import { refusalOf, type RetryRow } from '@/modules/messaging/whatsapp/sender/retry-refusal';
 
 const now = new Date('2026-12-16T15:29:24Z');
@@ -65,6 +66,21 @@ describe('refusalOf: why a staff retry cannot succeed', () => {
     };
     const row = failed({ template_key: 'follow_up_slots', lead_id: 'l1', lead });
     expect(refusalOf(row, ctx)).toBe('stale');
+  });
+});
+
+describe('refusalOf: a renewal message is never sent again by hand', () => {
+  const PACKAGE = '5b000000-0000-4000-8000-000000000001';
+  const heldBack = (over: Partial<RetryRow> = {}) => failed({ error_code: '131049', ...over });
+
+  it.each(Object.values(RENEWAL_KEYS))('%s held back by Meta: stale', (key) => {
+    expect(refusalOf(heldBack({ dedup_key: `${key}${PACKAGE}` }), ctx)).toBe('stale');
+  });
+
+  it('any other message held back by Meta may be retried, also one a person wrote', () => {
+    expect(refusalOf(heldBack({ dedup_key: `lesson_rating:${PACKAGE}` }), ctx)).toBeNull();
+    const byHand = { dedup_key: `${RENEWAL_KEYS.link}${PACKAGE}`, created_by: 'a1' };
+    expect(refusalOf(heldBack(byHand), ctx)).toBeNull();
   });
 });
 
