@@ -34,6 +34,7 @@ export {
   type LessonJoinCalls,
 } from './join-calls';
 export {
+  stillAwaited,
   teacherJoinKeys,
   teacherJoinTargetQueryOptions,
   type TeacherJoinKeys,

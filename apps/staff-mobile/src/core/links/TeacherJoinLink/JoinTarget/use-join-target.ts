@@ -1,4 +1,4 @@
-import { teacherJoinTargetQueryOptions } from '@ab/client-core';
+import { stillAwaited, teacherJoinTargetQueryOptions } from '@ab/client-core';
 import { call } from '@ab/mobile-kit';
 import { useQuery } from '@tanstack/react-query';
 import { useViewerClock } from '@/core/lib/clock';
@@ -12,9 +12,10 @@ import type { JoinTargetProps, JoinTargetView } from './JoinTarget.types';
 /** Where the link leads, asked again when its room opens, and why nobody can say. */
 function useLinkTarget(token: string) {
   const query = useQuery(teacherJoinTargetQueryOptions(call, token));
+  const stands = query.isSuccess || stillAwaited(query);
   // Only an answer read by this screen acts: a restored one may name a lesson long gone.
-  const fresh = query.isFetchedAfterMount && query.isSuccess ? query.data : undefined;
-  return { query, fresh, unread: query.isFetching ? null : query.error };
+  const fresh = query.isFetchedAfterMount && stands ? query.data : undefined;
+  return { query, fresh, unread: query.isFetching || stands ? null : query.error };
 }
 
 type Said = Pick<JoinTargetView, 'failure' | 'notOpen'>;
