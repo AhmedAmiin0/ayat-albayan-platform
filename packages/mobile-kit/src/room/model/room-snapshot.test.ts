@@ -26,6 +26,7 @@ const roomOf = (local: P, remotes: P[]): RoomLike<P> => ({
   remotes,
   recording: false,
   front: true,
+  camLost: false,
   publication: (p, s) => p.pubs[s],
   videoRef: (p, s) => `${p.identity}/${s}`,
 });

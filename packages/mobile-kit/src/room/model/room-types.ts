@@ -43,6 +43,8 @@ export interface RoomSnapshot {
   camOn: boolean;
   /** One's own camera is the front one, drawn as in a mirror. */
   front: boolean;
+  /** LiveKit reconnected and could not bring one's own camera back: it is off, unasked. */
+  camLost: boolean;
   /** LiveKit egress is recording the room. */
   recording: boolean;
   /** One's own screen is being shared. */
@@ -57,6 +59,7 @@ export const EMPTY_SNAPSHOT: RoomSnapshot = {
   micOn: false,
   camOn: false,
   front: true,
+  camLost: false,
   recording: false,
   shareOn: false,
   shareAllowed: false,
@@ -101,8 +104,8 @@ export interface RoomClient extends RoomData {
   switchCamera: () => Promise<MicTurn>;
   /** A camera that is on, opened again on its side; `failed` = it is on but shows nothing. */
   reviveCamera: () => Promise<MicTurn>;
-  /** The phone's own box of this room is up: the one that asks to share the screen. */
-  asking: () => boolean;
+  /** The question of this room that the phone has out, to share the screen; null when none is. */
+  asking: () => Promise<unknown> | null;
 }
 
 export interface CamMicAnswer {

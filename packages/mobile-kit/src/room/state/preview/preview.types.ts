@@ -1,5 +1,4 @@
-/** One's own camera before joining; `refused` comes from an iPhone, which tells it only here. */
-export type PreviewState = 'off' | 'opening' | 'on' | 'failed' | 'refused';
+import type { PreviewState } from './preview.schemas';
 
 export interface PreviewView {
   state: PreviewState;

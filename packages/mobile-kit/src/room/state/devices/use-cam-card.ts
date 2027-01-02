@@ -26,14 +26,19 @@ export function useCamCard({ camOn, answer, report }: CamCardInput) {
     setWas(camOn);
     if (camOn) setCard(null);
   }
+  const hears = (problem: MicProblem | null, pressed: boolean) => {
+    setTrying(false);
+    setCard((old) => problem && { problem, pressed, said: (old?.said ?? 0) + 1 });
+    report(problem);
+  };
   return {
     camOff: card && !camOn ? { ...card, trying, problem: problemNow(card.problem, answer) } : null,
     tries: () => setTrying(true),
     /** `pressed`: it answers one's own press on the camera. */
-    hears: (problem: MicProblem | null, pressed: boolean) => {
-      setTrying(false);
-      setCard((old) => problem && { problem, pressed, said: (old?.said ?? 0) + 1 });
-      report(problem);
+    hears,
+    /** Off without a press. One's own try that still runs answers for itself. */
+    lost: () => {
+      if (!trying) hears('failed', false);
     },
     /** The microphone was pressed since, so its own card comes first. */
     stepBack: () => setCard((old) => old && { ...old, pressed: false }),

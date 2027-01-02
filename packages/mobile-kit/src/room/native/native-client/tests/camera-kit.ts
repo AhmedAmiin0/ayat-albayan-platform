@@ -13,6 +13,9 @@ export const cameraInfo = (told: object = {}) => {
   return info as PublicationInfo;
 };
 
+/** Long enough for an opening to reach the phone. */
+export const moment = () => new Promise((done) => setTimeout(done, 20));
+
 const published = (lk: Lk, track: Publication['track']): Publication =>
   new lk.LocalTrackPublication(lk.Track.Kind.Video, cameraInfo(), track);
 
@@ -28,6 +31,10 @@ export async function joinedWithCamera() {
   await client.connect(JOIN, { mic: false, cam: false });
   const track = await lk.createLocalVideoTrack({ facingMode: 'user' });
   track.source = lk.Track.Source.Camera;
-  room.localParticipant.trackPublications.set('TR_cam', published(lk, track));
-  return { lk, room, client, camera, track };
+  /** The camera in the room, as LiveKit leaves it once the server has taken it. */
+  const send = () => {
+    room.localParticipant.trackPublications.set('TR_cam', published(lk, track));
+  };
+  send();
+  return { lk, room, client, camera, track, send };
 }

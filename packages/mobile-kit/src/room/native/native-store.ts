@@ -3,11 +3,11 @@ import { snapshotOf, type RoomLike, type SourceName } from '../model/room-snapsh
 import { closedBy } from '../model/room-phase';
 import { EMPTY_SNAPSHOT, type RoomStatus } from '../model/room-types';
 import type { LiveKitNative } from './livekit-native';
-import { cameraSide } from './native-local';
+import { cameraSide, lostCamera } from './native-local';
 
 type Lk = LiveKitNative['lk'];
 
-function roomLike(lk: Lk, room: Room): RoomLike<Participant> {
+function roomLike(lk: Lk, room: Room, camLost: boolean): RoomLike<Participant> {
   const source = (s: SourceName): Track.Source =>
     s === 'camera' ? lk.Track.Source.Camera : lk.Track.Source.ScreenShare;
   return {
@@ -15,6 +15,7 @@ function roomLike(lk: Lk, room: Room): RoomLike<Participant> {
     remotes: [...room.remoteParticipants.values()],
     recording: room.isRecording,
     front: cameraSide(lk, room) === 'user',
+    camLost,
     publication: (p, s) => p.getTrackPublication(source(s)),
     videoRef: (p, s) => ({
       participant: p,
@@ -58,8 +59,9 @@ export function roomStore(lk: Lk, room: Room) {
   const listeners = new Set<() => void>();
   let status: RoomStatus = 'connecting';
   let last = EMPTY_SNAPSHOT;
+  const camLost = lostCamera(lk, room);
   const emit = () => {
-    last = snapshotOf(roomLike(lk, room), status);
+    last = snapshotOf(roomLike(lk, room, camLost()), status);
     listeners.forEach((l) => l());
   };
   const setStatus = (next: RoomStatus) => {

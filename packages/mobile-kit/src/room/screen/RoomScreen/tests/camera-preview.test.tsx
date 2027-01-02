@@ -48,6 +48,19 @@ test('it cannot open: said, its button off, and pressing it tries again', async 
   expect(open).toHaveBeenCalledTimes(2);
 });
 
+test('the new try says that it opens, its button on, until the phone answers', async () => {
+  open.mockResolvedValueOnce(null);
+  await mount(p);
+  await screen.findByText(R.cam.failedPreview);
+  const answer = later<PreviewAnswer>(open);
+  await press(R.controls.camera);
+  expect(screen.getByText(R.cam.opening)).toBeTruthy();
+  expect(screen.queryByText(R.cam.failedPreview)).toBeNull();
+  expect(camShown(true)).toBeTruthy();
+  await answer(null);
+  expect(screen.getByText(R.cam.failedPreview)).toBeTruthy();
+});
+
 test('joined after that: with the camera off, as it was shown', async () => {
   open.mockResolvedValue(null);
   await mount(p);

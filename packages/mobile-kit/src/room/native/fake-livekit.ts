@@ -30,6 +30,7 @@ export function fakeParticipant(identity: string, metadata?: string) {
       return Promise.resolve();
     }),
     setScreenShareEnabled: jest.fn((_on: boolean) => Promise.resolve()),
+    createScreenTracks: jest.fn(() => Promise.resolve([])),
     publishData: jest.fn((_bytes: Uint8Array, _options: unknown) => Promise.resolve()),
   };
   return me;

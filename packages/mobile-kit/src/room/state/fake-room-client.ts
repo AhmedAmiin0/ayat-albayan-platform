@@ -60,7 +60,7 @@ export function fakeClient(): FakeClient {
     setCamera: jest.fn(() => Promise.resolve('done')),
     switchCamera: jest.fn(() => Promise.resolve('done')),
     reviveCamera: jest.fn(() => Promise.resolve('done')),
-    asking: jest.fn(() => false),
+    asking: jest.fn(() => null),
     setScreenShare: jest.fn(() => Promise.resolve(true)),
     ...fakeData(),
   };

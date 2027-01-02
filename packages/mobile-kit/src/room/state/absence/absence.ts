@@ -4,10 +4,12 @@ const GLANCE_MS = 3_000;
 const OUT_OF_SIGHT_MS = 60_000;
 
 interface Absence {
-  ms: number;
   /** One of the phone's own boxes stood over the app, which then stayed in sight behind it. */
-  box: boolean;
+  box: number;
+  /** From its answer on, or from the start without one, until the return. */
+  out: number;
 }
 
 /** Away for real, so that the phone or another app may have taken the camera. */
-export const wasAway = ({ ms, box }: Absence): boolean => ms >= (box ? OUT_OF_SIGHT_MS : GLANCE_MS);
+export const wasAway = ({ box, out }: Absence): boolean =>
+  out >= GLANCE_MS || box + out >= OUT_OF_SIGHT_MS;

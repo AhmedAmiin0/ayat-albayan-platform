@@ -1,8 +1,6 @@
-import { joinedWithCamera } from './camera-kit';
+import { joinedWithCamera, moment } from './camera-kit';
 
 afterEach(() => jest.restoreAllMocks());
-
-const moment = () => new Promise((done) => setTimeout(done, 20));
 
 test('the camera is let go and opened again, once, on the same side', async () => {
   const { client, camera } = await joinedWithCamera();

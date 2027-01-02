@@ -23,15 +23,39 @@ interface PhoneCamera {
   hold: () => () => void;
   /** A phone without a back camera opens its front one in its place. */
   frontOnly: () => void;
+  /** The next question to share the screen waits for this answer. */
+  screenBox: () => (answer: 'allowed' | 'refused') => void;
 }
 
 const SIZE = { width: 1280, height: 720 };
+
+/** The phone's box that asks to share the screen. */
+function screenBox() {
+  const track = { id: 'screen', kind: 'video', enabled: true, readyState: 'live', remote: false };
+  const box: { asked: () => Promise<unknown> } = {
+    asked: () => Promise.reject(new Error('no box expected')),
+  };
+  const hold = () => {
+    let answer: (given: 'allowed' | 'refused') => void = () => undefined;
+    const given = new Promise<unknown>((yes, no) => {
+      const answers = {
+        allowed: () => yes({ streamId: 'screen', track: { ...track, settings: SIZE } }),
+        refused: () => no(new Error('NotAllowedError')),
+      };
+      answer = (which) => answers[which]();
+    });
+    box.asked = () => given;
+    return answer;
+  };
+  return { asked: () => box.asked(), hold };
+}
 
 function nativeCamera() {
   const opened: Side[] = [];
   const running = new Map<string, boolean>();
   const sides = new Map<string, Side>();
   const state = { fails: 0, front: false, gate: Promise.resolve() };
+  const screen = screenBox();
   const settings = (id: string) => ({ ...SIZE, facingMode: sides.get(id) });
   const open = async ({ video }: Ask, ok: Opened, no: Refused) => {
     opened.push(video.facingMode);
@@ -50,6 +74,7 @@ function nativeCamera() {
   };
   const native = {
     getUserMedia: (ask: Ask, ok: Opened, no: Refused) => void open(ask, ok, no),
+    getDisplayMedia: screen.asked,
     mediaStreamTrackApplyConstraints: (id: string) => Promise.resolve(settings(id)),
     mediaStreamTrackSetEnabled: (_pc: number, id: string, on: boolean) => running.set(id, on),
   };
@@ -63,6 +88,7 @@ function nativeCamera() {
       return release;
     },
     frontOnly: () => void (state.front = true),
+    screenBox: screen.hold,
   };
   return { native, camera };
 }

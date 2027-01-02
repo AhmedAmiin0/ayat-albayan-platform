@@ -3,7 +3,7 @@ import { refusalOf } from '../../model/mic';
 import type { CamMic, MicProblem } from '../../model/mic';
 import type { RoomPlatform } from '../../model/room-types';
 import type { Wish } from '../wish';
-import type { PreviewState } from './preview.types';
+import type { PreviewState } from './preview.schemas';
 import { usePreviewCamera } from './use-preview-camera';
 
 interface PreviewInput {

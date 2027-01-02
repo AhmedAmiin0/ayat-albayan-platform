@@ -3,7 +3,7 @@ import { fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { MicTurn } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
 import { awayFor, cards, later, onCamera, push } from './camera-kit';
-import { comeBack, join, mount, outOfApp, press, settled, watchPhone } from './mic-kit';
+import { comeBack, outOfApp, press, settled, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 let p: FakePlatform;
@@ -39,27 +39,6 @@ test('told twice that it left the app: the absence counts from the first', async
   await settled(outOfApp);
   await comeBack();
   expect(reopened()).toBe(1);
-});
-
-test('reading the phone’s own question is no absence, unless it took over a minute', async () => {
-  p = fakePlatform({ mic: 'denied', cam: 'granted' });
-  await mount(p);
-  await press(R.permission.skip);
-  await join(p, false);
-  await push(p, { camOn: true });
-  p.media.askMic.mockImplementation(() => new Promise(() => undefined));
-  await press(R.controls.mute);
-  await awayFor(20);
-  expect(reopened()).toBe(0);
-  await awayFor(90);
-  expect(reopened()).toBe(1);
-});
-
-test('nor is the box that asks to share the screen', async () => {
-  await onCamera(p);
-  p.client.asking.mockReturnValue(true);
-  await awayFor(20);
-  expect(reopened()).toBe(0);
 });
 
 test('a camera that was off stays off', async () => {

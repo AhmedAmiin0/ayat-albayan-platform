@@ -1,4 +1,4 @@
-import { JOIN, joinedWithCamera } from './camera-kit';
+import { JOIN, joinedWithCamera, moment } from './camera-kit';
 
 afterEach(() => jest.restoreAllMocks());
 
@@ -51,6 +51,38 @@ test('neither side opens: the switch tells that the camera is lost', async () =>
   const { client, camera } = await joinedWithCamera();
   camera.failNext(2);
   await expect(client.switchCamera()).resolves.toBe('failed');
+  expect(camera.running()).toEqual([]);
+});
+
+test('turned off while the other side fails to open: the side before is not opened again', async () => {
+  const { client, camera } = await joinedWithCamera();
+  camera.failNext(1);
+  const open = camera.hold();
+  const switching = client.switchCamera();
+  await moment();
+  const off = client.setCamera(false);
+  open();
+  await expect(Promise.all([switching, off])).resolves.toEqual(['done', 'done']);
+  expect(camera.opened).toEqual(['user', 'environment']);
+  expect(camera.running()).toEqual([]);
+  expect(client.snapshot().camOn).toBe(false);
+});
+
+test.each([
+  ['left', 'disconnect'],
+  ['closed', 'close'],
+] as const)('%s while the other side fails to open: no camera runs on', async (_, end) => {
+  const { client, camera, track } = await joinedWithCamera();
+  camera.failNext(1);
+  const open = camera.hold();
+  const switching = client.switchCamera();
+  await moment();
+  client[end]();
+  // What LiveKit does with the room's own tracks once it has left.
+  track.stop();
+  open();
+  await expect(switching).resolves.toBe('done');
+  expect(camera.opened).toEqual(['user', 'environment']);
   expect(camera.running()).toEqual([]);
 });
 

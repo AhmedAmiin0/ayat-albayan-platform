@@ -1,5 +1,6 @@
-import type { PreviewState } from '../../state/preview';
+import { z } from 'zod';
 import { t } from '../../../lib/i18n/i18n';
+import { previewState, type PreviewState } from '../../state/preview';
 
 export const R = t.mobileRoom;
 
@@ -9,15 +10,16 @@ export const R = t.mobileRoom;
  */
 export const cameraMin = (notice: boolean): number => (notice ? 96 : 160);
 
+const lines = z.record(previewState, z.string()).readonly();
+
 /** What stands in the picture's place; read when it shows, after the admins' overrides. */
 export function cameraLine(state: PreviewState): string {
   const { cam, permission, preview } = t.mobileRoom;
-  const lines: Record<PreviewState, string> = {
+  return lines.decode({
     off: preview.camOff,
     opening: cam.opening,
     on: '',
     failed: cam.failedPreview,
     refused: permission.camBlockedIos,
-  };
-  return lines[state];
+  })[state];
 }

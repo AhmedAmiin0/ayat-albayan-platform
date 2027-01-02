@@ -6,12 +6,13 @@ import type { RoomClient, RoomSnapshot } from '../../model/room-types';
 import type { Wish } from '../wish';
 import { useByStaff } from './use-by-staff';
 import { useCamCard } from './use-cam-card';
+import { useCamLost } from './use-cam-lost';
 import { useCamReopen } from './use-cam-reopen';
 import { useVisit } from './use-visit';
 
 interface RoomCamInput {
   client: RoomClient;
-  snap: Pick<RoomSnapshot, 'camOn' | 'status'>;
+  snap: Pick<RoomSnapshot, 'camOn' | 'camLost' | 'status'>;
   access: CamMic;
   wish: Pick<Wish, 'press' | 'cameraOn'>;
   /** Without it a check never says that a refusal is over. */
@@ -40,7 +41,8 @@ const sayOn = () => AccessibilityInfo.announceForAccessibility(t.mobileRoom.cam.
 /** Its card, its own actions, and who turned it off. */
 function useCamState({ client, snap, access, report }: RoomCamInput) {
   const card = useCamCard({ camOn: snap.camOn, answer: access.answer.cam, report });
-  const staff = useByStaff(snap.camOn, snap.status === 'connected');
+  useCamLost(snap.camLost, card.lost);
+  const staff = useByStaff(snap.camOn, snap.status === 'connected' && !snap.camLost);
   const visit = useVisit(client);
   const close = () => {
     staff.closingSelf();

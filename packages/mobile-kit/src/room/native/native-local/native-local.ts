@@ -4,13 +4,13 @@ import type { MediaWish } from '../../model/room-types';
 import type { LiveKitNative } from '../livekit-native';
 import { cameraControls } from './native-camera';
 import type { LocalPorts } from './native-local.types';
+import { screenBox } from './native-screen-box';
 import { quiet, turnOf } from './native-turn';
 
 /** One's own microphone, camera and screen in the room, and the front ↔ back camera. */
 export function localControls(n: Pick<LiveKitNative, 'lk'>, room: Room, ports: LocalPorts) {
   const { emit, over } = ports;
   const me = () => room.localParticipant;
-  let sharing = false;
   const camera = cameraControls(n, room, ports);
   const turnMic = (on: boolean): Promise<MicTurn> =>
     me()
@@ -32,11 +32,9 @@ export function localControls(n: Pick<LiveKitNative, 'lk'>, room: Room, ports: L
       emit();
       return turn;
     },
-    asking: () => sharing,
+    asking: screenBox(me()),
     setScreenShare: async (on: boolean) => {
-      sharing = on;
       const done = await quiet(() => me().setScreenShareEnabled(on));
-      sharing = false;
       emit();
       return done;
     },

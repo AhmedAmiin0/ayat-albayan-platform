@@ -19,11 +19,20 @@ export async function onCamera(p: FakePlatform) {
   await push(p, { status: 'connected', micOn: true, camOn: true, tiles: [MINE] });
 }
 
-/** Out of the app for this long, then back in it. */
-export async function awayFor(seconds: number) {
+/** Out of the app for this long, then back in it; `meanwhile` comes `after` so many seconds. */
+export async function awayFor(
+  seconds: number,
+  meanwhile?: { after: number; happens: () => Promise<unknown> },
+) {
   const left = deviceNowMs();
+  const clock = jest.spyOn(Date, 'now');
+  const at = (passed: number) => clock.mockImplementation(() => left + passed * 1000);
   await settled(outOfApp);
-  jest.spyOn(Date, 'now').mockImplementation(() => left + seconds * 1000);
+  if (meanwhile) {
+    at(meanwhile.after);
+    await meanwhile.happens();
+  }
+  at(seconds);
   await comeBack();
 }
 

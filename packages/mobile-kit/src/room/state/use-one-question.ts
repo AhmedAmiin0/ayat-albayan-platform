@@ -42,7 +42,7 @@ export function useOneQuestion(known: () => CamMicAnswer) {
     return { answer, letGo };
   };
   return {
-    asking: () => open.current !== null,
+    asking: () => open.current?.answer ?? null,
     ask: (put: () => Promise<CamMicAnswer>) => {
       open.current ??= begin(put);
       return open.current.answer;

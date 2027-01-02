@@ -22,7 +22,7 @@ export function useRoomDevices({ client, platform, snap, access, wish, showing }
   const preview = useRoomPreview({ platform, showing, access, wish, reportCam });
   const controls = useRoomControls({ client, platform, snap, access, wish, reportCam });
   useComeBack({
-    asking: () => access.asking() || client.asking(),
+    asking: () => access.asking() ?? client.asking(),
     onBack: () => {
       preview.revive();
       controls.reviveCamera();
