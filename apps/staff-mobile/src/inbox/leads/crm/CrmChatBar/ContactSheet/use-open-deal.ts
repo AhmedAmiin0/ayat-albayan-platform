@@ -5,7 +5,7 @@ import { useLater } from '@/core/lib/later';
 import { inTree, useTreeBase } from '@/core/nav/tree-base';
 
 /** iOS presents one sheet at a time: the route opens once the contact sheet has slid away. */
-const AFTER_SHEET_MS = Platform.OS === 'ios' ? 350 : 0;
+const AFTER_SHEET_MS = Platform.select({ ios: 350, default: 0 });
 
 /**
  * «Open in the pipeline»: closes the sheet first, then goes back to the conversations screen on

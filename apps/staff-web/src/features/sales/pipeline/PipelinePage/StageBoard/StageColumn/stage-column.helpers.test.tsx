@@ -3,15 +3,12 @@ import { createEvent, fireEvent, render, screen } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
 import { stageColumnView } from './stage-column.helpers';
-import type { StageColumnProps } from './StageColumn.types';
 
-const ctx: StageColumnProps['ctx'] = {
-  ...{ base: 'admin', now: new Date(0), ownersShown: true, canMove: true },
-  ...{ pendingId: null, onMove: vi.fn() },
-};
+const kind = { keyOf: () => 'x', emptyText: '', render: () => null };
 const viewOf = (count: number, onDrop = vi.fn()) => {
-  const column = { stage: 'lost' as const, count, cards: [aPipelineCard().build()] };
-  return stageColumnView({ column, ctx, onDrop, onShowAll: vi.fn() });
+  const cards = [aPipelineCard().build()];
+  const column = { key: 'lost', label: 'خسارة', mark: null, count, cards };
+  return stageColumnView({ column, kind, onDrop, onShowAll: vi.fn() });
 };
 
 it('offers the whole stage only when it holds more than the column shows', () => {
@@ -29,4 +26,12 @@ it('takes a dropped card and asks to move it to this stage', () => {
   Object.defineProperty(event, 'dataTransfer', { value: { getData: () => 'lead-1' } });
   expect(fireEvent(target, event)).toBe(false);
   expect(onDrop).toHaveBeenCalledWith('lost', 'lead-1');
+});
+
+it('speaks the isolated name of a custom stage, else its label', () => {
+  const words = t.crm.pipeline.card.column.replace('{count}', '1');
+  expect(viewOf(1).spoken).toBe(words.replace('{stage}', 'خسارة'));
+  const column = { key: 's', label: 'عرض', spoken: 'معزول', mark: null, count: 1, cards: [] };
+  const view = stageColumnView({ column, kind, onDrop: vi.fn(), onShowAll: vi.fn() });
+  expect(view.spoken).toBe(words.replace('{stage}', 'معزول'));
 });

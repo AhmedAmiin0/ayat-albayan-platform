@@ -142,3 +142,6 @@ revoke all on function public.crm_contacts_merge(uuid, uuid, uuid)
   from public, anon, authenticated;
 revoke all on function public.crm_contact_absorb(uuid, uuid) from public, anon, authenticated;
 grant execute on function public.crm_contacts_merge(uuid, uuid, uuid) to service_role;
+
+-- The deals call functions the gateway does not know yet, so it reads them again.
+notify pgrst, 'reload schema';

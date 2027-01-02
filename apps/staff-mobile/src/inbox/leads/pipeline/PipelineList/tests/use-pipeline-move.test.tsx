@@ -15,7 +15,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() }, useFocusEffect: j
 const card = cardIn('contacted');
 const clock = { tz: 'Asia/Riyadh', cycle: '24', now: new Date('2026-12-30T07:00:00Z') } as const;
 const draw = async () => {
-  const input = { base: '', clock, onLeft: jest.fn() } as const;
+  const input = { base: '', clock, onLeft: jest.fn(), watch: jest.fn() } as const;
   const { result } = await renderHook(() => usePipelineMove(input), {
     wrapper: queryWrapper(pipelineClient()),
   });
