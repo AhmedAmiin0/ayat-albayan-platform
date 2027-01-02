@@ -22,7 +22,8 @@ interface OpenOptions extends RoomEntry {
   closeSheet?: (() => void) | undefined;
   /**
    * The press sits on a screen that must not stay (a link opened from a cold start): this replaces
-   * it once the join succeeds, so the room's back and the browser's return land there.
+   * it once the join succeeds, so the room's back and the browser's return land there. Over a
+   * running room it closes before whatever lies between them.
    */
   beneath?: Href;
   /** Asked once the join answered: nothing opens for a reader who left the pressed screen. */
@@ -67,8 +68,8 @@ export async function openRoom(
   inApp: boolean,
   options: OpenOptions = {},
 ): Promise<boolean> {
-  if (backToRunningRoom()) return true;
-  const { here = stays } = options;
+  const { here = stays, beneath } = options;
+  if (backToRunningRoom({ ownFirst: beneath !== undefined })) return true;
   const answer = await joinOrEnded(target);
   if (!here()) return false;
   await show({ target, answer }, inApp, options);

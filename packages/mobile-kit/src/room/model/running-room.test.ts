@@ -1,5 +1,5 @@
 import { roomHeld } from '@ab/client-core';
-import { backToRunningRoom, holdRoom, screensAbove } from './running-room';
+import { backToRunningRoom, holdRoom, popsOf, screensAbove } from './running-room';
 
 test('with no room open the caller opens one', () => {
   expect(backToRunningRoom()).toBe(false);
@@ -35,6 +35,16 @@ test('counts the screens stacked above the room', () => {
   expect(screensAbove(stack, 'room')).toBe(1);
   expect(screensAbove(stack, 'chat')).toBe(0);
   expect(screensAbove(stack, 'gone')).toBeNull();
+});
+
+test.each([
+  { above: 3, ownFirst: false, pops: [3] },
+  { above: 3, ownFirst: true, pops: [1, 2] },
+  { above: 1, ownFirst: true, pops: [1] },
+  { above: 0, ownFirst: true, pops: [] },
+  { above: 0, ownFirst: false, pops: [] },
+])('$above above, the front one first $ownFirst: closed by $pops', ({ above, ownFirst, pops }) => {
+  expect(popsOf(above, ownFirst)).toEqual(pops);
 });
 
 test('the chat knows while a room is open, until the last one closes', () => {

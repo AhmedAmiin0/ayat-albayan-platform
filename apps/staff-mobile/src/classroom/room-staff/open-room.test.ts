@@ -18,11 +18,11 @@ jest.mock('expo-router', () => ({
   },
 }));
 let mockNative: unknown = {};
-let mockRunning = false;
+const mockBack = jest.fn((_way?: object) => false);
 jest.mock('@ab/mobile-kit/room', () => ({
   ...jest.requireActual('@ab/mobile-kit/room'),
   liveKitNative: async () => mockNative,
-  backToRunningRoom: () => mockRunning,
+  backToRunningRoom: (way?: object) => mockBack(way),
 }));
 
 const ID = '0a5c2b1e-6c3e-4d61-9a43-1b2f9b8e7d10';
@@ -130,9 +130,11 @@ describe('a lesson ended for everyone', () => {
 
 test('in a lesson already (the chat banner over the room): back to it, no second join or room', async () => {
   const before = mockApi.writes().length;
-  mockRunning = true;
+  mockBack.mockReturnValueOnce(true).mockReturnValueOnce(true);
   await openRoom({ kind: 'lesson', id: ID }, true);
-  mockRunning = false;
+  expect(mockBack).toHaveBeenLastCalledWith({ ownFirst: false });
+  await openRoom({ kind: 'lesson', id: ID }, true, { beneath: '/teacher/today' });
+  expect(mockBack).toHaveBeenLastCalledWith({ ownFirst: true });
   expect(mockApi.writes()).toHaveLength(before);
-  expect(mockPush).not.toHaveBeenCalled();
+  expect([mockPush, mockReplace].map((f) => f.mock.calls.length)).toEqual([0, 0]);
 });

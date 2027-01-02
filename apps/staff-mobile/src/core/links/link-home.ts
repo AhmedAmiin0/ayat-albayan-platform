@@ -22,9 +22,11 @@ const TREE_HOME = z.record(gateStatus, z.string().nullable()).readonly().decode(
 export const homeOf = (gate: GateStatus): string => TREE_HOME[gate] ?? '/';
 
 /**
- * Leaves a link screen: for the room running on this phone, which must never go on under another
- * screen, else for the tree's landing; replace, so back never returns to the link.
+ * Leaves a link's screen: for the room running on this phone, which must never go on under another
+ * screen, else for the tree's landing; replace, so back never returns to the link. The link closes
+ * first: a screen between it and the room may ask before it is left (a shared lesson's report), and
+ * its reader answers there, not on a link.
  */
 export const goHomeFrom = (gate: GateStatus) => (): void => {
-  if (!backToRunningRoom()) router.replace(homeOf(gate));
+  if (!backToRunningRoom({ ownFirst: true })) router.replace(homeOf(gate));
 };

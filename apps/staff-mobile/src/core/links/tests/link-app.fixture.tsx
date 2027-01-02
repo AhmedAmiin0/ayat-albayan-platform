@@ -1,8 +1,10 @@
 import { AppText, Button } from '@ab/mobile-kit';
 import { useRunningRoom } from '@ab/mobile-kit/testing';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useNavigation } from 'expo-router';
+import { usePreventRemove } from 'expo-router/react-navigation';
 import { useState } from 'react';
-import { TabStack } from '@/core/nav/TabStack';
+import { Alert } from 'react-native';
+import { TabStack, tabStackSettings } from '@/core/nav/TabStack';
 import TabsLayout from '../../../../app/(tabs)/_layout';
 import RootLayout from '../../../../app/_layout';
 import * as nativeIntent from '../../../../app/+native-intent';
@@ -12,8 +14,20 @@ import TeacherLayout from '../../../../app/teacher/_layout';
 
 const stub = (label: string) => () => <AppText>{label}</AppText>;
 
+/** The lesson whose report form asks before it is left, as a shared lesson's does (useLaterAsk). */
+export const ASKING = '44444444-4444-4444-8444-444444444444';
+export const LATER = 'later';
+export const STAY = 'write it now';
+
 function ReportStub() {
   const { lessonId } = useLocalSearchParams<{ lessonId?: string }>();
+  const navigation = useNavigation();
+  usePreventRemove(lessonId === ASKING, ({ data }) =>
+    Alert.alert('leave the report?', undefined, [
+      { text: LATER, onPress: () => navigation.dispatch(data.action) },
+      { text: STAY },
+    ]),
+  );
   return <AppText>{`report-form ${lessonId ?? ''}`}</AppText>;
 }
 
@@ -47,8 +61,9 @@ export const linkApp = {
   'assistant/lessons': stub('assistant-lessons'),
   'sales/_layout': TabStack,
   'sales/more': stub('sales-more'),
+  'inbox/thread/[id]': stub('chat'),
   'teacher/_layout': TeacherLayout,
-  'teacher/today/_layout': TabStack,
+  'teacher/today/_layout': { default: TabStack, unstable_settings: tabStackSettings },
   'teacher/today/index': stub('teacher-today'),
   'teacher/today/report/[lessonId]': ReportStub,
 };
