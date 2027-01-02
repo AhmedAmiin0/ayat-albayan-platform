@@ -1,4 +1,5 @@
 import { ar, expect, test } from '../../support/core/fixtures';
+import { setSetting } from '../../support/core/messages';
 import { withSql } from '../../support/core/schedule';
 import { stubReset } from '../../support/core/wa-stub';
 import { SINGLE_LINE } from '../../support/messaging/wa-lines';
@@ -32,8 +33,12 @@ test.describe('the family room on the family host', () => {
     );
     await stubReset();
     await openCodes();
+    await setSetting('family_chat_enabled', true);
   });
-  test.afterEach(closeCodes);
+  test.afterEach(async () => {
+    await setSetting('family_chat_enabled', false);
+    await closeCodes();
+  });
 
   test('device check, waiting for the teacher, leave asks first, «رجوع» to the card', async ({
     browser,
