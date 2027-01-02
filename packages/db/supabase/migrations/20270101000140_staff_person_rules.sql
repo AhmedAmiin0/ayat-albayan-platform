@@ -12,12 +12,17 @@
 -- 4. The login and the number of somebody on file change through the API only, which asks for the
 --    right to their papers first (docs/83-hr.md §4). The policies teachers_admin and
 --    profiles_admin_update go by the base role alone, so a client session is refused here (42501).
+--    It neither adds a teacher with a login that is on file, nor gives a teacher such a login, nor
+--    deletes a teacher on file.
 -- Expand only, idempotent.
 --
 -- MANUAL ROLLBACK (after the code rollback): drop the triggers staff_people_lock,
---   staff_login_follow, staff_teacher_deleted, staff_sign_in_guard (teachers), staff_people_lock,
---   staff_login_deleted, staff_sign_in_guard (profiles), staff_people_lock, staff_login_fill, staff_members_one_person (staff_members), then
---   the functions of the same names.
+--   staff_login_follow, staff_teacher_deleted, staff_sign_in_guard, staff_sign_in_guard_insert and
+--   staff_sign_in_guard_delete (teachers), staff_people_lock, staff_login_deleted,
+--   staff_sign_in_guard (profiles), staff_people_lock, staff_login_fill, staff_members_one_person
+--   (staff_members), then the functions staff_people_lock, staff_login_follow,
+--   staff_teacher_deleted, staff_sign_in_guard, staff_login_deleted, staff_login_fill and
+--   staff_members_one_person.
 
 set local lock_timeout = '5s';
 
@@ -91,11 +96,19 @@ end $$;
 
 create or replace function public.staff_sign_in_guard() returns trigger
   language plpgsql security definer set search_path = '' as $$
+declare
+  -- As json: an insert has no old row, a delete no new one, and a profile no profile_id.
+  v_row uuid := (to_jsonb(old) ->> 'id')::uuid;
+  v_login uuid := (to_jsonb(new) ->> 'profile_id')::uuid;
 begin
   if public.is_client_session() and exists (
-    select 1 from public.staff_members m where m.teacher_id = old.id or m.profile_id = old.id
+    select 1 from public.staff_members m
+     where m.teacher_id = v_row or m.profile_id in (v_row, v_login)
   ) then
     raise exception 'staff_sign_in_through_api' using errcode = '42501';
+  end if;
+  if tg_op = 'DELETE' then
+    return old;
   end if;
   return new;
 end $$;
@@ -140,6 +153,12 @@ create trigger staff_sign_in_guard before update of profile_id, phone_e164 on pu
   for each row when (new.profile_id is distinct from old.profile_id
     or new.phone_e164 is distinct from old.phone_e164)
   execute function public.staff_sign_in_guard();
+drop trigger if exists staff_sign_in_guard_insert on public.teachers;
+create trigger staff_sign_in_guard_insert before insert on public.teachers
+  for each row when (new.profile_id is not null) execute function public.staff_sign_in_guard();
+drop trigger if exists staff_sign_in_guard_delete on public.teachers;
+create trigger staff_sign_in_guard_delete before delete on public.teachers
+  for each row execute function public.staff_sign_in_guard();
 drop trigger if exists staff_sign_in_guard on public.profiles;
 create trigger staff_sign_in_guard before update of phone_e164 on public.profiles
   for each row when (new.phone_e164 is distinct from old.phone_e164)

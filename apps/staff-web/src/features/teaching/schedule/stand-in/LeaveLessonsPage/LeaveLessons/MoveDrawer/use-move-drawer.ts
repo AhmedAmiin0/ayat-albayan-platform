@@ -5,7 +5,7 @@ import { useReaderClock } from '@/features/teaching/schedule/stand-in/use-reader
 import type { MoveDrawerProps } from './MoveDrawer.types';
 
 /** A request without an answer comes first; «another time» opens the sheet near the asked one. */
-export function useMoveDrawer({ row, timeOffId, onClose, onRefused }: MoveDrawerProps) {
+export function useMoveDrawer({ row, timeOffId, ...on }: MoveDrawerProps) {
   const { lesson } = row;
   const { student, when } = rowNames(row, useReaderClock());
   const [near, setNear] = useState<string | null>(null);
@@ -15,8 +15,12 @@ export function useMoveDrawer({ row, timeOffId, onClose, onRefused }: MoveDrawer
     lesson,
     answering,
     near: near ?? lesson.starts_at,
-    fromLeave: { timeOffId, onRefused: (error: unknown) => onRefused(row, error) },
+    fromLeave: {
+      timeOffId,
+      onRefused: (error: unknown) => on.onRefused(row, error),
+      onUntold: () => on.onUntold(row),
+    },
     openSheet: setNear,
-    onBack: lesson.pending_proposal === null ? onClose : () => setNear(null),
+    onBack: lesson.pending_proposal === null ? on.onClose : () => setNear(null),
   };
 }

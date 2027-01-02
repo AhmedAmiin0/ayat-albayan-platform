@@ -32,7 +32,7 @@ export function WeekSchedule(props: WeekScheduleProps) {
           }
           more={
             <>
-              <SyncScheduleButton onDone={s.setNotice} />
+              <SyncScheduleButton onDone={s.say} />
               <div className="max-sm:hidden">
                 <NewMeetingMenu variant="secondary" />
               </div>
@@ -56,8 +56,8 @@ export function WeekSchedule(props: WeekScheduleProps) {
         onOpen={s.openLesson}
         onDay={s.nav.onDay}
       />
-      {s.open && <LessonDrawer lesson={s.open} onClose={s.closeLesson} onDone={s.setNotice} />}
-      {s.notice && <Toast message={s.notice} onDismiss={s.closeNotice} />}
+      {s.open && <LessonDrawer lesson={s.open} onClose={s.closeLesson} onDone={s.say} />}
+      {s.notice && <Toast {...s.notice} onDismiss={s.closeNotice} />}
     </>
   );
 }

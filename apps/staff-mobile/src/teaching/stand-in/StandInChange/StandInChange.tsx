@@ -24,7 +24,6 @@ export function StandInChange(props: StandInChangeProps) {
             onChoose={s.mark}
           />
           {s.told === null ? null : <Note>{s.told}</Note>}
-          <Refusal failure={s.failure} />
           <Button
             label={t.hr.standIn.change.save}
             busy={s.saving}
@@ -34,6 +33,7 @@ export function StandInChange(props: StandInChangeProps) {
           <Button variant="ghost" label={t.common.back} disabled={s.saving} onPress={s.close} />
         </>
       ) : null}
+      <Refusal failure={s.failure} />
     </View>
   );
 }

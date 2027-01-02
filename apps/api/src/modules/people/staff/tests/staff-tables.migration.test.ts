@@ -71,6 +71,16 @@ describe('the staff migrations (docs/83-hr.md §6)', () => {
       expect(flat).toContain(`create trigger staff_sign_in_guard before update of ${change}`);
   });
 
+  it('judges a teacher a client session adds or deletes too, by the row and by the login', () => {
+    const { flat } = staffMigration('staff_person_rules');
+    expect(flat).toContain('m.teacher_id = v_row or m.profile_id in (v_row, v_login)');
+    for (const when of [
+      'insert on public.teachers for each row when (new.profile_id is not null)',
+      'delete on public.teachers for each row',
+    ])
+      expect(flat).toContain(`before ${when} execute function public.staff_sign_in_guard();`);
+  });
+
   it('makes the bucket private with the limits of the storage rules', () => {
     const { flat } = staffMigration('staff_papers_seed');
     const rule = BUCKET_RULES[BUCKETS.staffPapers];

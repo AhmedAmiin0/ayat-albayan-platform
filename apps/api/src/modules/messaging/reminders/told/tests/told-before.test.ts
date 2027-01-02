@@ -79,6 +79,22 @@ describe('a family hears one hour once (docs/83-hr.md §5.7)', () => {
     expect(left).toEqual(['lesson_reminder:other:g1']);
   });
 
+  it('the button of the one before opens another teacher’s Meet room: it goes out again', async () => {
+    const meet = (button: string, key = 'lesson_reminder_meet') => ({
+      ...{ template_key: key, template_params: { button } },
+    });
+    const planned = {
+      rows: [{ ...row('lesson_reminder:new:g1'), ...meet('bbb') }],
+      candidates: [],
+    };
+    const after = (told: object) =>
+      leftOf({ data: [{ ...sentRow('lesson_reminder:old:g1'), ...told }] }, planned);
+    expect(await after(meet('aaa'))).toHaveLength(1);
+    expect(await after(meet('bbb', 'lesson_reminder'))).toHaveLength(1);
+    expect(await after({ template_key: null, template_params: null })).toHaveLength(1);
+    expect(await after(meet('bbb'))).toEqual([]);
+  });
+
   it('nothing really went out: everything does now', async () => {
     const t = setup({});
     expect(await t.told.left(PLANNED)).toEqual(PLANNED);
@@ -87,6 +103,7 @@ describe('a family hears one hour once (docs/83-hr.md §5.7)', () => {
       'sent',
       'delivered',
       'read',
+      'sent_manually',
     ]);
   });
 

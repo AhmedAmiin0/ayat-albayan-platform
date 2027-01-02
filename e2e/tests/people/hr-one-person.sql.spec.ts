@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import { as, rolledBack, userId } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
+import { asApi } from '../../support/people/hr-records';
 import { giveLogin, onFile, refusal, staff, teacher } from '../../support/people/hr';
 
 // One staff row per person (staff_members_one_person, docs/83-hr.md §6), whichever side is
@@ -106,6 +107,30 @@ test.describe('one staff row per person', () => {
       expect(await asAdmin(callLogin)).toBe(refused);
       expect(await refusal(tx, callLogin)).toBe('ok');
       expect(await asAdmin(call(free, '+201099990003'))).toBe('ok');
+    });
+  });
+
+  test('a client session adds, links and deletes nobody on file; the api does', async () => {
+    await rolledBack(async (tx) => {
+      const admin = await userId(tx, USERS.admin.email);
+      const login = await staffUser(tx, { tag: 'hr-filed', role: 'teacher' });
+      const second = await staffUser(tx, { tag: 'hr-filed-too', role: 'teacher' });
+      const other = await staffUser(tx, { tag: 'hr-plain-login', role: 'teacher' });
+      await staff(tx, { login });
+      await staff(tx, { login: second });
+      const filed = await teacher(tx, { name: 'معلمة لها ملف' });
+      await staff(tx, { teacher: filed });
+      const free = await teacher(tx, { name: 'معلمة خارج الملفات' });
+      const writes: (() => Promise<unknown>)[] = [
+        () => teacher(tx, { name: 'معلمة جديدة', login }),
+        () => giveLogin(tx, { teacher: free, login: second }),
+        () => tx`delete from public.teachers where id = ${filed}`,
+      ];
+      for (const write of writes)
+        expect(await refusal(tx, () => as(tx, admin, write))).toBe('staff_sign_in_through_api');
+      for (const write of writes) expect(await refusal(tx, () => asApi(tx, write))).toBe('ok');
+      const nobodyOnFile = () => teacher(tx, { name: 'معلمة بحساب آخر', login: other });
+      expect(await refusal(tx, () => as(tx, admin, nobodyOnFile))).toBe('ok');
     });
   });
 });

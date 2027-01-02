@@ -36,6 +36,7 @@ export function LeaveLessons(props: LeaveLessonsProps) {
           onClose={sheets.close}
           onDone={sheets.onMoved}
           onRefused={sheets.onRefused}
+          onUntold={sheets.onUntold}
         />
       )}
       {sheet?.kind === 'teacher' && (

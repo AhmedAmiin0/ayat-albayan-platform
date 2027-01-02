@@ -12,4 +12,6 @@ export interface ToldRow {
   lesson_id: string | null;
   guardian_id: string | null;
   dedup_key: string | null;
+  template_key: string | null;
+  template_params: unknown;
 }

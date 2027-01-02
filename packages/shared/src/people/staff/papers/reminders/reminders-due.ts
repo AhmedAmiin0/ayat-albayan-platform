@@ -1,5 +1,5 @@
 import { addDays, calendarDaysBetween, localDateIn } from '@ab/time';
-import { hasLeft, type AcademyClock } from '../last-day';
+import { hasLeft, outlasts, type AcademyClock } from '../last-day';
 import { isAccepted } from '../paper-state';
 import type { PaperKindRule } from '../papers-chip';
 import type { DueReminder, RemindInput } from './reminders-due.types';
@@ -9,10 +9,6 @@ type Ending = Pick<DueReminder, 'about' | 'id'> & {
   /** The kind whose reminder days it follows. */
   kind: PaperKindRule | undefined;
 };
-
-/** One without a last day may be another thing of its kind: an id for life renews no passport. */
-const outlasts = (other: string | null, day: string | null): boolean =>
-  day !== null && other !== null && other > day;
 
 type Contract = RemindInput['contracts'][number];
 

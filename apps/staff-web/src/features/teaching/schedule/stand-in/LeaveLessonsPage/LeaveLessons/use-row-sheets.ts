@@ -37,6 +37,10 @@ export function useRowSheets({ pick, save }: RowSheetsInput) {
       setMoved(message);
       close();
     },
+    onUntold: (row: CoverRow) => {
+      close();
+      save.movedUntold(row);
+    },
     /** What the sheet can still mend stays in the sheet. */
     onRefused: (row: CoverRow, error: unknown) => {
       if (!isRowChanged(error)) return;

@@ -53,7 +53,7 @@ export class QuickReplies {
     if (fromPayload) return this.theirs({ lessonId: fromPayload, guardianId });
     const answered = await this.answeredLesson({ m, phone, rating });
     if (rating) return answered;
-    if (answered) return (await this.theirs({ lessonId: answered, guardianId })) ?? answered;
+    if (answered) return this.followed({ lessonId: answered, guardianId });
     // A typed yes counts only within the reply window.
     const windowMs = await this.queries.replyWindowMs();
     const since = new Date(m.at.getTime() - windowMs);
@@ -67,6 +67,12 @@ export class QuickReplies {
     const next = asked && (await this.sameHour.after(asked));
     const moved = next && (await this.queries.guardianLesson({ ...ask, lessonId: next }));
     return (moved || asked)?.id ?? null;
+  }
+
+  /** theirs() of an answered message's lesson; the lesson itself, with no read, while it is off. */
+  private async followed(ask: GuardianAsk): Promise<string> {
+    const isOn = await this.sameHour.follows();
+    return (isOn ? await this.theirs(ask) : null) ?? ask.lessonId;
   }
 
   /** The lesson of the outbound message this replies to (same phone; a rating: only lesson_rating). */

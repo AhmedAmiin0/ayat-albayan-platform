@@ -1,6 +1,7 @@
 import { ApiError } from '@ab/client-core';
 import { mockCall } from '@ab/testing/mock-call';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { useQuery } from '@tanstack/react-query';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { pathKey, t } from '@ab/mobile-kit';
 import { StandInChange } from '@/teaching/stand-in';
 import { candidate, FIRST, firstLesson, SARA } from '@/teaching/stand-in/testing/leave.fixture';
@@ -27,11 +28,18 @@ const onDone = jest.fn();
 const change = () => screen.queryByRole('button', { name: S.change.action });
 const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
 
+/** The sheet's lesson swaps in the row just read, as useLessonDetails does. */
+function Sheet({ lesson }: { lesson: typeof row.lesson }) {
+  const { data } = useQuery({ queryKey: pathKey('/test/lesson'), queryFn: () => lesson });
+  return <StandInChange lesson={data ?? lesson} onDone={onDone} />;
+}
+
 async function show(lesson: typeof row.lesson = HELD, on = true) {
   const client = createTestQueryClient();
   seedPublicConfig(client, { hr_leave_lessons_enabled: on });
   client.setQueryData(pathKey('/auth/me'), { role: 'admin', permissions: ['lessons.write'] });
-  await renderWithQuery(<StandInChange lesson={lesson} onDone={onDone} />, client);
+  await renderWithQuery(<Sheet lesson={lesson} />, client);
+  return client;
 }
 
 beforeEach(() => {
@@ -86,6 +94,22 @@ test('a refusal is said and the list stays', async () => {
   expect(await screen.findByText(S.errors.gender_rule)).toBeTruthy();
   expect(screen.getByRole('button', { name: S.change.save })).toBeTruthy();
   expect(onDone).not.toHaveBeenCalled();
+});
+
+test('a refusal because the lesson moved on is still said, and gone when the list opens', async () => {
+  mockApi.answer('POST', MOVE, Promise.reject(new ApiError(409, { code: 'leave_decided' })));
+  const client = await show();
+  await press(S.change.action);
+  await fireEvent.press(await screen.findByRole('radio', { name: /هدى سمير/ }));
+  await press(S.change.save);
+  await screen.findByText(S.errors.leave_decided);
+  const read = (lesson: object) => act(() => client.setQueryData(pathKey('/test/lesson'), lesson));
+  await read({ ...HELD, allowed_events: [] });
+  await waitFor(() => expect(screen.queryByRole('button', { name: S.change.save })).toBeNull());
+  expect(screen.getByText(S.errors.leave_decided)).toBeTruthy();
+  await read(HELD);
+  await fireEvent.press(await screen.findByRole('button', { name: t.common.back }));
+  expect(screen.queryByText(S.errors.leave_decided)).toBeNull();
 });
 
 test('its own teacher is still away: says to change the leave first', async () => {

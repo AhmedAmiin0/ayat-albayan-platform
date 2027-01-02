@@ -68,11 +68,18 @@ export function useStandInChange({ lesson, onDone, onLeave }: StandInChangeProps
     },
     onSettled: () => invalidateKeys(client, write.staleKeys()),
   });
+  const fresh = (then: () => void) => {
+    save.reset();
+    then();
+  };
   const now = useNow();
   const on = useLeaveLessonsOn();
   const changeable = on && isStandInChangeable(lesson, now);
   return {
     ...choice,
+    // A former refusal says nothing of the next try.
+    open: () => fresh(choice.open),
+    close: () => fresh(choice.close),
     insteadOf: insteadOf(lesson),
     changeable,
     isOpen: choice.isOpen && changeable,

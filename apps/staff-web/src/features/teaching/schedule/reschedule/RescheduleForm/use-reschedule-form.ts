@@ -29,7 +29,8 @@ function useMove({ lesson, fromLeave, onDone }: RescheduleFormProps) {
     mutationFn: (body: RescheduleRequest) => rescheduleLesson({ id: lesson.id, body }),
     onSuccess: async ({ told = true }) => {
       await queryClient.invalidateQueries({ queryKey: LESSONS_KEY });
-      onDone(told ? t.lessons.rescheduled : t.hr.standIn.untold.move);
+      if (told) onDone(t.lessons.rescheduled);
+      else fromLeave?.onUntold();
     },
     onError: (error) => fromLeave?.onRefused(error),
   });
@@ -62,9 +63,19 @@ function scopesOf({ lesson, fromLeave }: RescheduleFormProps, onChange: ScopeSet
   return fromLeave ? null : { onChange, ruleAllowed, label: t.lessons.scopeLabelMove };
 }
 
+/** What the slot grid shows of the move as it is picked now. */
+function useShownTime({ lesson, near = lesson.starts_at }: RescheduleFormProps, draft: MoveDraft) {
+  return {
+    ...{ lesson, near, startsAt: draft.startsAt, scope: draft.scope },
+    tz: familyTz(lesson),
+    clock: { ...useClock(), tz: useViewerTz() },
+    days: moveDays(lesson, draft),
+  };
+}
+
 /** Picks a start on the teacher's slot grid (R-SCH-07, journey 4); a 409 clash allows override. */
 export function useRescheduleForm(props: RescheduleFormProps) {
-  const { lesson, near, fromLeave } = props;
+  const { lesson, fromLeave } = props;
   const move = useMove(props);
   const shared = useSharedCourse();
   const form = useAppForm(
@@ -90,13 +101,7 @@ export function useRescheduleForm(props: RescheduleFormProps) {
   };
   const scoped = byScope(lesson, draft.scope, { pick, set: (s) => form.setFieldValue('scope', s) });
   const time = {
-    lesson,
-    near: near ?? lesson.starts_at,
-    startsAt: draft.startsAt,
-    scope: draft.scope,
-    tz: familyTz(lesson),
-    clock: { ...useClock(), tz: useViewerTz() },
-    days: moveDays(lesson, draft),
+    ...useShownTime(props, draft),
     onPick: pick,
     onDays: (days: number[]) => form.setFieldValue('byday', days),
   };

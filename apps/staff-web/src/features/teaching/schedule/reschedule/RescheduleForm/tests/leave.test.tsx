@@ -44,6 +44,7 @@ function renderForm(moved: LessonView, more: Partial<RescheduleFormProps> = {}) 
     </QueryClientProvider>,
   );
 }
+const fromLeave = { timeOffId: LEAVE, onRefused: vi.fn(), onUntold: vi.fn() };
 const submit = () => screen.getByRole('button', { name: t.lessons.rescheduleSubmit });
 async function pickFree() {
   const day = await screen.findByRole('region', { name: new RegExp(`^${t.enums.weekday[2]} `) });
@@ -58,7 +59,7 @@ const teachersAsked = () =>
 
 describe('a move from the page of a leave (docs/83 §5.3)', () => {
   it('names the leave and the hour the sender saw', async () => {
-    renderForm(L, { fromLeave: { timeOffId: LEAVE, onRefused: vi.fn() } });
+    renderForm(L, { fromLeave });
     await pickFree();
     fireEvent.click(submit());
     expect(await sent()).toMatchObject({ timeOffId: LEAVE, expectedStartsAt: L.starts_at });
@@ -73,7 +74,6 @@ describe('a move from the page of a leave (docs/83 §5.3)', () => {
 
   it('its way out says where it goes: back, and to the lesson only from the schedule', () => {
     const back = (name: string) => screen.queryByRole('button', { name });
-    const fromLeave = { timeOffId: LEAVE, onRefused: vi.fn() };
     const { unmount } = renderForm(L, { fromLeave, backLabel: t.common.back });
     expect(back(t.common.back)).toBeTruthy();
     expect(back(t.lessons.back)).toBeNull();
@@ -82,23 +82,21 @@ describe('a move from the page of a leave (docs/83 §5.3)', () => {
     expect(back(t.lessons.back)).toBeTruthy();
   });
 
-  it.each([
-    [true, t.lessons.rescheduled],
-    [false, t.hr.standIn.untold.move],
-  ])('says what the server did with the news: told %s', async (told, words) => {
-    const onDone = vi.fn();
+  it.each([true, false])('says what the server did with the news: told %s', async (told) => {
+    const [onDone, onUntold] = [vi.fn(), vi.fn()];
     mockApi.onWrite(() => ({ ...L, told }));
-    renderForm(L, { fromLeave: { timeOffId: LEAVE, onRefused: vi.fn() }, onDone });
+    renderForm(L, { fromLeave: { ...fromLeave, onUntold }, onDone });
     await pickFree();
     fireEvent.click(submit());
-    await waitFor(() => expect(onDone).toHaveBeenCalledWith(words));
+    await waitFor(() => expect([...onDone.mock.calls, ...onUntold.mock.calls]).toHaveLength(1));
+    expect(onDone.mock.calls).toEqual(told ? [[t.lessons.rescheduled]] : []);
   });
 
   it('a refusal is told to that page', async () => {
     const onRefused = vi.fn();
     const decided = new ApiError(409, { code: 'leave_decided' });
     mockApi.onWrite(() => Promise.reject(decided));
-    renderForm(L, { fromLeave: { timeOffId: LEAVE, onRefused } });
+    renderForm(L, { fromLeave: { ...fromLeave, onRefused } });
     await pickFree();
     fireEvent.click(submit());
     await waitFor(() => expect(onRefused).toHaveBeenCalledWith(decided));

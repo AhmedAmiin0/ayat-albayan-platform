@@ -15,6 +15,8 @@ export interface RescheduleFormProps {
 interface FromLeave {
   timeOffId: string;
   onRefused: (error: unknown) => void;
+  /** Moved, but its hour had come by then: the office has to phone. */
+  onUntold: () => void;
 }
 
 /** The move as picked; '' is no slot yet, a null byday is the old rule's days (seriesDays). */

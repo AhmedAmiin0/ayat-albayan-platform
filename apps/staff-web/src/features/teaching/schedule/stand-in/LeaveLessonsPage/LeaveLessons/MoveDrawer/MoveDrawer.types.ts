@@ -8,4 +8,6 @@ export interface MoveDrawerProps {
   /** The lesson was moved or its request answered; the words to say so. */
   onDone: (message: string) => void;
   onRefused: (row: CoverRow, error: unknown) => void;
+  /** Moved, and nobody heard of it. */
+  onUntold: (row: CoverRow) => void;
 }

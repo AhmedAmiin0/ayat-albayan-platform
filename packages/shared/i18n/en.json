@@ -13407,7 +13407,7 @@
       "untold": {
         "stand_in": "The hour of the lesson came before this was saved, so nobody was notified. Please phone the family, the teacher and the stand-in.",
         "move": "The hour of the lesson came before this was saved, so the teacher was not notified. Please phone the family and the teacher with the new time.",
-        "cancel": "The hour of the lesson came before this was saved, so nobody was notified of the cancellation. Please phone the family and the teacher.",
+        "cancel": "The hour of the lesson came before this was saved, so nobody was notified of the cancellation. Please phone the family.",
         "keep": "The hour of the lesson came before this was saved, so nobody was notified."
       },
       "noAccount": {

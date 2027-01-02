@@ -47,11 +47,32 @@ describe('papersChip: one line for all papers of a person', () => {
     expect(chip(kinds, papers)).toEqual({ state: 'ended', kind: named('identity') });
   });
 
-  it('judges a kind by its longest running paper', () => {
+  it('an id for life plus a passport that ends: the passport is named, as in the reminder', () => {
+    const kinds = [kind('identity')];
+    const forLife = paper('identity');
+    const ending = paper('identity', '2027-01-03');
+    const named12 = { state: 'ending', kind: named('identity'), days_left: 12 };
+    expect(chip(kinds, [forLife, ending])).toEqual(named12);
+    expect(chip(kinds, [ending, forLife])).toEqual(named12);
+    const ended = paper('identity', '2026-12-21');
+    expect(chip(kinds, [forLife, ended])).toEqual({ state: 'ended', kind: named('identity') });
+    expect(chip(kinds, [forLife, ended, ending])).toEqual(named12);
+  });
+
+  it('an open contract after one that ended: nothing ends', () => {
+    const ofContract = (id: string) => ({ ...paper('contract'), contract_id: id });
+    const contracts = [
+      { id: 'c1', until_day: '2026-06-30' },
+      { id: 'c2', until_day: null },
+    ];
+    const papers = [ofContract('c1'), ofContract('c2')];
+    const input = { kinds: [kind('contract')], papers, contracts, owner: office, replaced: [] };
+    expect(papersChip(input, clock)).toEqual({ state: 'complete' });
+  });
+
+  it('judges a kind by the last day that comes latest', () => {
     const kinds = [kind('ijazah')];
     const ended = paper('ijazah', '2026-01-01');
-    expect(chip(kinds, [ended, paper('ijazah')])).toEqual({ state: 'complete' });
-    expect(chip(kinds, [paper('ijazah'), ended])).toEqual({ state: 'complete' });
     expect(chip(kinds, [paper('ijazah', '2030-01-01'), ended])).toEqual({ state: 'complete' });
     expect(chip(kinds, [ended, paper('ijazah', '2027-01-03')])).toMatchObject({ days_left: 12 });
   });

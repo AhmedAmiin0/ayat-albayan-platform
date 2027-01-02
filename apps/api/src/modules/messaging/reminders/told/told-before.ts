@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { z } from 'zod';
 import type { RoomCandidate } from '@/modules/messaging/reminders/plan/reminders.links';
 import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import { SameHourLesson } from '@/modules/teaching/lesson-links';
@@ -14,10 +15,24 @@ const withoutLesson = (key: string): string => {
 };
 const linkOf = (guardianId: string | null): string => `link:${guardianId ?? ''}`;
 
+const buttonSchema = z.looseObject({ button: z.string() });
+
+/**
+ * The Meet room a reminder's button opens: an address of Meet's own, which no link of ours can lead
+ * on to the stand-in's room. Null for every other reminder.
+ */
+const meetRoomOf = (sent: Pick<ToldRow, 'template_key' | 'template_params'>): string | null => {
+  const isMeet = sent.template_key === 'lesson_reminder_meet';
+  const button = buttonSchema.safeParse(sent.template_params).data?.button;
+  return isMeet ? `meet:${button ?? ''}` : null;
+};
+
 /** What one family was told of the lessons before this one. */
-const markOf = ({ dedup_key, guardian_id }: ToldRow): string[] => {
-  const key = withoutLesson(dedup_key ?? '');
-  return key.endsWith(ROOM) ? [key, linkOf(guardian_id)] : [key];
+const markOf = (sent: ToldRow): string[] => {
+  const key = withoutLesson(sent.dedup_key ?? '');
+  const room = meetRoomOf(sent);
+  const extra = key.endsWith(ROOM) ? [linkOf(sent.guardian_id)] : [];
+  return [key, ...extra, ...(room === null ? [] : [`${key}:${room}`])];
 };
 
 /**
@@ -60,6 +75,8 @@ export class ToldBefore {
 /** The classroom link names the hour too, so it stands for the same-day reminder. */
 function isTold(row: QueuedMessage, has: (mark: string) => boolean): boolean {
   if (row.guardian_id === null) return false;
+  const room = meetRoomOf(row);
+  if (room !== null) return has(`${withoutLesson(row.dedup_key)}:${room}`);
   const isSameDay = row.dedup_key.startsWith('lesson_reminder:');
   return has(withoutLesson(row.dedup_key)) || (isSameDay && has(linkOf(row.guardian_id)));
 }

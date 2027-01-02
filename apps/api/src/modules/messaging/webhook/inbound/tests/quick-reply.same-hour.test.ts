@@ -23,6 +23,7 @@ function moved(next: string | null, theirs: readonly string[] = [LESSON_ID, NEW_
       ? { id: lessonId, status: lessonId === LESSON_ID ? 'rescheduled' : 'scheduled' }
       : null,
   );
+  s.sameHour.follows.mockResolvedValue(true);
   s.sameHour.after.mockResolvedValue(next);
   return s;
 }
@@ -57,6 +58,14 @@ describe('a yes to a message sent before a stand-in was set (docs/83 §5.7)', ()
         actor: null,
       });
     }
+  });
+
+  it('the part off: an answer to our message is its lesson, with no further read', async () => {
+    const s = moved(NEW_LESSON);
+    s.sameHour.follows.mockResolvedValue(false);
+    await s.inbound.handle(ANSWER);
+    expect(s.queries.guardianLesson).not.toHaveBeenCalled();
+    expect(s.lessons.confirm).toHaveBeenCalledExactlyOnceWith({ lessonId: LESSON_ID, actor: null });
   });
 
   it('another family’s lesson is not followed', async () => {

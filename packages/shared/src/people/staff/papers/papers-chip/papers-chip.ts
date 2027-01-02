@@ -1,7 +1,7 @@
 import { isPastKeep } from '../keep';
-import { hasLeft, lastDayState, type AcademyClock } from '../last-day';
+import { hasLeft, lastDayState, outlasts, type AcademyClock } from '../last-day';
 import { isSentByPeople, type PaperAudience } from '../paper-kinds';
-import { isAccepted, paperLastDay } from '../paper-state';
+import { isAccepted, paperLastDay, type HeldPaper } from '../paper-state';
 import type { PapersChip } from './papers-chip.schemas';
 import type {
   DatedPaper,
@@ -39,16 +39,27 @@ export const missingKinds = (input: PapersInput, clock: AcademyClock): PaperKind
       papersOf(kind, input).length === 0,
   );
 
-/** The kind's longest running paper; one without a last day outlasts all others. */
+/**
+ * The last day that counts for a kind, as its reminders read it: one without a last day silences
+ * none (an id for life beside a passport), except an open contract, which follows the older one.
+ */
+function lastDayOf(papers: readonly HeldPaper[], contracts: PapersInput['contracts']) {
+  const held = papers.map((paper) => ({
+    isContract: paper.contract_id !== null,
+    day: paperLastDay(paper, contracts),
+  }));
+  const isOpenContract = held.some(({ isContract, day }) => isContract && day === null);
+  const days = isOpenContract ? [] : held.flatMap(({ day }) => day ?? []);
+  return days.find((day) => !days.some((other) => outlasts(other, day))) ?? null;
+}
+
 function datedOf(kind: PaperKindRule, input: PapersInput, clock: AcademyClock): DatedPaper[] {
-  const held = papersOf(kind, input).map((paper) =>
-    lastDayState(paperLastDay(paper, input.contracts), kind.remind_days, clock),
-  );
-  const [longest] = held
-    .map(({ state, days_left }) => ({ state, days_left: days_left ?? Number.POSITIVE_INFINITY }))
-    .sort((a, b) => b.days_left - a.days_left);
+  const papers = papersOf(kind, input);
+  if (papers.length === 0) return [];
+  const lastDay = lastDayOf(papers, input.contracts);
+  const { state, days_left } = lastDayState(lastDay, kind.remind_days, clock);
   const { name_ar, name_en } = kind;
-  return longest === undefined ? [] : [{ ...longest, kind: { name_ar, name_en } }];
+  return [{ state, days_left: days_left ?? Number.POSITIVE_INFINITY, kind: { name_ar, name_en } }];
 }
 
 function datedChip(input: PapersInput, clock: AcademyClock): PapersChip {
