@@ -101,7 +101,7 @@ test('a student on the weekly rule alone has the button, and leaves the rest', a
 test('the student whose package the rule carries: the reason stands in for the choice', async () => {
   await open(TWO, { preview: { ...PREVIEW, remaining: null, owner: true, package: null } });
   await fireEvent.press(button(words.remove));
-  await fireEvent.press(radio(yusuf.name));
+  await fireEvent.press(await screen.findByRole('radio', { name: yusuf.name }));
   const reason = words.ownerStays.replaceAll('{name}', yusuf.name);
   expect(await screen.findByText(reason)).toBeTruthy();
   expect(screen.queryByRole('radio', { name: t.lessons.scope.rule })).toBeNull();
