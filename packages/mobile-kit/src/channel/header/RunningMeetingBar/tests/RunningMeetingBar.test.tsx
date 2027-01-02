@@ -12,7 +12,7 @@ jest.mock('../../../../lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 let mockFocused = true;
-jest.mock('../../../../ui/connecting/use-screen-focus', () => ({
+jest.mock('../../../../ui/connecting/use-screen-focus/use-screen-focus', () => ({
   useScreenFocused: () => mockFocused,
 }));
 

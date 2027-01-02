@@ -12,6 +12,15 @@ export function apiPublicOrigin(env: NodeJS.ProcessEnv = process.env): string {
   return /^https?:\/\/[^/\s]+$/.test(raw) ? raw : `http://localhost:${env.PORT ?? '3000'}`;
 }
 
+/**
+ * The same host for a link a person opens on their phone, where an installed app may claim it:
+ * https only, null while it is not set, so that no message ever names this machine.
+ */
+export function apiLinkOrigin(env: NodeJS.ProcessEnv = process.env): string | null {
+  const origin = apiPublicOrigin(env);
+  return origin.startsWith('https://') ? origin : null;
+}
+
 /** The web app's origin: the first of WEB_ORIGIN (a comma list), no trailing slash. */
 export const firstOrigin = (webOrigin: string): string =>
   (webOrigin.split(',')[0] ?? '').trim().replace(/\/+$/, '');

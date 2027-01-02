@@ -15,20 +15,20 @@ when it is installed, a staff link opens the staff app, a shared link always ope
 | Audience | Host and path prefixes | Opens |
 |---|---|---|
 | customer | `app.ayatalbayan.com/report/`, `/feedback/`; `family.ayatalbayan.com/join/`, `/lesson/` | family app `com.ayatalbayan.family` |
-| staff | `app.ayatalbayan.com/teacher-report/`; `api.ayatalbayan.com/join/` (teacher join) | staff app `com.ayatalbayan.admin` |
-| shared | `app.ayatalbayan.com/l/`, `/r/`, `/join/<token>` (guest and family room tokens), meeting invites, `api.ayatalbayan.com/meet/` | browser only |
+| staff | `app.ayatalbayan.com/teacher-report/`; `api.ayatalbayan.com/join/` (a teacher's lesson or meeting invitation) | staff app `com.ayatalbayan.admin` |
+| shared | `app.ayatalbayan.com/l/`, `/r/`, `/join/<token>` (guest and family room tokens), `/m/<token>` (meetings), `/classroom/`, `/teacher/`, `api.ayatalbayan.com/meet/` | browser only |
 
 - The `/report/`, `/feedback/` and teacher links are inside Meta-approved template buttons, so the
   hosts stay; the apps claim those exact prefixes instead of a template change.
 - `family.ayatalbayan.com/join/<43 characters>?m=<meeting>&s=<student>` is a student's meeting
   invitation (docs/81 §6): the family app opens the meeting's room, and everyone else goes on to
   `app.ayatalbayan.com/m/<token>`. Sent only while `settings.family_meeting_links_in_app` is on
-  (off by default) and `WEB_ORIGIN` holds an https origin on a `family.` host; otherwise, and for
-  every other invitee, the link stays `/m/<token>`.
+  (off by default) and `WEB_ORIGIN` holds an https origin on a `family.` host; otherwise the link
+  stays `/m/<token>`. An invited teacher's is below; every other invitee's is `/m/<token>`.
 - `app.ayatalbayan.com/join/<token>` stays shared: the family app opens that page in a browser
   itself, so claiming it would loop. The customer lesson link is docs/71 Part 3's
   `family.ayatalbayan.com/join/<lessonId>`.
-- One table, `packages/shared/src/platform/links/link-audiences.ts` (zod enum of audiences, rows of
+- One table, `packages/shared/src/schemas/links/link-audiences.ts` (zod enum of audiences, rows of
   host + prefix + app), is the only source. Tests pin that every link builder's output matches a
   row, that each app's `app.json` `intentFilters` (`autoVerify: true`) list exactly its rows, and
   that no prefix is claimed twice.
@@ -46,8 +46,72 @@ when it is installed, a staff link opens the staff app, a shared link always ope
   `EF:1A:09:58:FE:D3:BE:D3:35:70:09:6D:2C:0A:E3:E7:47:E3:2F:DD:94:89:7A:92:B6:AA:60:96:C5:97:7E:2D`,
   upload `C0:33:3A:40:25:A5:12:50:23:81:AB:0A:A9:87:9A:67:62:31:A9:06:07:84:60:86:92:8B:B6:A3:E0:CA:45:76`.
 - Every claimed prefix has an expo-router route that opens the matching screen; signed out, the
-  app's own login runs and then returns to that screen. A link the app cannot show (unknown or
+  app's own login runs and then returns to that screen; in the staff app it offers the link's web
+  page too, for a reader who is signed in there alone. A link the app cannot show (unknown or
   expired) shows the app's invalid-link screen with «فتح في المتصفح» via an in-app browser tab.
+- **A lesson in our own classroom.** The teacher's reminder, new-student alert and the entry on the
+  teacher's own Google calendar name `<API>/join/<token>`, never the classroom page: that page is no
+  app's, so Android opened the browser. A lesson on Google Meet keeps its plain Meet link. The
+  academy's main calendar keeps the classroom page, since the token names one teacher. `<API>` is
+  `API_PUBLIC_URL`; without an https address there, every text keeps the classroom page.
+- **What a press of that link does.** In the app, for the signed-in teacher it names, the lesson is
+  read at that moment: our classroom or the stored link, whichever holds it now; nothing once it was
+  cancelled, moved to another row, given to another teacher, or ended more than two hours ago. A
+  browser knows nobody, so it always goes on to `/classroom/<lesson>`, behind the sign-in, as before:
+  a text forwarded to somebody else never leads to a Google Meet room. The signature lives 90 days
+  past the planned end, so a lesson moved to another day keeps the texts already sent.
+- **The button of the same message** has a token of its own purpose, as before: it closes two hours
+  after the planned end, and in a browser too it leads to where the lesson is held.
+- **Before the room opens** `GET /teacher/join-links/:token` answers the classroom page with
+  `opens_at`: 15 minutes ahead, or later when `settings.join_opens_before_min` is less, as the room's
+  own join holds (most reminders come an hour ahead). The app says when the room opens, asks again at
+  that time while its screen is in front, and lets the teacher in; an app whose script does not read
+  the field opens that page in a browser tab. A read that nobody answers (no connection, a 5xx) does
+  not end the wait: the screen stays and asks again every 15 seconds, up to five times, before it
+  leaves the next try to its reader. The api's refusal ends it at once.
+- **A link screen acts once, and only in front.** Another screen of the app above it (an answered
+  call's room, a chat, another link) uses it up: it opens nothing any more, and uncovered it is the
+  reader's landing. Only a lesson not open yet goes on waiting, if no room was entered meanwhile.
+  The phone's background and lock screen cover nothing: a waiting teacher is let in
+  on return. A reader who leaves while the join is on its way stays where they went. The link pressed
+  again, or its reader back in the app, asks again about a room that did not open. No answer (no
+  connection, a 5xx) says the lesson or the meeting could not be opened and offers to try again; only
+  the api's refusal calls a lesson's link old, or opens a meeting's web page.
+- **While a room runs on this phone** its microphone is on, so no screen may lie over it with no way
+  back. A `/join/` link that opens nothing now (a lesson's before its hour, a meeting's, an old or
+  refused one, one nobody answered about, another account's) gives way to that room at once, and
+  «العودة إلى الرئيسية» on every link's screen, in both apps, leads to it first and to the landing
+  only when no room runs. Nobody is taken out of the room, and nothing is said as they come back:
+  the room has no place for another screen's words. The early lesson is entered later as ever, by
+  its link pressed again, its button or Today. A Google Meet lesson still opens its tab. A screen
+  between the link and the room may ask before it is left (a shared lesson's report form): the link
+  closes first, so the question stands once, on that form; «later» leads on to the room and «write
+  it now» stays on the form. One rule: `goHomeFrom` and `useRoomFirst` in the staff app's
+  `core/links`, `goHome` in the family app's.
+- **A link that opened in a browser tab** (a Google Meet lesson, a web page) closes its own screen:
+  closing the tab shows the screen it was pressed on, such as the chat it came in. Only from a cold
+  start, with nothing beneath it, is it the reader's landing. The running room still comes first.
+- **An invited teacher's meeting link** is `<API>/join/<key>.meeting`. For a teacher picked from the
+  staff (a link and a text to copy, beside the notification) the key is the meeting's id: it opens
+  nothing without a staff sign-in, so the table keeps no token for them and a forwarded link gives
+  nobody a guest's seat. For one typed by the number on record it is their personal token, as in
+  `/m/<token>`. In the app both open the meeting's room for any signed-in staff role, or say when it
+  opens; signed out, an id asks for the app's sign-in and a token opens `/m/<token>`. A browser goes
+  on to `/meeting/<id>` or `/m/<token>`, and an app whose script knows no meetings is told to open
+  that page. The mark gives the key a join token's shape, which is what makes such an app ask.
+- Admins, assistants and salespeople get no link of their own yet: an app without this script opens
+  `/join/` for a teacher only. `MeetingLinks.staff` decides it, and may name every role once phones
+  have the update. The general link copied for guests is always `/m/<token>`. A teacher's lesson
+  link one of them presses (in that teacher's chat, or forwarded) opens in a browser tab at once, as
+  in any browser: our classroom page lets in, by their own sign-in, an admin, a salesperson and the
+  assistant of one of its students, and refuses the rest. A report link still says whose account it
+  is for, as its page is the teacher's alone.
+- **After a rollback.** A server from before this change does not know the `/join/` links this one
+  writes, so the ones already sent are dead until the newer server is back. The button of a reminder
+  or an alert still works. A meeting invitation has no button, and an entry on a teacher's own
+  calendar names the dead link, so after a rollback send the teachers' invitations again and press
+  «زامن الآن» once (the daily run at 05:00 Riyadh does the same): the entries are written anew with
+  the classroom page.
 - Android only: iOS Universal Links wait for the Apple account. `intentFilters` are native, so the
   family app ships as a new Play build and the staff app as a new build; old installs keep opening
   the browser until they update. After deploy, check both hosts with Google's Digital Asset Links

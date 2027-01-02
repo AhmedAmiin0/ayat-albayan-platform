@@ -14,4 +14,4 @@ export type { MediaAnswer } from './model/mic';
 export type { RoomHost } from './host/host-types';
 export type { MushafRoomOptions } from './mushaf';
 export type { BookRoomOptions } from './books';
-export { classroomError } from './state/room-failure';
+export { classroomError, roomFailure } from './state/room-failure';

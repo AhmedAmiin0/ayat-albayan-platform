@@ -17,14 +17,16 @@ import { MeetingInviteeRepo } from './meeting-invitee.repo';
 import { MeetingInviteeResolver } from './meeting-invitee.resolver';
 import { MeetingInviteesRepo } from './meeting-invitees.repo';
 import { toInviteeOptions, toInviteeView } from './meeting-invites.mapper';
+import { MeetingLinks } from './meeting-links';
 
-/** What MeetingInvitesService reads (one injectable, so constructors stay at ≤ 3 params). */
+/** What MeetingInvitesService reads (one injectable, so its own constructor stays small). */
 @Injectable()
 export class MeetingInvitesDeps {
   constructor(
     readonly resolver: MeetingInviteeResolver,
     readonly picks: MeetingInviteeRepo,
     readonly invitees: MeetingInviteesRepo,
+    readonly links: MeetingLinks,
   ) {}
 }
 
@@ -57,7 +59,9 @@ export class MeetingInvitesService {
     assertMayInvite(t.user, invitees.map((i) => i.kind));
     const resolved = await this.deps.resolver.resolve({ user: t.user, invitees });
     const policy = await this.deps.resolver.policy(t.user);
-    return this.flow.invite({ meeting: row, actorId: t.user.id, invitees: resolved, win, now, policy });
+    const teachers = await this.deps.links.teachers(resolved);
+    const run = { meeting: row, actorId: t.user.id, win, now, policy, teachers };
+    return this.flow.invite({ ...run, invitees: resolved });
   }
 
   /** Resend: a retried request id whose text was already queued sends and rotates nothing. */
@@ -72,7 +76,9 @@ export class MeetingInvitesService {
     await this.deps.resolver.assertMayReach(t.user, invitee);
     assertMayInvite(t.user, [meetingInviteeKindSchema.parse(invitee.kind)]);
     const policy = await this.deps.resolver.policy(t.user);
-    const run = { meeting: row, actorId: t.user.id, win, now, policy };
+    const { kind, profile_id: profileId, phone_e164: phone } = invitee;
+    const teachers = await this.deps.links.teachers([{ kind, profileId, phone }]);
+    const run = { meeting: row, actorId: t.user.id, win, now, policy, teachers };
     if (invitee.kind === 'staff') {
       return this.flow.staff({ run, invitee, dedupKey: `${inviteSubject(row.id, row.starts_at)}:resend:${clientRequestId}` });
     }

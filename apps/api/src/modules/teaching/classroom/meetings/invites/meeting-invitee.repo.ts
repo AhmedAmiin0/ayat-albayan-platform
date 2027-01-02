@@ -34,6 +34,12 @@ interface StudentPick {
   guardian: { id: string; name: string; phone_e164: string; tz: string } | null;
 }
 
+/** Invitees as the teachers table knows them: a login picked from the staff, or a typed number. */
+interface InviteeKeys {
+  profileIds: readonly string[];
+  phones: readonly string[];
+}
+
 const STUDENT_COLUMNS = 'id, name, code, guardian:guardians(id, name, phone_e164, tz)';
 
 /**
@@ -91,6 +97,26 @@ export class MeetingInviteeRepo {
   async guardianByPhone(phone: string): Promise<{ id: string; name: string; tz: string } | null> {
     const family = await familyOfPhone(this.db, phone);
     return family && { id: family.id, name: family.name, tz: family.tz };
+  }
+
+  /**
+   * Who of these is an active teacher with an enabled teacher login, in one read: picked from the
+   * staff by profile, or the one a typed number is on record for. Both are unique to one teacher.
+   */
+  async teachersAmong(asked: InviteeKeys): Promise<ReadonlySet<string>> {
+    const either = Object.entries({ profile_id: asked.profileIds, phone_e164: asked.phones })
+      .filter(([, keys]) => keys.length > 0)
+      .map(([column, keys]) => `${column}.in.(${keys.join(',')})`);
+    if (either.length === 0) return new Set();
+    const found = rows(await this.db
+      .from('teachers')
+      .select('profile_id, phone_e164, login:profiles!teachers_profile_id_fkey!inner(role)')
+      .or(either.join(','))
+      .eq('status', 'active')
+      .eq('login.role', 'teacher')
+      .is('login.disabled_at', null)
+      .limit(asked.profileIds.length + asked.phones.length));
+    return new Set(found.flatMap((t) => [t.profile_id, t.phone_e164]).filter((k) => k !== null));
   }
 
   /** The creator's tz: the time of an invitation to an unknown number reads in it. */

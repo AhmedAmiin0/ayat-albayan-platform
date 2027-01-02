@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { claimedRows, linkRowOf } from '../link-match';
-import { meetingLinkOf, meetingLinkPath, meetingLinkToken } from '../meeting-link';
+import { claimedRows, linkRowOf } from '../../link-match';
+import { meetingLinkOf, meetingLinkPath } from '../meeting-link';
+import { meetingLinkToken } from '../meeting-link.schemas';
 
 const TOKEN = 'Ab_-0123456789012345678901234567890123456789'.slice(0, 43);
 const M = '33333333-3333-4333-8333-333333333333';

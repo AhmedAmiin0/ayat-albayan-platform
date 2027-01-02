@@ -1,3 +1,4 @@
+import { backToRunningRoom } from '@ab/mobile-kit/room';
 import { router } from 'expo-router';
 
 function openAboveHome(href: string): void {
@@ -23,6 +24,14 @@ export function leaveLink(signedIn: boolean): void {
   const first = signedIn ? '/' : '/login';
   const leave = router.canGoBack() ? () => router.back() : () => router.replace(first);
   leave();
+}
+
+/**
+ * «Home» on a link's screen: the room running on this phone, which must never go on under another
+ * screen, else the tabs.
+ */
+export function goHome(): void {
+  if (!backToRunningRoom()) router.replace('/');
 }
 
 /**

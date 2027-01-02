@@ -3,20 +3,19 @@ import {
   joinReads,
   LESSON,
   mockAnswers,
-  mockApi,
   openLink,
   resetLinks,
+  roomJoins,
   TOKEN,
 } from './link-harness.fixture';
 import { ApiError, teacherJoinKeys } from '@ab/client-core';
-import { act, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
 import { router as nav } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { Linking } from 'react-native';
-import { queryClient } from '@ab/mobile-kit';
+import { queryClient, t } from '@ab/mobile-kit';
 
 const CLASSROOM = { where: 'classroom', lesson_id: LESSON, url: null };
-const roomJoins = () => mockApi.writes().filter((w) => w.path === `/lessons/${LESSON}/room/join`);
 
 beforeEach(async () => {
   await resetLinks();
@@ -69,6 +68,21 @@ test('an external join link opens its meeting in a browser tab, home beneath', a
   expect(router.pathname()).toBe('/teacher/today');
   expect(openBrowserAsync).toHaveBeenCalledTimes(1);
   expect(openBrowserAsync).toHaveBeenCalledWith(url);
+});
+
+test('a room that is not open yet: the hour it opens, in the app, and a way home', async () => {
+  const url = `https://app.ayatalbayan.com/classroom/${LESSON}`;
+  const opens_at = '2026-11-06T11:45:00.000Z';
+  mockAnswers.join = () => ({ where: 'external', lesson_id: LESSON, url, opens_at });
+  const router = await openLink('teacher', `/link/join/${TOKEN}`);
+  const [before = ''] = t.appLinks.lessonNotOpen.split('{when}');
+  const words = await screen.findByText(new RegExp(`^${before}`));
+  expect(words).toHaveTextContent(/ 6 .*45/);
+  expect(openBrowserAsync).not.toHaveBeenCalled();
+  expect(roomJoins()).toEqual([]);
+  await fireEvent.press(screen.getByRole('button', { name: t.appLinks.home }));
+  expect(await screen.findByText('teacher-today')).toBeTruthy();
+  expect(router.pathname()).toBe('/teacher/today');
 });
 
 test('a meeting tab that cannot open shows the invalid-link screen for that meeting', async () => {

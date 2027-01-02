@@ -4,12 +4,14 @@ export { isRoomLive, roomEndedFor, roomLiveMinutes, studentWaiting } from './roo
 export { assistantsApi, type AssistantPick, type AssistantsApi } from './assistants-api';
 export { roomModerationApi, type MeetingMute, type RoomModerationApi } from './room-moderation-api';
 export {
+  meetingByLinkQueryOptions,
   meetingCalls,
   meetingInviteCalls,
   meetingRefusal,
   publicMeetingCalls,
   refusedByTheClock,
   type GuestMeetingJoin,
+  type MeetingByLinkQuery,
   type MeetingCalls,
   type MeetingInviteCalls,
   type MeetingInviteResend,
@@ -32,6 +34,7 @@ export {
   type LessonJoinCalls,
 } from './join-calls';
 export {
+  stillAwaited,
   teacherJoinKeys,
   teacherJoinTargetQueryOptions,
   type TeacherJoinKeys,

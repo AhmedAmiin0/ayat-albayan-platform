@@ -16,17 +16,19 @@ jest.mock('react-native/Libraries/Utilities/useColorScheme', () => ({
 const L = t.appLinks;
 const scheme = jest.mocked(useColorScheme);
 
-test('the showcase: RTL, LTR and another account, each with its named buttons', async () => {
+test('the showcase: RTL, LTR, another account and no answer, each with its named buttons', async () => {
   await render(<InvalidLinkScreenShowcase />);
-  expect(screen.getAllByRole('header', { name: L.invalidTitle })).toHaveLength(3);
-  expect(screen.getAllByRole('button', { name: L.openInBrowser })).toHaveLength(3);
-  expect(screen.getAllByRole('button', { name: L.home })).toHaveLength(3);
+  expect(screen.getAllByRole('header', { name: L.invalidTitle })).toHaveLength(4);
+  expect(screen.getAllByRole('button', { name: L.openInBrowser })).toHaveLength(4);
+  expect(screen.getAllByRole('button', { name: L.home })).toHaveLength(4);
   expect(screen.getByTestId('showcase-ltr')).toHaveStyle({ direction: 'ltr' });
   const ltr = within(screen.getByTestId('showcase-ltr'));
   expect(ltr.getByRole('button', { name: L.home })).toBeOnTheScreen();
   const wrong = within(screen.getByTestId('showcase-wrong-account'));
   expect(wrong.getByText(L.wrongAccountBody)).toBeOnTheScreen();
   expect(wrong.getByRole('button', { name: L.signOut })).toBeOnTheScreen();
+  const again = within(screen.getByTestId('showcase-try-again'));
+  expect(again.getByRole('button', { name: t.mobile.retry })).toBeOnTheScreen();
 });
 
 test.each(['light', 'dark'] as const)(

@@ -1,4 +1,6 @@
+import { meetingCreateResultSchema } from '@ab/schedule';
 import { ar, expect, test } from '../../support/core/fixtures';
+import { API, bearer } from '../../support/core/messages';
 import { resetAbrar, seedFamily, seedLesson, withSql } from '../../support/core/schedule';
 import { AR_LOCALE } from '../../support/core/locale';
 
@@ -101,5 +103,26 @@ test.describe('meetings', () => {
     await withSql((sql) => sql`update public.lessons set room_opened_at = now() where id = ${lessonId}`);
     await guest.reload();
     await expect(guest.getByRole('button', { name: ar.studentLink.page.enter })).toBeEnabled();
+  });
+
+  test('a staff member’s meeting link on the api host: a browser goes on to our own page of it, and nowhere else', async ({ asRole, browser }) => {
+    const admin = await asRole('admin');
+    const made = await admin.request.post(`${API}/meetings`, { headers: await bearer(admin), data: {} });
+    const { id, url } = meetingCreateResultSchema.parse(await made.json());
+    const token = url.split('/').at(-1) ?? '';
+    const press = (segment: string) => admin.request.get(`${API}/join/${segment}`, { maxRedirects: 0 });
+    const room = new URL(`/meeting/${id}`, url).href;
+    for (const [segment, page] of [[`${token}.meeting`, url], [`${id}.meeting`, room]] as const) {
+      const answer = await press(segment);
+      expect([answer.status(), answer.headers().location]).toEqual([302, page]);
+    }
+    expect((await press(`${token}x.meeting`)).status()).toBe(404);
+
+    const guest = await (await browser.newContext({ locale: AR_LOCALE })).newPage();
+    await guest.goto(new URL(url).pathname);
+    await expect(guest.getByText(ar.meetings.internal.guest.intro)).toBeVisible();
+    // The id opens nothing without a staff sign-in, whoever the link is forwarded to.
+    await guest.goto(new URL(room).pathname);
+    await expect(guest).toHaveURL(/\/login/);
   });
 });

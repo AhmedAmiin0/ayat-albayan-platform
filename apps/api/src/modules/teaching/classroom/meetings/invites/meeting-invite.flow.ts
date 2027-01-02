@@ -30,6 +30,8 @@ interface InviteRun {
   now: Date;
   /** What the caller may send (meeting-invite.policy.ts): no chat right = a link to copy, never WhatsApp. */
   policy: InvitePolicy;
+  /** MeetingLinks.teachers: the caller reads it before storing anything, so a failure stops all. */
+  teachers: ReadonlySet<string>;
 }
 
 const LINK_ONLY: DeliveryOutcome = { status: 'window_closed', channel: 'link', error_code: CHAT_NOT_ALLOWED };
@@ -42,11 +44,10 @@ interface PersonalSend {
 }
 
 /**
- * Invites people to a meeting (R-MEET-02): drops the ones already invited, enforces 30 invitees per
- * meeting (400 too_many_invitees) and 100 WhatsApp invitations per login per day (409 invite_limit
- * from the fast check; migration 414's trigger fails only that recipient: failed / invite_limit + link),
- * stores one row each (non-staff: only the sha256 of a personal link's token), delivers, and answers one
- * result per recipient; a non-staff result carries its link and invitation text, once.
+ * Invites people to a meeting (R-MEET-02): drops who is already invited; at most 30 per meeting
+ * (400 too_many_invitees) and 100 WhatsApp invitations per login per day (409 invite_limit; in a
+ * race migration 414's trigger fails that recipient alone, with the link). One row each (non-staff:
+ * only the sha256 of a personal link's token), one delivery, one result with link and text, once.
  */
 @Injectable()
 export class MeetingInviteFlow {
@@ -67,8 +68,7 @@ export class MeetingInviteFlow {
     const rows = await this.invitees.insert(fresh.map((i) => this.rowOf(run, i)));
     const results: MeetingInviteResult[] = [];
     for (const invitee of rows) {
-      if (invitee.kind === 'staff') results.push(await this.staff({ run, invitee }));
-      else results.push(await this.personal({ run, invitee }));
+      results.push(await this[invitee.kind === 'staff' ? 'staff' : 'personal']({ run, invitee }));
     }
     this.kickIfSent(results);
     return results;
@@ -84,18 +84,22 @@ export class MeetingInviteFlow {
    * window is open; the link and the text to copy come back either way (chat_not_allowed, invite_limit).
    */
   async personal(p: PersonalSend): Promise<MeetingInviteResult> {
-    const { meeting, now } = p.run;
+    const { meeting, now, actorId, policy, teachers } = p.run;
     const phone = p.invitee.phone_e164 ?? '';
     const token = newMeetingToken();
-    const link = await this.links.personal(p.invitee, token);
+    const shown = this.shownOf(p, await this.links.personal(p.invitee, token, teachers));
     await this.invitees.update(p.invitee.id, { token_hash: hashMeetingToken(token) });
-    const body = invitationText({ title: meeting.title, when: inviteeWhen(meeting.starts_at, p.invitee), link });
     const dedupKey = p.dedupKey ?? inviteDedupKey({ meetingId: meeting.id, phone, startsAt: meeting.starts_at });
-    const { actorId, policy } = p.run;
     const out = policy.mayChat(phone)
-      ? await this.sender.chat({ phone, body, dedupKey, actorId, teacherId: policy.teacherId, expiresAt: this.expiry(p.run), now })
+      ? await this.sender.chat({ phone, body: shown.invitation_text, dedupKey, actorId, teacherId: policy.teacherId, expiresAt: this.expiry(p.run), now })
       : LINK_ONLY;
-    return { ...(await this.record(p.invitee, out, p.run)), link, invitation_text: body };
+    return { ...(await this.record(p.invitee, out, p.run)), ...shown };
+  }
+
+  /** A link and the text that names it, for the creator and the chat. */
+  private shownOf({ run, invitee }: PersonalSend, link: string) {
+    const when = inviteeWhen(run.meeting.starts_at, invitee);
+    return { link, invitation_text: invitationText({ title: run.meeting.title, when, link }) };
   }
 
   async assertDailyLimit(v: { actorId: string; now: Date; adding: number }): Promise<void> {
@@ -104,12 +108,14 @@ export class MeetingInviteFlow {
     if (used + v.adding > MAX_DAILY_WHATSAPP_INVITES) throw new ConflictException({ code: 'invite_limit', message: 'invite_limit' });
   }
 
-  /** The bell row (subject: the meeting and its time, or a resend's own). */
+  /** The bell row (subject: the meeting and its time, or a resend's own) and a teacher's link. */
   async staff(p: PersonalSend): Promise<MeetingInviteResult> {
-    const { meeting } = p.run;
+    const { meeting, teachers } = p.run;
     const subject = p.dedupKey ?? inviteSubject(meeting.id, meeting.starts_at);
+    const link = this.links.staff(p.invitee, teachers);
+    const shown = link ? this.shownOf(p, link) : { link, invitation_text: null };
     const out = await this.sender.staff({ meeting, invitee: p.invitee, subject });
-    return { ...(await this.record(p.invitee, out, p.run)), link: null, invitation_text: null };
+    return { ...(await this.record(p.invitee, out, p.run)), ...shown };
   }
 
   /** The outcome on the row; a caller without scope 'all' never tells no_thread from session_closed. */

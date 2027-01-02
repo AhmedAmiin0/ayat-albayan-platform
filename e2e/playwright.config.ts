@@ -108,6 +108,7 @@ export default defineConfig({
       env: {
         PORT: String(API_PORT),
         WEB_ORIGIN: `${WEB_URL},${FAMILY_URL}`, // staff app first (its links), docs/51 §4
+        API_PUBLIC_URL: 'https://api.e2e.test', // = API_LINKS; https, as teachers' links ask
         FX_API_URL: 'http://127.0.0.1:9/',
         // A declared answer that does not match its schema is a 500 (docs/62 part 1 §1).
         API_CHECK_RESPONSES: '1',
@@ -126,8 +127,7 @@ export default defineConfig({
         MESSAGE_SENDER_POLL_MS: '1000',
         // Specs write settings rows with SQL (support/messages.ts setSetting): read them fresh every time.
         SETTINGS_CACHE_MS: '0',
-        // Blank = unset: the integration config refresh follows SETTINGS_CACHE_MS, whatever the shell says.
-        INTEGRATION_REFRESH_MS: '',
+        INTEGRATION_REFRESH_MS: '', // blank = unset: it follows SETTINGS_CACHE_MS
         TEACHER_THREAD_REF_SECRET: 'e2e-thread-ref-secret-0123456789abcdef', // docs/71 Part 2
       },
       reuseExistingServer: !process.env.CI,

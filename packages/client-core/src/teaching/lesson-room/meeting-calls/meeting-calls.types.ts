@@ -1,5 +1,6 @@
 import type { RouteBody, RouteResult } from '@ab/core';
 import type { meetingInviteRoutes, meetingRoomRoutes } from '@ab/schedule';
+import type { RouteQueryContext } from '../../../core/query';
 
 type Routes = typeof meetingRoomRoutes;
 type Answer<K extends keyof Routes> = Promise<RouteResult<Routes[K]>>;
@@ -21,6 +22,14 @@ export interface MeetingCalls {
   join: (meetingId: string) => Answer<'join'>;
   /** Disconnects someone (no lasting block); 403 cannot_remove, 404 participant_not_found. */
   remove: (who: MeetingParticipant) => Promise<void>;
+}
+
+export interface MeetingByLinkQuery {
+  queryKey: unknown[];
+  queryFn: (context?: RouteQueryContext) => Answer<'byLink'>;
+  meta: { noPersist: true };
+  gcTime: 0;
+  retry: false;
 }
 
 export interface GuestMeetingJoin {

@@ -1,6 +1,6 @@
 import { t } from '../../../../lib/i18n/i18n';
 import { useRunAfter } from '../../../../lib/time/use-run-after';
-import { useAnnounce } from '../../../screen/use-announce';
+import { useAnnounce } from '../../../../ui';
 import type { BookRefusedProps } from './BookRefused.types';
 
 /** As long as the web's toast. */

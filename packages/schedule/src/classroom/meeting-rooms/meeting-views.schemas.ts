@@ -18,7 +18,10 @@ export const meetingInviteeViewSchema = z.object({
 });
 export type MeetingInviteeView = z.infer<typeof meetingInviteeViewSchema>;
 
-/** One recipient's outcome: `link` and `invitation_text` once, to the creator, for non-staff. */
+/**
+ * One recipient's outcome: `link` and `invitation_text` once, to the creator. Of the staff only a
+ * teacher has them: the link opens the meeting's room in their app.
+ */
 export const meetingInviteResultSchema = meetingInviteeViewSchema.extend({
   link: z.string().nullable(),
   invitation_text: z.string().nullable(),

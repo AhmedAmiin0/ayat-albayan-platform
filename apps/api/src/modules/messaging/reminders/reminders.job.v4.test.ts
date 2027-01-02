@@ -5,7 +5,10 @@ import { at, fakeJob, sampleLesson } from './reminders.fakes';
 // The job reads both versions' approval once and lets the plan pick v4, else v3.
 
 const PAGE = 'https://app.example/teacher/report/L1';
-const LINKS = { join: 'join-tok', meet: 'meet-tok', report: { suffix: 'L1', url: PAGE } };
+const LINKS = {
+  ...{ join: 'join-tok', joinUrl: 'https://api.example/join/page-tok', meet: 'meet-tok' },
+  report: { suffix: 'L1', url: PAGE },
+};
 const lesson = sampleLesson({
   meeting_link: 'https://meet.google.com/abc-defg-hij',
   students: [

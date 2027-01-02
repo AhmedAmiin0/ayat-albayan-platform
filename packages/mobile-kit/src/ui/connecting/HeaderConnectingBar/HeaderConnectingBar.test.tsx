@@ -7,7 +7,7 @@ import { HeaderConnectingBar } from './HeaderConnectingBar';
 
 // The bar under a screen's large title shows only while that screen is focused, and while it shows
 // it holds the slot so the top bar steps aside.
-jest.mock('../use-screen-focus', () => ({ useScreenFocused: jest.fn() }));
+jest.mock('../use-screen-focus/use-screen-focus', () => ({ useScreenFocused: jest.fn() }));
 jest.mock('../../../lib/connectivity/connectivity', () => ({
   connectivity: jest
     .requireActual('../../../lib/connectivity/connectivity-store')

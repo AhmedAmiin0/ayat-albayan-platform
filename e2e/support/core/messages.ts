@@ -3,6 +3,8 @@ import { withSql } from './schedule';
 
 /** The e2e API (playwright.config.ts webServer, port 3100). */
 export const API = 'http://localhost:3100';
+/** The same API as the links it writes name it (its API_PUBLIC_URL); nothing answers there. */
+export const API_LINKS = 'https://api.e2e.test';
 
 /** The signed-in user's Supabase access token, from the page's own session. */
 export async function accessToken(page: Page): Promise<string> {

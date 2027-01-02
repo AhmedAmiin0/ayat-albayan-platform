@@ -1,12 +1,10 @@
 import {
   invalid,
-  joinReads,
   LESSON,
   mockSignOut,
   moveGate,
   openLink,
   resetLinks,
-  TOKEN,
 } from './link-harness.fixture';
 import { fireEvent, screen } from 'expo-router/testing-library';
 import { openBrowserAsync } from 'expo-web-browser';
@@ -53,18 +51,16 @@ test('signed out: the sign-in shows, then the report form once the gate moves', 
 });
 
 test.each(['admin', 'sales', 'assistant'] as const)(
-  '%s opening a teacher link is told it is another account’s, never reading the target',
+  '%s opening a teacher’s report link is told it is another account’s, with no page opened',
   async (role) => {
     await openLink(role, `/link/teacher-report/${LESSON}`);
     expect(await screen.findByText(t.appLinks.wrongAccountBody)).toBeTruthy();
-    await openLink(role, `/link/join/${TOKEN}`);
-    expect(await screen.findByText(t.appLinks.wrongAccountBody)).toBeTruthy();
-    expect(joinReads()).toEqual([]);
+    expect(openBrowserAsync).not.toHaveBeenCalled();
   },
 );
 
 test('the wrong account signs out from the link screen, to sign in as the teacher', async () => {
-  await openLink('admin', `/link/join/${TOKEN}`);
+  await openLink('admin', `/link/teacher-report/${LESSON}`);
   await fireEvent.press(await screen.findByRole('button', { name: t.appLinks.signOut }));
   expect(mockSignOut).toHaveBeenCalledTimes(1);
 });

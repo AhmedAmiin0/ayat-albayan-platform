@@ -5,7 +5,7 @@ import { lessonValues, oneLine, type TeacherLessonInput } from './teacher-lesson
 // Used by the same-day reminder and new-student alert once approved; until then old templates.
 
 interface TeacherLessonV3Input extends TeacherLessonInput {
-  /** {{6}}: the lesson's own meeting link, written in the text as well (Meet, fixed, classroom). */
+  /** {{6}}: the lesson's own way in, written in the text as well (Meet, fixed, our /join link). */
   room: string;
   /** The two button suffixes: the /join token and the lesson id (its report page). */
   links: TeacherLessonTokens;

@@ -7252,7 +7252,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 12
+      "count": 9
     }
   },
   "src/modules/teaching/classroom/meetings/invites/meeting-invite.policy.ts": {
@@ -7330,7 +7330,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/modules/teaching/classroom/meetings/invites/tests/meeting-invite.numbers.test.ts": {
@@ -7390,7 +7390,7 @@
       "count": 1
     },
     "stylistic/max-len": {
-      "count": 5
+      "count": 4
     }
   },
   "src/modules/teaching/classroom/meetings/schedule/meeting-list.repo.ts": {

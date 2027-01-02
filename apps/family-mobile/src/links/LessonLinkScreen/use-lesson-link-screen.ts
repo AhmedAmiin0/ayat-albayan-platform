@@ -1,10 +1,11 @@
 import { useQueries } from '@tanstack/react-query';
-import { router, useLocalSearchParams, usePathname } from 'expo-router';
+import { useLocalSearchParams, usePathname } from 'expo-router';
 import { z } from 'zod';
 import { usePortalMe } from '@/portal';
 import { portal } from '@/links/api';
 import { lessonTarget } from '@/links/lesson-target';
 import { linkUrlOf, NO_ID } from '@/links/link-path';
+import { goHome } from '@/links/open-linked';
 import type { LessonLinkScreenView } from './LessonLinkScreen.types';
 import { useOpenLesson } from '@/links/use-open-lesson';
 import { failedEmpty, ownerChildren } from './lesson-link-screen.helpers';
@@ -36,7 +37,7 @@ export function useLessonLinkScreen(): LessonLinkScreenView {
   return {
     target,
     linkUrl: linkUrlOf(usePathname(), id),
-    goHome: () => router.replace('/'),
+    goHome,
     retry: () => failed.forEach((read) => void read.refetch()),
   };
 }

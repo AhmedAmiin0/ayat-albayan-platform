@@ -7,8 +7,10 @@ const TEACHER = { display_name_ar: 'أ. خالد', tz: 'Africa/Cairo' };
 const ORIGIN = 'https://app.example';
 const MEET = 'https://meet.google.com/abc-defg-hij';
 const ROOM = `${ORIGIN}/classroom/L1`;
+const JOIN = 'https://api.example/join/page-tok';
 const links = {
   join: 'join-tok',
+  joinUrl: JOIN,
   meet: 'meet-tok',
   report: { suffix: 'L1', url: `${ORIGIN}/teacher/report/L1` },
 };
@@ -37,7 +39,7 @@ describe('teacherTemplate: teacher_lesson_v4 once approved', () => {
 
   it('a platform lesson never goes as v4 (no Meet button): v3 with our classroom alone', () => {
     const t = template(platform, { v3: true, v4: true });
-    expect(t).toMatchObject({ key: 'teacher_lesson_v3', params: { '6': ROOM, buttons: ['join-tok', 'L1'] } });
+    expect(t).toMatchObject({ key: 'teacher_lesson_v3', params: { '6': JOIN, buttons: ['join-tok', 'L1'] } });
     expect(JSON.stringify(t.params)).not.toContain(MEET);
   });
 

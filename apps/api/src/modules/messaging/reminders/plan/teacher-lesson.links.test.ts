@@ -17,7 +17,12 @@ const LESSON = {
 };
 const ORIGIN = 'https://app.example';
 const PAGE = `${ORIGIN}/teacher/report/L1`;
-const links = { join: 'join-tok', meet: 'meet-tok', report: { suffix: 'L1', url: PAGE } };
+/** The signed link on the api host, which the installed staff app opens. */
+const JOIN = 'https://api.example/join/page-tok';
+const links = {
+  ...{ join: 'join-tok', joinUrl: JOIN, meet: 'meet-tok' },
+  report: { suffix: 'L1', url: PAGE },
+};
 
 describe('teacherReminderCrm with direct links (the WABA {{2}} on either driver)', () => {
   it('«تقرير الحلقة: <the portal page>» next to the Meet link, still one line', () => {
@@ -30,10 +35,24 @@ describe('teacherReminderCrm with direct links (the WABA {{2}} on either driver)
     expect(line).not.toMatch(/[\n\t]| {4}|\/r\//);
   });
 
-  it('our classroom page goes as it is (never shortened)', () => {
+  it('our classroom goes as the signed link the staff app opens (never shortened)', () => {
     const lesson = { ...LESSON, meeting_link: `${ORIGIN}/classroom/L1` };
     const line = teacherReminderCrm({ teacher: TEACHER, lesson, origin: ORIGIN, links })?.body?.[1];
-    expect(line).toContain(`رابط الحلقة: ${ORIGIN}/classroom/L1 · تقرير الحلقة: ${PAGE}`);
+    expect(line).toContain(`رابط الحلقة: ${JOIN} · تقرير الحلقة: ${PAGE}`);
+    expect(line).not.toContain('/classroom/');
+  });
+
+  it('our classroom without a signed address (no secret, no api address): its web page', () => {
+    const page = `${ORIGIN}/classroom/L1`;
+    const base = { teacher: TEACHER, origin: ORIGIN };
+    for (const given of [{}, { links: { ...links, joinUrl: null } }]) {
+      const room = { ...LESSON, meeting_link: page };
+      const none = { ...LESSON, meeting_link: null };
+      for (const lesson of [room, none]) {
+        const crm = teacherReminderCrm({ ...base, ...given, lesson });
+        expect(crm?.body?.[1]).toContain(`رابط الحلقة: ${page} · `);
+      }
+    }
   });
 
   it('no signed links (no secret, a failure): the signed-in report page, as before', () => {
@@ -45,7 +64,7 @@ describe('teacherReminderCrm with direct links (the WABA {{2}} on either driver)
 
 describe('a platform lesson: our classroom alone, never the Meet link (meta and crm drivers)', () => {
   const MEET = LESSON.meeting_link;
-  const ROOM = `${ORIGIN}/classroom/lesson-1`;
+  const ROOM = JOIN;
   const teacher = { ...TEACHER, id: 't-1', phone_e164: '+966500000201' };
   const students = [{ id: 's-1', name: 'سهيلة', code: 'AB-0101', guardian: null }];
   const ctx = { auto: false, livekit: true, joinOk: false, origin: ORIGIN };
@@ -59,7 +78,7 @@ describe('a platform lesson: our classroom alone, never the Meet link (meta and 
   const template = (lesson: Lesson, approved: { v3: boolean; v4?: boolean }) =>
     teacherTemplate({ teacher, lesson, origin: ORIGIN, links, ...approved });
 
-  it('teacher_lesson_v3: {{6}} is our classroom alone, the join button the signed token', () => {
+  it('teacher_lesson_v3: {{6}} is our classroom alone, by a signed link beside the button’s', () => {
     const t = template(sent('platform'), { v3: true });
     expect(t).toMatchObject({ key: 'teacher_lesson_v3', params: { '6': ROOM, buttons: ['join-tok', 'L1'] } });
     expect(JSON.stringify(t.params)).not.toContain(MEET);
@@ -74,6 +93,12 @@ describe('a platform lesson: our classroom alone, never the Meet link (meta and 
     expect(t.key).toBe('teacher_lesson_reminder');
     expect(t.params['2']).toContain(`رابط الحلقة: ${ROOM}`);
     expect(JSON.stringify(t.params)).not.toContain(MEET);
+  });
+
+  it('the older reminder of a lesson with no link names none, signed links or not', () => {
+    const none = { ...sent('static'), meeting_link: null };
+    const text = template(none, { v3: false }).params['2'];
+    expect(text).toMatch(/ — سهيلة$/);
   });
 
   it('the CRM line (crm driver): our classroom alone before the report page', () => {

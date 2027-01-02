@@ -1,3 +1,4 @@
+import { DEFAULT_JOIN_WINDOW } from '@ab/schedule';
 import { FastifyAdapter, type NestFastifyApplication } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +8,7 @@ import {
   TOKEN_VERIFIER,
   type TokenVerifier,
 } from '@/common/auth/auth.guard';
+import type { PermissionResolver } from '@/common/auth/permissions';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { featureRoot } from '@/common/infra/test-root';
 import { TeachersRepo } from '@/modules/people/teachers';
@@ -16,17 +18,25 @@ import type { JoinLesson } from '@/modules/teaching/lesson-links/join-target';
 import { LessonLinksModule } from '@/modules/teaching/lesson-links/lesson-links.module';
 import { LessonLinksRepo } from '@/modules/teaching/lesson-links/lesson-links.repo';
 import { LessonLinksSettings } from '@/modules/teaching/lesson-links/lesson-links.settings';
+import { RoomOpeningSettings } from '@/modules/teaching/lesson-links/targets';
 
 const SECRET = 's'.repeat(40);
 const LESSON = '00000000-0000-4000-8000-0000000000d1';
 const T = '00000000-0000-4000-8000-0000000000b1';
-const ENDS = new Date(Date.now() + 3_600_000).toISOString();
+const NOW = Date.now();
+const inMinutes = (n: number): string => new Date(NOW + n * 60_000).toISOString();
+const ENDS = inMinutes(60);
 const USERS: Record<string, AuthUser> = {
   teacher: { id: 'p0000000-0000-4000-8000-000000000001', email: null, role: 'teacher' },
   other: { id: 'p0000000-0000-4000-8000-000000000002', email: null, role: 'teacher' },
+  tester: { id: 'p0000000-0000-4000-8000-000000000004', email: null, role: 'teacher' },
   guardian: { id: 'p0000000-0000-4000-8000-000000000003', email: null, role: 'guardian' },
 };
 const verify: TokenVerifier = async (token) => USERS[token] ?? Promise.reject(new Error('bad'));
+/** The guard learns of a test login from the resolver, as from profiles.is_test. */
+const resolver: PermissionResolver = Object.assign((user: AuthUser) => systemResolver(user), {
+  isTest: async (user: AuthUser) => user.id === USERS.tester?.id,
+});
 const row = (over: Partial<JoinLesson> = {}): JoinLesson => ({
   id: LESSON,
   teacher_id: T,
@@ -41,7 +51,7 @@ const url = (t = token) => `/teacher/join-links/${t}`;
 
 describe('GET /teacher/join-links/:token (the staff app)', () => {
   let app: NestFastifyApplication;
-  const repo = { joinLesson: vi.fn() };
+  const repo = { joinLesson: vi.fn(), roomTimes: vi.fn() };
   const teachers = { idByProfile: vi.fn() };
   const get = (who: string | null, path = url()) =>
     app.inject({
@@ -53,7 +63,7 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
     vi.stubEnv('WEB_ORIGIN', 'https://app.ayatalbayan.com,https://family.ayatalbayan.com');
     const mod = await Test.createTestingModule({ imports: [featureRoot(LessonLinksModule)] })
       .overrideProvider(PERMISSION_RESOLVER)
-      .useValue(systemResolver)
+      .useValue(resolver)
       .overrideProvider(TOKEN_VERIFIER)
       .useValue(verify)
       .overrideProvider(TEACHER_LINK_CONFIG)
@@ -64,6 +74,8 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
       .useValue({ read: async () => ({ meeting_link_auto: false }) })
       .overrideProvider(TeachersRepo)
       .useValue(teachers)
+      .overrideProvider(RoomOpeningSettings)
+      .useValue({ read: async () => DEFAULT_JOIN_WINDOW })
       .compile();
     app = mod.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
     await app.init();
@@ -75,6 +87,7 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
   });
   beforeEach(() => {
     repo.joinLesson.mockResolvedValue(row());
+    repo.roomTimes.mockResolvedValue({ starts_at: new Date().toISOString(), ends_at: ENDS });
     teachers.idByProfile.mockImplementation(async (id: string) =>
       id === USERS.teacher?.id ? T : 'tX',
     );
@@ -90,11 +103,32 @@ describe('GET /teacher/join-links/:token (the staff app)', () => {
 
   it('200 our classroom, no url, for a lesson held on the platform', async () => {
     repo.joinLesson.mockResolvedValue(row({ meeting_mode: 'platform' }));
-    expect((await get('teacher')).json()).toEqual({
-      where: 'classroom',
-      lesson_id: LESSON,
-      url: null,
-    });
+    const room = { where: 'classroom', lesson_id: LESSON, url: null };
+    expect((await get('teacher')).json()).toEqual(room);
+  });
+
+  it('200 the classroom page, outside the app, while the room is not open yet', async () => {
+    repo.joinLesson.mockResolvedValue(row({ meeting_mode: 'platform' }));
+    const [opens_at, starts_at] = [inMinutes(25), inMinutes(40)];
+    repo.roomTimes.mockResolvedValue({ starts_at, ends_at: ENDS });
+    const url = `https://app.ayatalbayan.com/classroom/${LESSON}`;
+    const early = { where: 'external', lesson_id: LESSON, url, opens_at };
+    expect((await get('teacher')).json()).toEqual(early);
+  });
+
+  it('200 our classroom at any hour for a test login', async () => {
+    repo.joinLesson.mockResolvedValue(row({ meeting_mode: 'platform' }));
+    repo.roomTimes.mockResolvedValue({ starts_at: inMinutes(40), ends_at: ENDS });
+    teachers.idByProfile.mockResolvedValue(T);
+    expect((await get('tester')).json()).toMatchObject({ where: 'classroom' });
+  });
+
+  it('200 the meeting page for a meeting link, asked by an app that knows no meetings', async () => {
+    const meeting = 'm'.repeat(43);
+    const res = await get('teacher', url(`${meeting}.meeting`));
+    const page = `https://app.ayatalbayan.com/m/${meeting}`;
+    expect([res.statusCode, res.json()]).toMatchObject([200, { where: 'external', url: page }]);
+    expect((await get('guardian', url(`${meeting}.meeting`))).statusCode).toBe(403);
   });
 
   it('the same 404 for a foreign, forged, unknown or cancelled lesson', async () => {

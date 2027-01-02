@@ -1,5 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { UserRole } from '@ab/catalog';
+import { setViewerPersonTz } from '@ab/client-core';
+import { focusManager } from '@tanstack/react-query';
 import { act, renderRouter, screen } from 'expo-router/testing-library';
 import { queryClient, pathKey } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
@@ -8,7 +10,10 @@ import { linkApp } from './link-app.fixture';
 
 // Import this file first in a link test: its jest.mock calls must run before any app module loads.
 jest.mock('expo-font', () => ({ useFonts: () => [true, null] }));
-jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({})) }));
+jest.mock('expo-web-browser', () => ({
+  ...jest.requireActual('expo-web-browser'),
+  openBrowserAsync: jest.fn(async () => ({})),
+}));
 jest.mock('@ab/mobile-kit/push/registerPush', () => ({
   registerPush: jest.fn(async () => undefined),
 }));
@@ -21,17 +26,24 @@ jest.mock('@ab/mobile-kit/lib/session/sign-out', () => ({
 export const mockAnswers = {
   me: {} as object,
   settings: {} as object,
-  join: (): unknown => null,
+  join: (_path: string): unknown => null,
+  meeting: (): unknown => null,
   roomJoin: (): unknown => ROOM_JOIN,
 };
 export const mockApi = mockCall();
-mockApi.onRead(async ({ path }) =>
-  path.startsWith('/teacher/join-links/')
-    ? mockAnswers.join()
-    : ({ '/auth/me': mockAnswers.me, '/settings/public': mockAnswers.settings }[path] ?? {
-        total: 0,
-      }),
-);
+/** The two reads a link makes, by the start of their address. */
+const mockLinkRead = (path: string) =>
+  [
+    { at: '/teacher/join-links/', answer: () => mockAnswers.join(path) },
+    { at: '/meetings/by-link/', answer: () => mockAnswers.meeting() },
+  ].find(({ at }) => path.startsWith(at));
+mockApi.onRead(async ({ path }) => {
+  const pages: Record<string, object> = {
+    '/auth/me': mockAnswers.me,
+    '/settings/public': mockAnswers.settings,
+  };
+  return mockLinkRead(path)?.answer() ?? pages[path] ?? { total: 0 };
+});
 mockApi.onWrite(async () => mockAnswers.roomJoin());
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
@@ -62,10 +74,12 @@ const signIn = (role: UserRole) => {
   queryClient.setQueryData(pathKey('/auth/me'), mockAnswers.me);
 };
 
-export const moveGate = (role: UserRole) =>
+/** A sign-in as the gate does it: its own role check seeds what it learns, then the tree opens. */
+export const moveGate = (role: UserRole, own: object = {}) =>
   act(async () => {
-    signIn(role);
-    mockGate.now = role;
+    mockAnswers.me = { ...fullAccessMe(role), ...own };
+    const { verifyRole } = jest.requireActual('@ab/mobile-kit/auth/verify-role');
+    mockGate.now = await verifyRole({ access_token: '' });
     mockGate.seen.forEach((listener) => listener());
   });
 
@@ -82,17 +96,31 @@ export async function openLink(gate: 'out' | UserRole, url: string) {
   };
 }
 
+/** The app leaves the front and returns, as when the same link is pressed again in WhatsApp. */
+export async function pressAgain(): Promise<void> {
+  await act(async () => focusManager.setFocused(false));
+  await act(async () => focusManager.setFocused(true));
+}
+
+/** The clock moves on with the app in front; timers that fall due on the way fire. */
+export const pass = (ms: number) => act(async () => jest.advanceTimersByTimeAsync(ms));
+
 export async function resetLinks(): Promise<void> {
   jest.clearAllMocks();
   mockApi.clear();
   queryClient.clear();
+  setViewerPersonTz(null);
+  focusManager.setFocused(undefined);
   await AsyncStorage.clear();
   mockNative.module = {};
   mockAnswers.settings = {};
   mockAnswers.join = () => null;
+  mockAnswers.meeting = () => null;
   mockAnswers.roomJoin = () => ROOM_JOIN;
 }
 
 export const joinReads = () =>
   mockApi.reads().filter((read) => read.path.startsWith('/teacher/join-links/'));
+export const roomJoins = () =>
+  mockApi.writes().filter((write) => write.path === `/lessons/${LESSON}/room/join`);
 export const invalid = () => screen.findByTestId('invalid-link-screen');

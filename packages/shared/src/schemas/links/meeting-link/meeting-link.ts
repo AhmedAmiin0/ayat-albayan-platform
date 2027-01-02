@@ -1,9 +1,6 @@
-import { z } from 'zod';
-import { portalMeetingRefSchema } from '../../people/students';
+import { portalMeetingRefSchema } from '../../../people/students';
+import { meetingLinkToken } from './meeting-link.schemas';
 import type { MeetingLink, MeetingInviteLink } from './meeting-link.types';
-
-/** A meeting invitation's personal token: 32 random bytes as base64url. */
-export const meetingLinkToken = z.string().regex(/^[A-Za-z0-9_-]{43}$/);
 
 const SHAPE = /^(?:https:\/\/[^/?#]+)?\/join\/([^/?#]+)\/?(?:\?([^#]*))?(?:#.*)?$/;
 

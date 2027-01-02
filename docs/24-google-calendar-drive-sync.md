@@ -83,7 +83,8 @@ The flow is still live (attendance and summary sheets were written on 2026-10-21
    the sheet line. The title gets a visible marker: `حلقة — <name> · المنصة` (+ ` (يحتاج تأكيد)` when that
    applies), so the team sees which system made it and the manual `dedupeCalendars` (key `title|start`)
    never groups a platform event with a script event when a family was entered in both systems. Never put a `meet.jit.si` link in an event (so `purgeJitsi` never rewrites one); use
-   the lesson's own join URL (platform classroom link / teacher's fixed Meet link) as `لينك الحلقة`.
+   the lesson's own join URL (platform classroom link / teacher's fixed Meet link) as `لينك الحلقة`. On the
+   teacher's calendar the platform link is the signed `/join/<token>` that opens the staff app (docs/72 Part 6).
 4. **Deleted by someone in Google ⇒ do not fight.** If a platform event / file is gone (404/410 or
    `status: cancelled`) when the platform tries to update it, mark the mapping `gone`, log it, and do not
    recreate it unless the lesson itself changes afterwards.

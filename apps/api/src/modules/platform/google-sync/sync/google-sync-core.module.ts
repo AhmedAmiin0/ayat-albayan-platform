@@ -13,6 +13,7 @@ import { CalendarWriter } from '@/modules/platform/google-sync/writers/calendar/
 import { DriveFiles } from '@/modules/platform/google-sync/writers/drive/drive-files';
 import { ReportPdfWriter } from '@/modules/platform/google-sync/writers/drive/report-pdf.writer';
 import { SheetRowsWriter } from '@/modules/platform/google-sync/writers/sheets/sheet-rows.writer';
+import { LessonLinksModule } from '@/modules/teaching/lesson-links';
 import { GoogleItemsRepo } from './google-items.repo';
 import { GoogleSyncJob } from './google-sync.job';
 import { GoogleSyncProcessor } from './google-sync.processor';
@@ -27,6 +28,7 @@ const clientFactory = {
 
 /** The sync engine and its connection, shared by the oauth, admin and map routes (docs/24). */
 @Module({
+  imports: [LessonLinksModule],
   providers: [
     clientFactory,
     ...[GoogleAccountRepo, GoogleItemsRepo, GoogleMapRepo, GoogleSettings],

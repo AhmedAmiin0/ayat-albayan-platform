@@ -1,6 +1,7 @@
 export { HeaderConnectingBar } from './connecting/HeaderConnectingBar';
 export { claimBarSlot, useBarSlotClaimed } from './connecting/bar-slot';
-export { useFocusCheck, useScreenFocused } from './connecting/use-screen-focus';
+export { useFocusCheck, useScreenCover, useScreenFocused } from './connecting/use-screen-focus';
+export type { ScreenCover } from './connecting/use-screen-focus';
 export { EmptyState } from './feedback/EmptyState';
 export { ErrorLine } from './feedback/ErrorLine';
 export { ErrorState } from './feedback/ErrorState';
@@ -13,6 +14,7 @@ export { PresenceLabel } from './feedback/PresenceLabel';
 export { SkeletonCard } from './feedback/SkeletonCard';
 export { WarnLine } from './feedback/WarnLine';
 export type { WarnLineProps } from './feedback/WarnLine';
+export { useAnnounce } from './feedback/use-announce';
 export { StatusChip, type StatusChipProps, toneColors } from './feedback/StatusChip';
 export { AppearancePicker } from './form/AppearancePicker';
 export { Checkbox, type CheckboxProps, type CheckboxSide } from './form/Checkbox';
@@ -40,6 +42,8 @@ export { BAR_HEIGHT, BAR_SIDE, barBottom, useTabBarInset } from './layout/tab-ba
 export { BackButton } from './navigation/BackButton';
 export { browserTabPort, type BrowserTabPort } from './navigation/browser-tab';
 export { InvalidLinkScreen, type InvalidLinkScreenProps } from './navigation/InvalidLinkScreen';
+export { OpenInBrowser } from './navigation/OpenInBrowser';
+export { OpeningLinkScreen, type OpeningLinkScreenProps } from './navigation/OpeningLinkScreen';
 export { AppText, type AppTextNode } from './primitives/AppText';
 export { Avatar } from './primitives/Avatar';
 export { Button, type ButtonVariant, pressScale } from './primitives/Button';

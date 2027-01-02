@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { teacherJoinRoutes } from '../teacher-join.routes';
 import { teacherJoinTargetSchema, teacherJoinTokenSchema } from '../teacher-join.schemas';
 
@@ -30,6 +31,22 @@ describe('teacherJoinTargetSchema', () => {
   it('refuses an external url that is not http(s)', () => {
     const script = { where: 'external', lesson_id: LESSON, url: 'javascript:alert(1)' };
     expect(teacherJoinTargetSchema.safeParse(script).success).toBe(false);
+  });
+
+  it('names when a room that is not open yet opens, and passes what an installed app reads', () => {
+    const installed = z.discriminatedUnion('where', [
+      z.object({ where: z.literal('classroom'), lesson_id: z.uuid(), url: z.null() }),
+      z.object({
+        ...{ where: z.literal('external'), lesson_id: z.uuid() },
+        url: z.url({ protocol: /^https?$/ }),
+      }),
+    ]);
+    const url = `https://app.ayatalbayan.com/classroom/${LESSON}`;
+    const page = { where: 'external', lesson_id: LESSON, url };
+    const early = { ...page, opens_at: '2026-11-06T11:45:00.000Z' };
+    expect(teacherJoinTargetSchema.parse(early)).toEqual(early);
+    expect(installed.parse(early)).toEqual(page);
+    expect(teacherJoinTargetSchema.safeParse({ ...page, opens_at: 'soon' }).success).toBe(false);
   });
 
   it('is served under the teacher paths', () => {

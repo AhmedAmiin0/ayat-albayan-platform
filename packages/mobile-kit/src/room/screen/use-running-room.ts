@@ -1,7 +1,7 @@
 import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
 import { NavigationRouteContext } from 'expo-router/build/react-navigation/core/NavigationProvider';
 import { use, useEffect } from 'react';
-import { holdRoom, screensAbove } from '../model/running-room';
+import { holdRoom, popsOf, screensAbove } from '../model/running-room';
 
 /**
  * While this room screen is in a navigator, an opener (a chat banner, a push) returns to it and
@@ -14,11 +14,14 @@ export function useRunningRoom(running: boolean): void {
   const key = use(NavigationRouteContext)?.key;
   useEffect(() => {
     if (!running || !navigation || key === undefined) return undefined;
-    return holdRoom(() => {
-      const stack = navigation.getState();
-      const above = screensAbove(stack, key);
+    return holdRoom((ownFirst) => {
+      // Read once: between two steps it may still give the old stack, and one step too many closes
+      // this room.
+      const above = screensAbove(navigation.getState(), key);
       // No `target`: with one, the router pops the sender (this room), not what is above it.
-      if (above) navigation.dispatch({ type: 'POP', payload: { count: above } });
+      for (const count of popsOf(above ?? 0, ownFirst)) {
+        navigation.dispatch({ type: 'POP', payload: { count } });
+      }
       return above !== null;
     });
   }, [running, navigation, key]);

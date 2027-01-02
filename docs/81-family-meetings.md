@@ -117,8 +117,8 @@ report. Do not replace it with another design.
 ## 6. The WhatsApp link
 
 **Address.** For an invitee of kind `student`, and only when the new setting is on and a family address
-is configured: `https://<family host>/join/<token>?m=<meeting id>&s=<student id>`. General, phone, guest
-and staff links stay `/m/<token>`.
+is configured: `https://<family host>/join/<token>?m=<meeting id>&s=<student id>`. General, phone and guest
+links stay `/m/<token>`; an invited teacher's opens the staff app (docs/72 Part 6).
 
 - The setting is **off by default** and separate from `family_meetings_in_app`. It is turned on only after
   phones have the update: an older app shows such a link as invalid.

@@ -38,6 +38,49 @@ describe('MeetingInviteeQueries.guardianByPhone (a typed number)', () => {
   });
 });
 
+describe('MeetingInviteeRepo.teachersAmong: whose app opens a /join/ link', () => {
+  const NUMBER = '+201000000101';
+  const teacher = { profile_id: 'p1', phone_e164: '+201000000109' };
+  const asked = (f: ReturnType<typeof fakeDb>) => f.calls.map((c) => c.args);
+
+  it('active teachers with an enabled teacher login, by login or number, in one read', async () => {
+    const f = fakeDb({ teachers: [{ data: [teacher, { profile_id: 'p9', phone_e164: NUMBER }] }] });
+    const people = { profileIds: ['p1', 'p2'], phones: [NUMBER, '+201000000102'] };
+    const found = await new MeetingInviteeRepo(f.db).teachersAmong(people);
+    const known = [...people.profileIds, ...people.phones].map((key) => found.has(key));
+    expect(known).toEqual([true, false, true, false]);
+    expect(f.trips).toEqual(['teachers']);
+    const either = `profile_id.in.(p1,p2),phone_e164.in.(${NUMBER},+201000000102)`;
+    expect(f.argsOf('teachers', 'or')).toEqual([either]);
+    expect(asked(f)).toContainEqual(['status', 'active']);
+    expect(asked(f)).toContainEqual(['login.role', 'teacher']);
+    expect(asked(f)).toContainEqual(['login.disabled_at', null]);
+    expect(f.argsOf('teachers', 'limit')).toEqual([4]);
+  });
+
+  it('a teacher with no number on record is found by the login alone', async () => {
+    const f = fakeDb({ teachers: [{ data: [{ profile_id: 'p1', phone_e164: null }] }] });
+    const people = { profileIds: ['p1'], phones: [] };
+    expect(await new MeetingInviteeRepo(f.db).teachersAmong(people)).toEqual(new Set(['p1']));
+    expect(f.argsOf('teachers', 'or')).toEqual(['profile_id.in.(p1)']);
+  });
+
+  it('nobody to ask about: nobody’s teacher, with no read', async () => {
+    const f = fakeDb({});
+    const nobody = { profileIds: [], phones: [] };
+    expect(await new MeetingInviteeRepo(f.db).teachersAmong(nobody)).toEqual(new Set());
+    expect(f.trips).toEqual([]);
+  });
+
+  it('a failed read rejects: an unknown answer is never «not a teacher»', async () => {
+    const { db } = fakeDb({ teachers: [{ error: PG_ERRORS.other }] });
+    const people = { profileIds: ['p1'], phones: [] };
+    expect(await answerOfRejection(new MeetingInviteeRepo(db).teachersAmong(people))).toEqual(
+      FAILED,
+    );
+  });
+});
+
 describe('MeetingInviteeRepo error paths: the answer a failed query gives today', () => {
   it('a unique violation is 409 duplicate', async () => {
     const { db } = fakeDb({ profiles: [{ error: PG_ERRORS.unique }] });

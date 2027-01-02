@@ -1,19 +1,32 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { apiLinkOrigin } from '@/common/http/public-origin';
 import {
   TEACHER_LINK_CONFIG,
   TeacherReportLinks,
   type TeacherLinkConfig,
   type TeacherReportLink,
 } from '@/modules/reporting/reports';
-import { joinExpiry, signTeacherJoin, signTeacherMeet } from './join-token';
+import {
+  joinExpiry,
+  movedExpiry,
+  signTeacherJoin,
+  signTeacherMeet,
+  signTeacherPage,
+} from './join-token';
 
 /** One lesson's teacher links (teacher_lesson_v3's and _v4's button suffixes). */
 export interface TeacherLessonTokens {
   /** The signed-in report page and its button suffix, the lesson id. */
   report: TeacherReportLink;
-  /** Valid until the lesson end + 2 h. */
+  /** GET /join/<token>, the button's; valid until the lesson's end + 2 h. */
   join: string;
-  /** GET /meet/<token> (teacher_lesson_v4), its own purpose; the same expiry as join. */
+  /**
+   * An address on /join/ for a text that names our classroom, of its own purpose: the installed
+   * staff app claims it, so the phone opens the room there, and a browser goes on to the classroom
+   * page. null while the api has no public address: the text then names that page.
+   */
+  joinUrl: string | null;
+  /** GET /meet/<token> (teacher_lesson_v4), its own purpose; valid until the end + 2 h. */
   meet: string;
 }
 
@@ -44,8 +57,11 @@ export class TeacherLessonLinks {
     const report = this.reports.forLesson(lesson);
     const { secret } = this.config;
     if (!report || !secret) return null;
-    const exp = joinExpiry(lesson.ends_at);
-    const pair = { lessonId: lesson.id, teacherId: lesson.teacherId, exp };
-    return { report, join: signTeacherJoin(secret, pair), meet: signTeacherMeet(secret, pair) };
+    const pair = { lessonId: lesson.id, teacherId: lesson.teacherId };
+    const button = { ...pair, exp: joinExpiry(lesson.ends_at) };
+    const [join, meet] = [signTeacherJoin(secret, button), signTeacherMeet(secret, button)];
+    const page = signTeacherPage(secret, { ...pair, exp: movedExpiry(lesson.ends_at) });
+    const origin = apiLinkOrigin();
+    return { report, join, joinUrl: origin && `${origin}/join/${page}`, meet };
   }
 }

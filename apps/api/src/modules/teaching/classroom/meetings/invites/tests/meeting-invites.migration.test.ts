@@ -35,6 +35,7 @@ describe('meeting migrations 410–415', () => {
     expect(invitees).toContain("check (channel in ('in_app', 'whatsapp', 'link'))");
     expect(invitees).toContain("check (status in ('pending', 'sent', 'window_closed', 'failed', 'cancelled'))");
     expect(invitees).toContain("check (phone_e164 ~ '^\\+[1-9][0-9]{7,14}$')");
+    expect(invitees).toContain("(kind = 'staff' and profile_id is not null and phone_e164 is null and token_hash is null)");
     expect(invitees).toContain("token_hash text unique check (token_hash ~ '^[0-9a-f]{64}$')");
     expect(invitees).toMatch(/on public\.meeting_invitees \(meeting_id, profile_id\)\s+where profile_id is not null/);
     expect(invitees).toMatch(/on public\.meeting_invitees \(meeting_id, phone_e164\)\s+where phone_e164 is not null/);

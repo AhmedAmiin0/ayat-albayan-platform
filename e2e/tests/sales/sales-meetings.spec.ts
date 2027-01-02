@@ -1,6 +1,6 @@
 import { seedUser } from '../../support/core/db';
 import { ar, expect, test } from '../../support/core/fixtures';
-import { API, bearer } from '../../support/core/messages';
+import { API, API_LINKS, bearer } from '../../support/core/messages';
 import { signInSales } from '../../support/sales/sales-portal';
 import { seedFamily, withSql } from '../../support/core/schedule';
 import { USERS } from '../../support/core/users';
@@ -62,6 +62,12 @@ test.describe('sales meetings', () => {
       ['student', 'sent'],
       ['student', 'window_closed'],
     ]);
+    // The teacher's link names the meeting alone, and the table keeps no token on a staff row.
+    expect(created.invitees[0]?.link).toBe(`${API_LINKS}/join/${created.id}.meeting`);
+    const kept = await withSql((sql) => sql<{ status: string; bare: boolean }[]>`
+      select status, token_hash is null as bare from public.meeting_invitees
+      where meeting_id = ${created.id} and kind = 'staff'`);
+    expect([...kept]).toEqual([{ status: 'sent', bare: true }]);
     const closedLink = created.invitees[2]?.link ?? '';
     expect(created.invitees[2]?.invitation_text).toContain(closedLink);
     expect(JSON.stringify(created)).not.toContain(openPhone?.phone_e164 ?? 'never');

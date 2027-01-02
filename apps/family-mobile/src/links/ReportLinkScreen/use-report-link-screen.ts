@@ -1,11 +1,12 @@
 import { reportPublicIdSchema } from '@ab/shared';
 import { useQuery } from '@tanstack/react-query';
-import { router, useLocalSearchParams, usePathname } from 'expo-router';
+import { useLocalSearchParams, usePathname } from 'expo-router';
 import { z } from 'zod';
 import { useFamilyClock } from '@/portal';
 import { whoWhen } from '@/report';
 import { reportLinkQuery } from '@/links/api';
 import { linkUrlOf, NO_ID } from '@/links/link-path';
+import { goHome } from '@/links/open-linked';
 import type { ReportLinkScreenView } from './ReportLinkScreen.types';
 import { isGoneLink } from './report-link.helpers';
 
@@ -22,6 +23,6 @@ export function useReportLinkScreen(): ReportLinkScreenView {
     invalid: !known || isGoneLink(page.error),
     subtitle: page.data && whoWhen(page.data, clock),
     linkUrl: linkUrlOf(usePathname(), id),
-    goHome: () => router.replace('/'),
+    goHome,
   };
 }

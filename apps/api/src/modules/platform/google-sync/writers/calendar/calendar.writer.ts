@@ -2,12 +2,14 @@ import { Injectable } from '@nestjs/common';
 import { contentHash } from './content-hash';
 import { eventBody, eventWanted, isOurEvent, type EventCopy } from './event-format';
 import { scriptEventAt } from './script-guard';
+import { copyOf } from './teacher-way-in';
 import { GoogleAlerts } from '@/modules/platform/google-sync/google-alerts';
 import { GoogleApiError, type EventRef, type GoogleClient, type GoogleEventBody } from '@/modules/platform/google-sync/google-client.port';
 import type { ItemResult, SyncItem } from '@/modules/platform/google-sync/sync/google-items.types';
 import { GoogleMapRepo } from '@/modules/platform/google-sync/map/google-map.repo';
 import { GoogleSyncSource, type LessonSource } from '@/modules/platform/google-sync/sync/google-sync.source';
 import { planned, synced, type ItemWriter, type WriteCtx } from '@/modules/platform/google-sync/sync/write-context';
+import { TeacherLessonLinks } from '@/modules/teaching/lesson-links';
 
 const MAIN_CALENDAR = 'primary';
 
@@ -39,6 +41,7 @@ export class CalendarWriter implements ItemWriter {
     private readonly source: GoogleSyncSource,
     private readonly map: GoogleMapRepo,
     private readonly alerts: GoogleAlerts,
+    private readonly links: TeacherLessonLinks,
   ) {}
 
   async write(item: SyncItem, ctx: WriteCtx): Promise<ItemResult> {
@@ -51,7 +54,7 @@ export class CalendarWriter implements ItemWriter {
       await this.alerts.teacherUnmapped({ teacherId: src.teacherId, name: src.lesson.teacherName });
       return { state: 'skipped', reason: 'teacher_unmapped' };
     }
-    const event = eventBody(src.lesson, copy);
+    const event = eventBody(await copyOf(src, copy, this.links), copy);
     const hash = contentHash({ calendarId, event });
     const moved = item.google_id !== null && item.google_parent_id !== calendarId;
     if (item.google_id && !moved && hash === item.content_hash)

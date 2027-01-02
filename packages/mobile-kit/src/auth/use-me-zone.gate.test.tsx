@@ -47,3 +47,14 @@ test('signing out and in again waits for the new person’s zone once more', asy
   expect(hook.result.current).toBe(true);
   expect(viewerTz()).toBe('Africa/Cairo');
 });
+
+test('a zone left by a sign-in that never opened does not keep the gate shut', async () => {
+  const hook = await renderHook(
+    ({ me, signedIn }: { me: unknown; signedIn: boolean }) => useMeZone(me, signedIn),
+    { initialProps: { me: undefined as unknown, signedIn: false } },
+  );
+  await act(() => setViewerPersonTz('Africa/Cairo'));
+  await act(() => hook.rerender({ me: { role: 'teacher', tz: null }, signedIn: true }));
+  expect(hook.result.current).toBe(true);
+  expect(viewerTz()).toBe('Asia/Riyadh');
+});

@@ -22,7 +22,7 @@ jest.mock('../../../../lib/http/supabase', () => {
 });
 jest.mock('../../../../lib/presence/use-app-active', () => ({ useAppActive: () => true }));
 let mockFocused = true;
-jest.mock('../../../../ui/connecting/use-screen-focus', () => ({
+jest.mock('../../../../ui/connecting/use-screen-focus/use-screen-focus', () => ({
   useScreenFocused: () => mockFocused,
 }));
 
