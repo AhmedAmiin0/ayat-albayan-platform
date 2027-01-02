@@ -15,7 +15,7 @@ export function OpenTasks() {
   const items = tasks.data?.items ?? [];
 
   return (
-    <section aria-labelledby="money-tasks" className="mt-8 border-t border-rule pt-5">
+    <section aria-labelledby="money-tasks" className="mt-6 border-t border-rule pt-5">
       <h2 id="money-tasks" className="mb-3 font-display text-h3 font-bold">
         {t.dashboard.tasks}
       </h2>
