@@ -13,7 +13,8 @@ const noop = () => undefined;
 
 /**
  * Stage tabs with their status marks (a shape as well as a colour, never spoken) at 360 px in RTL
- * and LTR, light and dark. Tabs have no motion of their own; each is a 44 px target on a phone.
+ * and LTR, light and dark; in the LTR frames the Arabic labels keep their counts after them.
+ * Tabs have no motion of their own; each is a 44 px target on a phone.
  */
 export function TabsShowcase() {
   const frames = SHOWCASE_FRAMES.map((c) => ({ ...c, prefix: `${c.key}-stages` }));

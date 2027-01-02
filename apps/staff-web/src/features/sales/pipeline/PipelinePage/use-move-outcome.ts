@@ -1,32 +1,37 @@
-import type { PipelineCard } from '@ab/shared';
 import { useState } from 'react';
-import type { MoveFailed, MoveToast, MovingState } from './model/move.types';
+import type { OutcomeRules, OutcomeToast } from './model/move.types';
 import { dialogAfter, isOpenOn, outcomeOf } from './model/move-outcome';
 
-/** The open dialog and what a move left behind; an answer touches only its own card's dialog. */
-export function useMoveOutcome() {
-  const [moving, setMoving] = useState<MovingState | null>(null);
-  const [said, setSaid] = useState<MoveToast | null>(null);
-  const [failed, setFailed] = useState<MoveFailed | null>(null);
+/**
+ * The open dialog and what a move left behind; an answer touches only its own card's dialog.
+ * Leads and deals share it through their rules.
+ */
+export function useMoveOutcome<C, O extends { card: C }, F extends { card: C; text: string }, S>(
+  rules: OutcomeRules<C, O, F>,
+) {
+  const [moving, setMoving] = useState<O | null>(null);
+  const [said, setSaid] = useState<OutcomeToast<S> | null>(null);
+  const [failed, setFailed] = useState<F | null>(null);
+  const say = (toast: OutcomeToast<S> | null) => {
+    setFailed(null);
+    setSaid(toast);
+  };
   return {
-    ...{ moving, ...outcomeOf({ moving, failed, said }) },
-    show: (next: MovingState | null) => {
+    ...{ moving, ...outcomeOf(rules, { moving, failed, said }) },
+    show: (next: O | null) => {
       setFailed(null);
       setMoving(next);
     },
-    landed: (card: PipelineCard, toast: MoveToast) => {
-      setMoving((open) => (isOpenOn(open, card.lead_id) ? null : open));
-      setFailed(null);
-      setSaid(toast);
+    landed: (card: C, toast: OutcomeToast<S>) => {
+      setMoving((open) => (isOpenOn(rules.idOf, open, card) ? null : open));
+      say(toast);
     },
-    fail: (f: MoveFailed) => {
+    fail: (f: F) => {
       setFailed(f);
-      setMoving((open) => dialogAfter(open, f));
+      setMoving((open) => dialogAfter(rules, open, f));
     },
     retry: () => setFailed(null),
-    dismissToast: () => {
-      setFailed(null);
-      setSaid(null);
-    },
+    say,
+    dismissToast: () => say(null),
   };
 }

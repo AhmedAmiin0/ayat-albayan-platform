@@ -5,6 +5,7 @@ import { renderWithQuery } from '@/test/query';
 import { InboxScreen } from '@/inbox/screens/InboxScreen/InboxScreen';
 import { thread, uid } from '@/inbox/shared/thread-fixtures';
 import { mockCall } from '@ab/testing/mock-call';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 const mockApi = mockCall({ strict: true });
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -12,7 +13,14 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (mockHref: string) => mockPush(mockHref) } }));
+jest.mock('expo-router', () => ({
+  ...jest
+    .requireActual('@/inbox/leads/crm/contacts/testing/route-params')
+    .screenRouterMock({ push: (mockHref: string) => mockPush(mockHref) }),
+}));
+beforeEach(() => {
+  routeParams().params = {};
+});
 
 // Invented sample threads: a guardian asking to move a lesson, a teacher, and a failed send.
 const guardian: ThreadView = {

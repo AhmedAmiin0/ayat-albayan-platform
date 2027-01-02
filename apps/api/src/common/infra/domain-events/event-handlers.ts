@@ -47,6 +47,7 @@ export const handlersOf = (listeners: readonly EventListener[]): EventHandlers =
   'work_item.failed': fanOut('work_item.failed', listeners),
   'gender_rule.changed': fanOut('gender_rule.changed', listeners),
   'lead.status_changed': fanOut('lead.status_changed', listeners),
+  'deal.stage_changed': fanOut('deal.stage_changed', listeners),
 });
 
 export function eventHandlerMap(

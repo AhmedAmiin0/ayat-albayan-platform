@@ -4,6 +4,7 @@ import { t, pathKey } from '@ab/mobile-kit';
 import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { InboxScreen } from '@/inbox/screens/InboxScreen/InboxScreen';
 import { mockCall } from '@ab/testing/mock-call';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 let mockHeld: string[] = [];
 const mockApi = mockCall();
@@ -18,7 +19,14 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  ...jest
+    .requireActual('@/inbox/leads/crm/contacts/testing/route-params')
+    .screenRouterMock({ push: jest.fn() }),
+}));
+beforeEach(() => {
+  routeParams().params = {};
+});
 
 async function show(held: string[]) {
   mockHeld = held;

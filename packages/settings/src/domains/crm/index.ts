@@ -9,4 +9,5 @@ export {
   isCrmSettingKey,
   type CrmSection,
 } from './crm-sections';
-export type { CrmSettingKey, CrmSwitches } from './crm.types';
+export type { CrmPipelineSource, CrmSettingKey, CrmSwitches } from './crm.types';
+export { CRM_PIPELINE_SOURCES, crmPipelineSourceSchema } from './pipeline-source';

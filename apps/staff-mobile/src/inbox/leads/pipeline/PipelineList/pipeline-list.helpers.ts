@@ -3,7 +3,6 @@ import { leadStatusStyle } from '@ab/money';
 import {
   pipelineMoveRefusalSchema,
   type PipelineBoard,
-  type PipelineCard,
   type PipelineMove,
   type PipelineMoveError,
   type PipelineMoveRefusal,
@@ -35,10 +34,10 @@ export const stagePills = (board: PipelineBoard | undefined): FilterPill<LeadSta
   }));
 
 /** The card focus lands on once `moved` left the list: the next one, else the one before. */
-export function nextCard(items: readonly PipelineCard[], moved: string): string | null {
-  const at = items.findIndex((c) => c.lead_id === moved);
+export function nextCard(ids: readonly string[], moved: string): string | null {
+  const at = ids.indexOf(moved);
   if (at < 0) return null;
-  return items[at + 1]?.lead_id ?? items[at - 1]?.lead_id ?? null;
+  return ids[at + 1] ?? ids[at - 1] ?? null;
 }
 
 type Body = PipelineMoveRefusal;

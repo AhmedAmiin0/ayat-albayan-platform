@@ -42,6 +42,12 @@ const leadStatusChanged = z.strictObject({
   from: leadStatusSchema.nullable(),
   to: leadStatusSchema,
 });
+/** A deal entered a stage (from null: created) or left the board (to null: archived). */
+const dealStageChanged = z.strictObject({
+  deal_id: z.uuid(),
+  from: z.uuid().nullable(),
+  to: z.uuid().nullable(),
+});
 /** An admin raised an app's lowest build: its phones get a push to update (0 = off, never sent). */
 const minBuildRaised = z.strictObject({ side: appSideSchema, min_build: z.int().positive() });
 /** Heavy work without tries left (finish_work); `subject` is the id of what it was about. */
@@ -81,6 +87,7 @@ const CATALOGUE = [
   eventOf('work_item.failed', workFailed),
   eventOf('gender_rule.changed', genderRuleChanged),
   eventOf('lead.status_changed', leadStatusChanged),
+  eventOf('deal.stage_changed', dealStageChanged),
 ] as const;
 
 export const domainEvent = z.discriminatedUnion('kind', CATALOGUE);

@@ -12,7 +12,11 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   ...jest.requireActual('@ab/mobile-kit/lib/http/api'),
   call: (request: unknown) => mockApi.call(request),
 }));
-jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  ...jest
+    .requireActual('@/inbox/leads/crm/contacts/testing/route-params')
+    .screenRouterMock({ push: jest.fn() }),
+}));
 
 // Like WhatsApp's chat list: ticks before the preview only when the last message is ours.
 const ours: ThreadView = {

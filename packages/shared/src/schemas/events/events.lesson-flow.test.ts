@@ -64,6 +64,7 @@ describe('lesson flow events (docs/72 Part 7)', () => {
       'work_item.failed',
       'gender_rule.changed',
       'lead.status_changed',
+      'deal.stage_changed',
     ]);
   });
 });

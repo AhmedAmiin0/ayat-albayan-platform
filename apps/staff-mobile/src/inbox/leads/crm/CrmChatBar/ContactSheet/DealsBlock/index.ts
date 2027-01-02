@@ -1,0 +1,1 @@
+export { DealsBlock } from './DealsBlock';

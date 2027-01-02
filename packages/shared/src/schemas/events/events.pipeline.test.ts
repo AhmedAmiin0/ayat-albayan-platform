@@ -9,7 +9,9 @@ const parsed = (kind: string, payload: Record<string, unknown>) =>
 
 describe('the crm pipeline events (docs/77-crm-pipeline-plan «Events»)', () => {
   it('is catalogued', () => {
-    expect(EVENT_KINDS).toEqual(expect.arrayContaining(['lead.status_changed']));
+    expect(EVENT_KINDS).toEqual(
+      expect.arrayContaining(['lead.status_changed', 'deal.stage_changed']),
+    );
   });
 
   it.each([
@@ -26,5 +28,23 @@ describe('the crm pipeline events (docs/77-crm-pipeline-plan «Events»)', () =>
     ['no from at all', { lead_id: ID, to: 'lost' }],
   ])('refuses %s', (_label, payload) => {
     expect(parsed('lead.status_changed', payload).ok).toBe(false);
+  });
+
+  const STAGE = '1b2c3d4e-5f60-4a7b-8c9d-0e1f2a3b4c5d';
+
+  it.each([
+    [{ deal_id: ID, from: null, to: STAGE }],
+    [{ deal_id: ID, from: STAGE, to: ID }],
+    [{ deal_id: ID, from: STAGE, to: null }],
+  ])('deal.stage_changed carries ids only: %j', (payload) => {
+    const event = parsed('deal.stage_changed', payload);
+    expect(event.ok && event.event.payload).toEqual(payload);
+  });
+
+  it.each([
+    ['a title beside the id', { deal_id: ID, from: null, to: STAGE, title: 'x' }],
+    ['a stage that is no id', { deal_id: ID, from: null, to: 'new' }],
+  ])('deal.stage_changed refuses %s', (_label, payload) => {
+    expect(parsed('deal.stage_changed', payload).ok).toBe(false);
   });
 });

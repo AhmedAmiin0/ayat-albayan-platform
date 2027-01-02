@@ -1,4 +1,4 @@
-import { isCrmSettingKey, SETTING_KEYS } from '@ab/settings';
+import { isCrmSettingKey, SETTING_KEYS, type SettingKey } from '@ab/settings';
 import { describe, expect, it } from 'vitest';
 import { settingText } from '@/components/settings/search/setting-text';
 import { groupKeys } from '@/features/platform/settings/values/lib/value-groups-view';
@@ -7,6 +7,8 @@ import { searchHub } from './hub-search';
 
 const H = t.settingsHub;
 const byId = (query: string, id: string) => searchHub(query).find((h) => h.id === id);
+/** The switches and the pipeline's stage source live on the crm sections page. */
+const onCrmPage = (key: SettingKey) => isCrmSettingKey(key) || key === 'crm_pipeline_source';
 
 describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)', () => {
   it('an empty search finds nothing (the table shows instead)', () => {
@@ -14,11 +16,11 @@ describe('searchHub (docs/26b §1: labels, descriptions, keys and module pages)'
     expect(searchHub('   ')).toEqual([]);
   });
 
-  it('every one of the 104 settings is found by its key: under «القيم», or the crm sections page', () => {
-    expect(SETTING_KEYS).toHaveLength(104);
+  it('every one of the 105 settings is found by its key: under «القيم», or the crm sections page', () => {
+    expect(SETTING_KEYS).toHaveLength(105);
     for (const key of SETTING_KEYS) {
       const hit = byId(key, `setting:${key}`);
-      const page = isCrmSettingKey(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
+      const page = onCrmPage(key) ? /^\/admin\/settings\/crm-sections$/ : /^\/admin\/settings\/values\?group=/;
       expect(hit?.href, key).toMatch(page);
       expect(hit?.settingKey).toBe(key);
     }

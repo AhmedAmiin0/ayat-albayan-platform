@@ -19,7 +19,10 @@ export function OpenTasks() {
       <h2 id="money-tasks" className="mb-3 font-display text-h3 font-bold">
         {t.dashboard.tasks}
       </h2>
-      {tasks.isSuccess && items.length === 0 && <p className="text-sm text-ink-3">{t.dashboard.noTasks}</p>}
+      {/* pb-1 as in Pager: the frame's last line draws about 3px below its own box. */}
+      {tasks.isSuccess && items.length === 0 && (
+        <p className="pb-1 text-sm text-ink-3">{t.dashboard.noTasks}</p>
+      )}
       <ul className="grid divide-y divide-rule">
         {items.map((task) => (
           <li key={task.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">

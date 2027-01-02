@@ -1,11 +1,12 @@
 import { t } from '@ab/web-kit';
 import { ContactPanelParts } from '@/features/messaging/contacts';
 import type { CrmContactPanelProps } from './CrmContactPanel.types';
+import { DealsBlock } from './DealsBlock';
 import { useCrmContactPanel } from './use-crm-contact-panel';
 
 /**
  * The contact beside the chat: its linked channel, the lead owner apart, its tags and fields
- * (contacts section), notes and lessons.
+ * (contacts section), the deals (custom pipelines), notes and lessons.
  */
 export function CrmContactPanel(props: CrmContactPanelProps) {
   const v = useCrmContactPanel(props);
@@ -28,6 +29,7 @@ export function CrmContactPanel(props: CrmContactPanelProps) {
         {v.owner && <p className="text-xs text-ink-2">{v.owner}</p>}
       </section>
       <ContactPanelParts phone={props.phone} />
+      <DealsBlock phone={props.phone} />
       <section className="grid gap-1.5">
         <h3 className="text-xs font-semibold text-ink-2">{t.crm.inbox.screen.notesTitle}</h3>
         {v.noNotes && <p className="text-xs text-ink-3">{t.crm.inbox.screen.noNotes}</p>}

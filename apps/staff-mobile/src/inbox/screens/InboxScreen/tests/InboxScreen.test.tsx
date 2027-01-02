@@ -4,6 +4,7 @@ import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { cachedList, huda, page, unnamed } from '@/inbox/shared/fixtures';
 import { InboxScreen } from '@/inbox/screens/InboxScreen/InboxScreen';
 import { mockCall } from '@ab/testing/mock-call';
+import { routeParams } from '@/inbox/leads/crm/contacts/testing/route-params';
 
 const mockApi = mockCall();
 jest.mock('@ab/mobile-kit/lib/http/api', () => ({
@@ -11,7 +12,14 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 const mockPush = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: (mockHref: string) => mockPush(mockHref) } }));
+jest.mock('expo-router', () => ({
+  ...jest
+    .requireActual('@/inbox/leads/crm/contacts/testing/route-params')
+    .screenRouterMock({ push: (mockHref: string) => mockPush(mockHref) }),
+}));
+beforeEach(() => {
+  routeParams().params = {};
+});
 
 beforeEach(() => {
   mockApi.reset('read');

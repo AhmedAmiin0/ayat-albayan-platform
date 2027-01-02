@@ -101,7 +101,10 @@ describe('moving without dragging', () => {
   });
 
   it.each([
-    [new ApiError(409, { code: 'move_refused', reason: 'trial_not_held' }), P.reasons.trial_not_held],
+    [
+      new ApiError(409, { code: 'move_refused', reason: 'trial_not_held' }),
+      P.reasons.trial_not_held,
+    ],
     [new TypeError('Failed to fetch'), P.errors.failed],
   ])('says in the dialog why a move did not land (%s)', async (error, words) => {
     mockApi.onWrite(() => Promise.reject(error));

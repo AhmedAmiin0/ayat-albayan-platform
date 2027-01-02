@@ -21,8 +21,10 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
   call: (request: unknown) => mockApi.call(request),
 }));
 jest.mock('expo-router', () => ({
+  ...jest
+    .requireActual('@/inbox/leads/crm/contacts/testing/route-params')
+    .screenRouterMock({ back: jest.fn(), canGoBack: () => true, push: jest.fn() }),
   useFocusEffect: jest.fn(),
-  router: { back: jest.fn(), canGoBack: () => true, push: jest.fn() },
   useLocalSearchParams: () => ({ phone: '+966552147730' }),
 }));
 

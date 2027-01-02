@@ -98,7 +98,8 @@ export function Tabs<V extends string>({
             className={tabClass[orientation]}
           >
             {tab.mark && <TabMark {...tab.mark} />}
-            {tab.label}
+            {/* Isolated: an Arabic name in an English page would swallow the count after it. */}
+            <bdi>{tab.label}</bdi>
             {tab.badge !== undefined && <TabBadge count={tab.badge} />}
             {tab.count !== undefined && (
               <>

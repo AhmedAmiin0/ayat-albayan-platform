@@ -48,7 +48,7 @@ describe('public settings', () => {
         'family_chat_enabled', 'family_meetings_in_app', 'maintenance_mode', 'teacher_student_chat_mode',
         'classroom_mushaf_enabled', 'app_min_build_staff', 'app_min_build_family',
         'classroom_books_enabled', 'books_max_mb',
-        ...CRM_SETTING_KEYS,
+        ...CRM_SETTING_KEYS, 'crm_pipeline_source',
         'classroom_video_enabled', 'classroom_phone_share_enabled',
         'classroom_phone_board_enabled',
       ].sort(),

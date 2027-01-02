@@ -1,7 +1,7 @@
-import type { StageRowView } from '@/features/sales/pipeline/PipelinePage/MoveDialog/MoveDialog.types';
+import type { MoveRow } from '@/features/sales/pipeline/PipelinePage/MoveDialog/MoveDialog.types';
 
 export interface StageRowProps {
-  row: StageRowView;
+  row: MoveRow;
   disabled: boolean;
-  onPick: (row: StageRowView) => void;
+  onPick: (key: string) => void;
 }

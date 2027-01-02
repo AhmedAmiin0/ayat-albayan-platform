@@ -21,7 +21,8 @@ export type SettingOwner = z.infer<typeof settingOwnerSchema>;
  * the 8 notification keys (RULE_SETTING_KEYS, docs/23 phase 4) → PATCH /admin/notifications/:key;
  * the teacher chat mode, number and the two chat switches → PUT /admin/teacher-chat
  * (docs/71 Part 2); the ten CRM section switches → PUT /admin/crm/sections/:section
- * (docs/77 §5); gender_rule → PUT /settings/gender-rule.
+ * (docs/77 §5); the pipeline's stage source → PUT /admin/crm/pipeline/source;
+ * gender_rule → PUT /settings/gender-rule.
  */
 export const OWNED_SETTING_KEYS = {
   messaging_enabled: 'messages_gate',
@@ -55,6 +56,7 @@ export const OWNED_SETTING_KEYS = {
   crm_instagram_enabled: 'crm_sections',
   crm_messenger_enabled: 'crm_sections',
   crm_api_enabled: 'crm_sections',
+  crm_pipeline_source: 'crm_sections',
   gender_rule: 'gender_rule',
 } as const satisfies Record<string, SettingOwner>;
 

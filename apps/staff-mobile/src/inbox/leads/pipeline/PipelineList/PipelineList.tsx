@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { Notice, ScreenHeader, space, t } from '@ab/mobile-kit';
-import { MoveSheet } from './MoveSheet';
+import { MoveBody, MoveSheet } from './MoveSheet';
 import { OwnerSheet } from './OwnerSheet';
 import { PipelineBody } from './PipelineBody';
 import type { PipelineListProps } from './PipelineList.types';
@@ -8,8 +8,8 @@ import { StageRowBar } from './StageRowBar';
 import { usePipelineList } from './use-pipeline-list';
 
 /** The sales pipeline view (PipelinePhone board): stage chips and owner, then one list of cards. */
-export function PipelineList({ switcher }: PipelineListProps) {
-  const v = usePipelineList();
+export function PipelineList(props: PipelineListProps) {
+  const v = usePipelineList(props);
   return (
     <View style={{ flex: 1, gap: space[2] }}>
       <ScreenHeader
@@ -19,7 +19,7 @@ export function PipelineList({ switcher }: PipelineListProps) {
         subtitle={v.subtitle}
         titleRef={v.titleRef}
       />
-      {switcher}
+      {props.switcher}
       <StageRowBar
         pills={v.pills}
         stage={v.reads.stage}
@@ -36,17 +36,19 @@ export function PipelineList({ switcher }: PipelineListProps) {
         onPick={v.pickOwner}
         onClose={v.closeOwners}
       />
-      <MoveSheet
-        card={v.move.moving?.card ?? null}
-        confirm={v.move.moving?.confirm ?? null}
-        busy={v.move.busyId !== null}
-        clock={v.clock}
-        returnFocus={v.returnFocus}
-        onPick={v.move.pick}
-        onConfirm={v.move.confirm}
-        onBack={v.move.back}
-        onClose={v.move.close}
-      />
+      <MoveSheet title={v.moveTitle} returnFocus={v.returnFocus} onClose={v.move.close}>
+        {v.move.moving ? (
+          <MoveBody
+            card={v.move.moving.card}
+            confirm={v.move.moving.confirm}
+            busy={v.move.busyId !== null}
+            clock={v.clock}
+            onPick={v.move.pick}
+            onConfirm={v.move.confirm}
+            onBack={v.move.back}
+          />
+        ) : null}
+      </MoveSheet>
     </View>
   );
 }

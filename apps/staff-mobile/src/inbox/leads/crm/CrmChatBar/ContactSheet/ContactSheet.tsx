@@ -3,9 +3,13 @@ import { AppText, Sheet, space, t, type, useTheme } from '@ab/mobile-kit';
 import type { ContactSheetProps } from './ContactSheet.types';
 import { ContactPanel } from '@/inbox/leads/crm/contacts/ContactPanel';
 import { ContactSection } from './ContactSection';
+import { DealsBlock } from './DealsBlock';
 import { useContactSheet } from './use-contact-sheet';
 
-/** The contact: linked channels, the team's notes and the coming lessons; no deals or money. */
+/**
+ * The contact: linked channels, its tags and fields, its deals (custom pipelines only), the team's
+ * notes and the coming lessons; no money.
+ */
 export function ContactSheet(props: ContactSheetProps) {
   const { color } = useTheme();
   const sheet = useContactSheet(props);
@@ -25,6 +29,12 @@ export function ContactSheet(props: ContactSheetProps) {
           </AppText>
         </ContactSection>
         <ContactPanel thread={props.thread} open={props.open} />
+        <DealsBlock
+          open={props.open}
+          id={props.id}
+          teacher={sheet.teacher}
+          onOpen={sheet.openDeal}
+        />
         <ContactSection
           title={t.crm.inbox.screen.notesTitle}
           empty={t.crm.inbox.screen.noNotes}

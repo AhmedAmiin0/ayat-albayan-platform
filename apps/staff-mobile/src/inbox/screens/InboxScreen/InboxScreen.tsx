@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { t, FilterPills, Screen } from '@ab/mobile-kit';
 import { LeadsList } from '@/inbox/leads/list/LeadsList';
 import { CrmListGate } from '@/inbox/leads/crm';
-import { PipelineList } from '@/inbox/leads/pipeline';
+import { PipelineView } from '@/inbox/leads/pipeline';
 import { CallsLog } from '@/inbox/thread/calls/log/CallsLog';
-import type { InboxView } from './InboxScreen.types';
+import type { InboxView } from './inbox-params.schemas';
 import { useInboxScreen } from './use-inbox-screen';
 
 const LABELS: Readonly<Record<InboxView, () => string>> = {
@@ -14,10 +14,15 @@ const LABELS: Readonly<Record<InboxView, () => string>> = {
   calls: () => t.calls.log.title,
 };
 
-const BODIES: Readonly<Record<InboxView, (switcher: ReactNode) => ReactNode>> = {
+type InboxState = ReturnType<typeof useInboxScreen>;
+type Body = (switcher: ReactNode, s: InboxState) => ReactNode;
+
+const BODIES: Readonly<Record<InboxView, Body>> = {
   threads: (switcher) => <CrmListGate switcher={switcher} />,
   leads: (switcher) => <LeadsList switcher={switcher} />,
-  pipeline: (switcher) => <PipelineList switcher={switcher} />,
+  pipeline: (switcher, s) => (
+    <PipelineView switcher={switcher} params={s.pipeline} onParams={s.onPipeline} />
+  ),
   calls: (switcher) => <CallsLog switcher={switcher} />,
 };
 
@@ -32,5 +37,5 @@ export function InboxScreen() {
       accessibilityLabel={t.nav.conversations}
     />
   ) : null;
-  return <Screen list>{BODIES[s.view](switcher)}</Screen>;
+  return <Screen list>{BODIES[s.view](switcher, s)}</Screen>;
 }

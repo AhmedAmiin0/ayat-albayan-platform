@@ -10,6 +10,7 @@ import { crmCalls } from '@/inbox/leads/crm/crm-api';
 import { useCrmChat } from '@/inbox/leads/crm/use-crm-chat';
 import { asTeacher } from '@/inbox/leads/crm/CrmChatBar/crm-chat-bar.helpers';
 import type { ContactLine, ContactSheetProps } from './ContactSheet.types';
+import { useOpenDeal } from './use-open-deal';
 
 const S = t.crm.inbox.screen;
 const NO_NOTES: CrmInboxNote[] = [];
@@ -45,5 +46,7 @@ export function useContactSheet(p: ContactSheetProps) {
     identity: identityOf(asTeacher(chat), p.thread),
     notes: (notes.data?.items ?? NO_NOTES).map((n) => noteLine(n, clock)),
     lessons: (p.lessons ?? []).map((l) => lessonLine(l, clock)),
+    teacher: asTeacher(chat),
+    openDeal: useOpenDeal(p.onClose),
   };
 }

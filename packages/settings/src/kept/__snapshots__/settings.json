@@ -44,7 +44,8 @@
    "crm_dashboard_enabled",
    "crm_instagram_enabled",
    "crm_messenger_enabled",
-   "crm_api_enabled"
+   "crm_api_enabled",
+   "crm_pipeline_source"
   ],
   "schedule": [
    "gender_rule",
@@ -1592,6 +1593,25 @@
     "default": false,
     "labelKey": "crmSections.rows.api.name",
     "hintKey": "crmSections.rows.api.desc"
+   }
+  },
+  {
+   "key": "crm_pipeline_source",
+   "def": {
+    "module": "crm",
+    "group": "messaging",
+    "ownedBy": "crm_sections",
+    "form": false,
+    "patch": false,
+    "public": true,
+    "type": "enum",
+    "default": "lead_status",
+    "options": [
+     "lead_status",
+     "custom"
+    ],
+    "labelKey": "crm.pipeline.source.label",
+    "hintKey": "crm.pipeline.source.hint"
    }
   }
  ]

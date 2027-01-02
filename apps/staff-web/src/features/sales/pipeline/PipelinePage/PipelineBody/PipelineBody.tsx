@@ -7,7 +7,7 @@ import type { PipelineBodyProps } from './PipelineBody.types';
  * Under the tabs: the empty mine board with show all; under 768 px the list alone (its tab
  * is not on screen); else ONE tab panel holding the board or the list (one fill list).
  */
-export function PipelineBody(props: PipelineBodyProps) {
+export function PipelineBody<C>(props: PipelineBodyProps<C>) {
   if (props.emptyMine)
     return (
       <EmptyState
@@ -22,9 +22,10 @@ export function PipelineBody(props: PipelineBodyProps) {
       {props.tab === 'board' && (
         <StageBoard
           columns={props.columns}
-          ctx={props.ctx}
+          kind={props.kind}
           onDrop={props.onDrop}
           onShowAll={props.onShowStage}
+          onAdd={props.onAdd}
         />
       )}
       {props.tab === 'list' && <StageList {...props.list} />}

@@ -3,6 +3,8 @@ import type { PipelineBoard, PipelineCard } from '@ab/shared';
 import { t } from '@ab/web-kit';
 import { useNavigate } from '@tanstack/react-router';
 import { fill, spokenName, stageLabel, type ActionTarget } from '@/features/sales/pipeline/api';
+import type { MoveFailed, MovingState } from './model/move.types';
+import { LEAD_OUTCOME } from './model/move-outcome';
 import { focusAfterMove } from './model/move-words';
 import { dropOf } from './model/pipeline-page.helpers';
 import { useMoveOutcome } from './use-move-outcome';
@@ -18,7 +20,12 @@ interface MoveAsk {
 export function usePipelineMove({ now, onScreen }: MoveAsk) {
   const navigate = useNavigate();
   const register = useRegister();
-  const { show, landed, fail, retry, ...outcome } = useMoveOutcome();
+  const { show, landed, fail, retry, ...outcome } = useMoveOutcome<
+    PipelineCard,
+    MovingState,
+    MoveFailed,
+    LeadStatus
+  >(LEAD_OUTCOME);
   const { moving } = outcome;
   const onMoved = (card: PipelineCard, to: LeadStatus, focus: readonly string[]) => {
     const words = { name: spokenName(card), stage: stageLabel(to) };

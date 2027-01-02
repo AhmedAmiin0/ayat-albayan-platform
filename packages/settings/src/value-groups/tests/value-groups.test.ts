@@ -14,10 +14,10 @@ import {
 describe('«القيم» groups', () => {
   const owned: readonly string[] = Object.values(OWNED_VALUE_GROUPS).flat();
 
-  it('place every settings key exactly once: 77 editable, 1 with its own editor, 26 owned', () => {
+  it('place every settings key exactly once: 77 editable, 1 with its own editor, 27 owned', () => {
     expect(EDITABLE_VALUE_KEYS).toHaveLength(77);
     expect(OWN_EDITOR_KEYS).toEqual(['gender_rule']);
-    expect(owned).toHaveLength(26);
+    expect(owned).toHaveLength(27);
     const shown = VALUE_GROUP_IDS.flatMap(valueGroupKeys);
     expect([...shown, ...owned].sort()).toEqual([...SETTING_KEYS].sort());
   });

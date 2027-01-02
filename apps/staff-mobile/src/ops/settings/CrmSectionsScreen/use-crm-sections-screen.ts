@@ -1,3 +1,4 @@
+import { PUBLIC_CONFIG_QUERY_KEY } from '@ab/settings';
 import { useHolds } from '@ab/mobile-kit';
 import type { CrmSectionsView } from '@ab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,8 +13,10 @@ export function useCrmSectionsScreen(): CrmSectionsScreenState {
   const writes = useHolds('settings.write');
   const save = useMutation({
     mutationFn: crmSections.save,
-    onSuccess: (answer: CrmSectionsView) =>
-      client.setQueryData<CrmSectionsView>(crmSectionsQuery.queryKey, answer),
+    onSuccess: (answer: CrmSectionsView) => {
+      client.setQueryData<CrmSectionsView>(crmSectionsQuery.queryKey, answer);
+      void client.invalidateQueries({ queryKey: PUBLIC_CONFIG_QUERY_KEY });
+    },
   });
   return {
     back: () => backWithin('/more'),

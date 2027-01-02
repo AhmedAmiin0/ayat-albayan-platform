@@ -3,7 +3,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
 import { renderWithQuery } from '@/test/query';
-import { PipelineList } from '@/inbox/leads/pipeline';
+import { PipelineAt as PipelineList } from '@/inbox/leads/pipeline/testing/pipeline-at';
 import {
   answerPipeline,
   boardOf,

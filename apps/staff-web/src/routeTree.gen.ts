@@ -85,6 +85,7 @@ import { Route as AdminContactsFieldsRouteImport } from './routes/admin/contacts
 import { Route as AdminContactsImportRouteImport } from './routes/admin/contacts/import'
 import { Route as AdminContactsTagsRouteImport } from './routes/admin/contacts/tags'
 import { Route as AdminPipelineIndexRouteImport } from './routes/admin/pipeline/index'
+import { Route as AdminPipelineStagesRouteImport } from './routes/admin/pipeline/stages'
 import { Route as AdminSettingsAppearanceRouteImport } from './routes/admin/settings.appearance'
 import { Route as AdminSettingsCommunicationsRouteImport } from './routes/admin/settings.communications'
 import { Route as AdminSettingsCrmSectionsRouteImport } from './routes/admin/settings.crm-sections'
@@ -496,6 +497,11 @@ const AdminPipelineIndexRoute = AdminPipelineIndexRouteImport.update({
   path: '/pipeline/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPipelineStagesRoute = AdminPipelineStagesRouteImport.update({
+  id: '/pipeline/stages',
+  path: '/pipeline/stages',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsAppearanceRoute = AdminSettingsAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
@@ -710,6 +716,7 @@ export interface FileRoutesByFullPath {
   '/admin/contacts/fields': typeof AdminContactsFieldsRoute
   '/admin/contacts/import': typeof AdminContactsImportRoute
   '/admin/contacts/tags': typeof AdminContactsTagsRoute
+  '/admin/pipeline/stages': typeof AdminPipelineStagesRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -808,6 +815,7 @@ export interface FileRoutesByTo {
   '/admin/contacts/fields': typeof AdminContactsFieldsRoute
   '/admin/contacts/import': typeof AdminContactsImportRoute
   '/admin/contacts/tags': typeof AdminContactsTagsRoute
+  '/admin/pipeline/stages': typeof AdminPipelineStagesRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -913,6 +921,7 @@ export interface FileRoutesById {
   '/admin/contacts/fields': typeof AdminContactsFieldsRoute
   '/admin/contacts/import': typeof AdminContactsImportRoute
   '/admin/contacts/tags': typeof AdminContactsTagsRoute
+  '/admin/pipeline/stages': typeof AdminPipelineStagesRoute
   '/admin/settings/appearance': typeof AdminSettingsAppearanceRoute
   '/admin/settings/communications': typeof AdminSettingsCommunicationsRoute
   '/admin/settings/crm-sections': typeof AdminSettingsCrmSectionsRoute
@@ -1019,6 +1028,7 @@ export interface FileRouteTypes {
     | '/admin/contacts/fields'
     | '/admin/contacts/import'
     | '/admin/contacts/tags'
+    | '/admin/pipeline/stages'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1117,6 +1127,7 @@ export interface FileRouteTypes {
     | '/admin/contacts/fields'
     | '/admin/contacts/import'
     | '/admin/contacts/tags'
+    | '/admin/pipeline/stages'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1221,6 +1232,7 @@ export interface FileRouteTypes {
     | '/admin/contacts/fields'
     | '/admin/contacts/import'
     | '/admin/contacts/tags'
+    | '/admin/pipeline/stages'
     | '/admin/settings/appearance'
     | '/admin/settings/communications'
     | '/admin/settings/crm-sections'
@@ -1808,6 +1820,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminPipelineIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/pipeline/stages': {
+      id: '/admin/pipeline/stages'
+      path: '/pipeline/stages'
+      fullPath: '/admin/pipeline/stages'
+      preLoaderRoute: typeof AdminPipelineStagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings/appearance': {
       id: '/admin/settings/appearance'
       path: '/appearance'
@@ -2111,6 +2130,7 @@ interface AdminRouteChildren {
   AdminContactsFieldsRoute: typeof AdminContactsFieldsRoute
   AdminContactsImportRoute: typeof AdminContactsImportRoute
   AdminContactsTagsRoute: typeof AdminContactsTagsRoute
+  AdminPipelineStagesRoute: typeof AdminPipelineStagesRoute
   AdminShortLinksCodeRoute: typeof AdminShortLinksCodeRoute
   AdminContactsIndexRoute: typeof AdminContactsIndexRoute
   AdminPipelineIndexRoute: typeof AdminPipelineIndexRoute
@@ -2149,6 +2169,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContactsFieldsRoute: AdminContactsFieldsRoute,
   AdminContactsImportRoute: AdminContactsImportRoute,
   AdminContactsTagsRoute: AdminContactsTagsRoute,
+  AdminPipelineStagesRoute: AdminPipelineStagesRoute,
   AdminShortLinksCodeRoute: AdminShortLinksCodeRoute,
   AdminContactsIndexRoute: AdminContactsIndexRoute,
   AdminPipelineIndexRoute: AdminPipelineIndexRoute,

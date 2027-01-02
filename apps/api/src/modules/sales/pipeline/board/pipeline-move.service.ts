@@ -3,6 +3,7 @@ import { pipelineMoveKindSchema, type PipelineMoveBody, type PipelineMoveResult 
 import { z } from 'zod';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { conflict, forbidden, notFound } from '@/common/http/errors';
+import { PipelineSource } from '@/modules/sales/pipeline/common';
 import { lockOf } from '@/modules/sales/pipeline/move';
 import type { PipelineCardRow, PipelineViewer } from './board.types';
 import { factsOf } from './card-facts';
@@ -39,10 +40,12 @@ export class PipelineMoveService {
   constructor(
     private readonly repo: PipelineRepo,
     private readonly context: CardContextLoader,
+    private readonly source: PipelineSource,
   ) {}
 
   async move(id: string, body: PipelineMoveBody, user: AuthUser): Promise<PipelineMoveResult> {
     const viewer = pipelineViewer(user);
+    await this.source.assertIs('lead_status');
     const row = await this.read(viewer, id);
     if (row.status === body.to) return unchanged(row);
     if (row.status !== body.from) throw conflict('stage_changed', { stage: row.status });

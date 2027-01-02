@@ -1,11 +1,10 @@
-import type { LeadStatus } from '@ab/catalog';
 import type { FilterPill } from '@ab/mobile-kit';
 
-export interface StageRowBarProps {
-  pills: FilterPill<LeadStatus>[];
-  stage: LeadStatus;
-  onStage: (stage: LeadStatus) => void;
-  /** the owner button; null while nobody can assign (no filter then). */
+export interface StageRowBarProps<V extends string> {
+  pills: FilterPill<V>[];
+  stage: V;
+  onStage: (stage: V) => void;
+  /** the owner button (lead statuses) or the pipeline button (deals); null for none. */
   ownerLabel: string | null;
   onOwner: () => void;
 }
