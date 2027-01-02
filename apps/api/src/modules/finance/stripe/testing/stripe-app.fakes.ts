@@ -1,19 +1,23 @@
 // HTTP harness of the Stripe test build (test-only). The test file sets FEATURE_STRIPE first (vi.hoisted),
 // so AppModule mounts StripeTestModule; the money harness's mocks plus the Stripe module's own.
+import { systemResolver } from '@/common/auth/auth.guard';
+import type { PermissionResolver } from '@/common/auth/permissions';
 import { PushService } from '@/common/push/push.service';
 import { SalesTeacherAssign } from '@/modules/sales/sales-money';
 import { moneyApp } from '@/modules/finance/subscriptions/tests/test-app';
 import { STRIPE_FACTORY } from '@/modules/finance/stripe/gate/stripe-clients';
+import { AutomaticLinksRepo } from '@/modules/finance/stripe/links/automatic';
 import { PaymentLinksRepo } from '@/modules/finance/stripe/links/payment-links.repo';
 import { PayLimit } from '@/modules/finance/stripe/pay/pay-limit';
 import { StripeEventsRepo } from '@/modules/finance/stripe/webhook/stripe-events.repo';
 import { stripeMocks } from './stripe-mocks.fakes';
 
-export async function stripeApp() {
+export async function stripeApp(resolver: PermissionResolver = systemResolver) {
   const s = stripeMocks();
-  const app = await moneyApp(undefined, (b) =>
+  const app = await moneyApp(resolver, (b) =>
     b
       .overrideProvider(PaymentLinksRepo).useValue(s.links)
+      .overrideProvider(AutomaticLinksRepo).useValue(s.automatic)
       .overrideProvider(StripeEventsRepo).useValue(s.events)
       .overrideProvider(PayLimit).useValue(s.limit)
       .overrideProvider(PushService).useValue(s.push)

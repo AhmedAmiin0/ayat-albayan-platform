@@ -1,7 +1,7 @@
 import type { SubscriptionView } from '@ab/money';
 import { effectiveLinkStatus } from '@ab/shared';
 import { Injectable, Logger } from '@nestjs/common';
-import { SubscriptionCancel } from '@/modules/finance/subscriptions';
+import { SubscriptionCancel, SubscriptionCreator } from '@/modules/finance/subscriptions';
 import { statusOf } from './payment-links.mapper';
 import { PaymentLinksRepo } from './payment-links.repo';
 
@@ -10,6 +10,9 @@ interface Released {
   subscriptionId: string;
   requestId: string;
 }
+
+const isUnpaid = (sub: Pick<SubscriptionView, 'status' | 'paid'>): boolean =>
+  sub.status !== 'cancelled' && sub.paid === 0;
 
 /**
  * The unpaid package of a link nobody will pay (cancelled, or expired) is cancelled with the
@@ -25,7 +28,22 @@ export class LinkPackages {
   constructor(
     private readonly links: PaymentLinksRepo,
     private readonly cancels: SubscriptionCancel,
+    private readonly creator: SubscriptionCreator,
   ) {}
+
+  /** The package made with this link's form id still stands unpaid, attached to the link or not. */
+  async standing(requestId: string): Promise<boolean> {
+    const own = await this.creator.replay(requestId);
+    return own !== null && isUnpaid(own);
+  }
+
+  /** release for the package made with this form id; whether it still stands unpaid after it. */
+  async releaseOwn(requestId: string, actorId: string): Promise<boolean> {
+    const own = await this.creator.replay(requestId);
+    if (!own) return false;
+    await this.release({ subscriptionId: own.id, requestId }, actorId);
+    return isUnpaid(await this.cancels.view(own.id));
+  }
 
   async release(link: Released, actorId: string): Promise<void> {
     try {
@@ -43,7 +61,7 @@ export class LinkPackages {
 
   /** Open, nothing paid and no lesson booked: booked lessons mean only a person cancels it. */
   private async unused(before: SubscriptionView): Promise<boolean> {
-    if (before.status === 'cancelled' || before.paid !== 0) return false;
+    if (!isUnpaid(before)) return false;
     return (await this.cancels.check(before)).booked === 0;
   }
 

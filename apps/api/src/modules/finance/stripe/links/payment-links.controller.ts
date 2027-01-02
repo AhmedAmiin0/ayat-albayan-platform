@@ -6,13 +6,17 @@ import { isAdmin } from '@/common/auth/roles';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { Route, RouteInput, type RouteInputOf } from '@/common/http/route';
 import { StripeEnabledGuard } from '@/modules/finance/stripe/gate/stripe-gate';
+import { AutomaticLinks } from './automatic';
 import { LinkCancel } from './link-cancel';
 import { LinkCreate } from './create';
 import { LinkDeps } from './link-deps';
 
 type In<K extends keyof typeof routes> = RouteInputOf<(typeof routes)[K]>;
 
-/** Needs FEATURE_STRIPE and STRIPE_ENABLED (docs/30); her links only, admins see all. */
+/**
+ * Needs FEATURE_STRIPE and STRIPE_ENABLED (docs/30); her links and the automatic ones of the
+ * students she may renew, admins see all.
+ */
 @ApiBearerAuth()
 @UseGuards(StripeEnabledGuard)
 @Controller()
@@ -21,6 +25,7 @@ export class PaymentLinksController {
     private readonly creates: LinkCreate,
     private readonly cancels: LinkCancel,
     private readonly deps: LinkDeps,
+    private readonly automatic: AutomaticLinks,
   ) {}
 
   @Route(routes.quote)
@@ -36,7 +41,9 @@ export class PaymentLinksController {
 
   @Route(routes.list)
   async list(@RouteInput() { query }: In<'list'>, @CurrentUser() user: AuthUser): Promise<PaymentLinkView[]> {
-    const rows = await this.deps.links.list({ createdBy: isAdmin(user) ? null : user.id });
+    const all = isAdmin(user);
+    const made = await this.deps.links.list({ createdBy: all ? null : user.id });
+    const rows = all ? made : await this.automatic.beside(made, user);
     return this.deps.views.listed(rows, { status: query.status, now: new Date() });
   }
 

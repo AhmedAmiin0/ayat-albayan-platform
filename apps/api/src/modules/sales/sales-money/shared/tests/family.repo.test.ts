@@ -54,7 +54,14 @@ describe('SalesFamilyQueries', () => {
   it('linkPackages: the packages with an open, unexpired link; no read for none', async () => {
     const now = new Date('2026-10-29T10:00:00Z');
     const t = fakeDb({
-      payment_links: [{ data: [{ subscription_id: 'sub1' }, { subscription_id: null }] }],
+      payment_links: [
+        {
+          data: [
+            { subscription_id: 'sub1', renewal: null },
+            { subscription_id: null, renewal: null },
+          ],
+        },
+      ],
     });
     const q = new SalesFamilyRepo(t.db);
     expect(await q.linkPackages(['sub1', 'sub2'], now)).toEqual(['sub1']);
@@ -63,6 +70,24 @@ describe('SalesFamilyQueries', () => {
     expect(t.argsOf('payment_links', 'gt')).toEqual(['expires_at', now.toISOString()]);
     expect(await q.linkPackages([])).toEqual([]);
     expect(t.trips).toEqual(['payment_links']);
+  });
+
+  it('linkPackages: the package of an automatic link is left out, so a transfer can pay it', async () => {
+    const t = fakeDb({
+      payment_links: [
+        {
+          data: [
+            { subscription_id: 'by-hand', renewal: null },
+            { subscription_id: 'automatic', renewal: { link_id: 'l1' } },
+          ],
+        },
+      ],
+    });
+    const linked = await new SalesFamilyRepo(t.db).linkPackages(['by-hand', 'automatic']);
+    expect(linked).toEqual(['by-hand']);
+    expect(t.argsOf('payment_links', 'select')).toEqual([
+      'subscription_id, renewal:package_renewals!package_renewals_link_id_fkey(link_id)',
+    ]);
   });
 });
 
