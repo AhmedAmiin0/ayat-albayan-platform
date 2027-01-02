@@ -18,5 +18,6 @@ export const previewRow = (over: Partial<RenewalPreviewRow> = {}): RenewalPrevie
 export const previewOf = (over: Partial<RenewalPreview> = {}): RenewalPreview => ({
   problems: [],
   rows: [previewRow()],
+  total: over.rows?.length ?? 1,
   ...over,
 });

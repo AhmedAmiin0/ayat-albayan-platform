@@ -26,11 +26,13 @@ const lookOf = z
   .decode({
     ...{ send: 'goes', came_back: 'done', renewed: 'done', already_written: 'done' },
     ...{ left: 'ended', paused: 'asks', maybe_written: 'asks', unpaid_package: 'asks' },
-    ...{ owes: 'asks', sent_file: 'asks', opted_out: 'asks', lesson_open: 'asks' },
-    ...{ not_ready: 'asks', price: 'asks' },
+    ...{ owes: 'asks', sent_file: 'asks', opted_out: 'asks', says_paid: 'asks', said_no: 'asks' },
+    ...{ lesson_open: 'asks', not_ready: 'asks', price: 'asks' },
   });
 
-export const verdictLook = (verdict: RenewalVerdict) => LOOKS[lookOf[verdict]];
+export const stateOf = (verdict: RenewalVerdict): keyof typeof LOOKS => lookOf[verdict];
+
+export const verdictLook = (verdict: RenewalVerdict) => LOOKS[stateOf(verdict)];
 
 const day = (iso: string): string =>
   dateText(new Date(iso), { tz: viewerZone(), locale }, { dateStyle: 'medium' });

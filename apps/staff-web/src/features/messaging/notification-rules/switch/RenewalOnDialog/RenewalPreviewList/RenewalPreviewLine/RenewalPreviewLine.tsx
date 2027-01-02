@@ -16,7 +16,7 @@ export function RenewalPreviewLine({ row }: RenewalPreviewLineProps) {
   return (
     <li className="grid gap-2 py-4 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h3 className="font-semibold text-ink">{row.student.name}</h3>
+        <h4 className="font-semibold text-ink">{row.student.name}</h4>
         <p className="text-xs text-ink-3">{endedText(row)}</p>
       </div>
       <p className={cn('flex items-start gap-2 text-sm font-medium', look.className)}>

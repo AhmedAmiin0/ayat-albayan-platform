@@ -1,19 +1,19 @@
 import { Button, Dialog, FormAlert, t } from '@ab/web-kit';
 import type { RenewalOnDialogProps } from './RenewalOnDialog.types';
+import { RenewalOldReminder } from './RenewalOldReminder';
 import { RenewalPreviewList } from './RenewalPreviewList';
 import { RenewalProblems } from './RenewalProblems';
 import { useRenewalOnDialog } from './use-renewal-on-dialog';
 
-/** Before the package renewal goes on: what it would have done with the packages just finished. */
+/** Before the renewal link goes on: what it starts, what must stop first, whom it would reach. */
 export function RenewalOnDialog(props: RenewalOnDialogProps) {
-  const { preview, isListed, problems, problemsId, heldBy, mayConfirm, confirm, refused } =
+  const { title, preview, isListed, problems, problemsId, old, bellOff, yes, refused } =
     useRenewalOnDialog(props);
   return (
     <Dialog
       layout="center"
-      title={t.paymentLinks.auto.preview.title}
+      title={title}
       glyph={{ tone: 'act', shape: 'hollow' }}
-      description={t.paymentLinks.auto.preview.intro}
       onClose={props.onClose}
       actions={
         <>
@@ -21,10 +21,10 @@ export function RenewalOnDialog(props: RenewalOnDialogProps) {
             {t.common.cancel}
           </Button>
           <Button
-            variant="danger-quiet"
-            disabled={!mayConfirm}
-            aria-describedby={heldBy}
-            onClick={confirm}
+            variant="primary"
+            disabled={!yes.isReady}
+            aria-describedby={yes.heldBy}
+            onClick={yes.confirm}
           >
             {t.notificationRules.familyOn.yes}
           </Button>
@@ -32,8 +32,12 @@ export function RenewalOnDialog(props: RenewalOnDialogProps) {
       }
     >
       <div className="grid gap-4">
+        {/* In the part that scrolls: as the description it would hold half of a small phone. */}
+        <p className="text-sm text-ink-2">{t.paymentLinks.auto.preview.intro}</p>
         {refused !== null && <FormAlert>{refused}</FormAlert>}
         <RenewalProblems id={problemsId} problems={problems} />
+        <RenewalOldReminder {...old} />
+        {bellOff !== null && <p className="text-sm text-ink-2">{bellOff}</p>}
         {isListed && <RenewalPreviewList preview={preview} />}
       </div>
     </Dialog>
