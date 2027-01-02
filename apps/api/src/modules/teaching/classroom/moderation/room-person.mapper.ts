@@ -1,5 +1,7 @@
 // Removal blocks every guest link of a lesson that belongs to one person.
 
+import type { Principal } from './moderation.repo';
+
 /** A lesson_join_links row as the removal reads it. */
 export interface LinkRow {
   id: string;
@@ -42,4 +44,29 @@ export function personLinkIds(
     return solo || (of !== null && family.has(of));
   };
   return [...new Set([ownId, ...input.links.filter(theirs).map((l) => l.id)])];
+}
+
+/** The family of a student who left: their guardian, and the login the guardian watches with. */
+interface FamilyRow {
+  guardian_id: string | null;
+  guardian: { profile_id: string | null } | null;
+}
+
+interface LeftRows {
+  links: readonly LinkRow[];
+  /** Who is still on the lesson. */
+  students: readonly LessonStudentRow[];
+  family: FamilyRow | null;
+}
+
+const loginOf = (family: FamilyRow | null, students: LeftRows['students']): Principal[] => {
+  const stays = students.some((s) => s.guardian_id === family?.guardian_id);
+  const userId = family?.guardian?.profile_id;
+  return userId && !stays ? [{ userId }] : [];
+};
+
+/** Every way into the room that was this student's; a link that names nobody is not theirs. */
+export function leftPrincipals(studentId: string, rows: LeftRows): Principal[] {
+  const own = rows.links.filter((link) => studentOf(link) === studentId);
+  return [...own.map((link) => ({ joinLinkId: link.id })), ...loginOf(rows.family, rows.students)];
 }

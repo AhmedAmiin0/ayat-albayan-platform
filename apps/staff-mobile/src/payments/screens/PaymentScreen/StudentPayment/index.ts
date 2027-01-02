@@ -1,0 +1,1 @@
+export { StudentPayment } from './StudentPayment';

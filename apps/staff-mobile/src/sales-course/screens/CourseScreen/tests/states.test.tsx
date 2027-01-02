@@ -111,3 +111,18 @@ test('a read that failed without a code says the common line, with a retry', asy
   expect(screen.getByRole('button', { name: t.mobile.retry })).toBeTruthy();
   expect(screen.queryByRole('button', { name: t.salesMoney.stepTransfer })).toBeNull();
 });
+
+test('a package of 40 minutes: the screen says why, and no lesson of another length is offered', async () => {
+  const sub = {
+    id: SUB_ID,
+    package: '8',
+    duration: 40,
+    lessons_total: 8,
+    starts_on: '2026-10-04',
+  } as const;
+  mockApi.onRead(byPath(fakeCourseApi(courseView({ subscription: sub })).fetch));
+  await renderWithQuery(<CourseScreen />, salesClient());
+  expect(await screen.findByText(t.booking.courseLengthUnknown)).toBeTruthy();
+  expect(reads('/availability')).toEqual([]);
+  expect(screen.queryByRole('button', { name: t.booking.next })).toBeNull();
+});

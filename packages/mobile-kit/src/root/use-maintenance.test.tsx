@@ -65,11 +65,21 @@ test.each([
   expect(result.current.view).toBe(view);
 });
 
-test.each(['/room/lesson/1', '/room-chat/s1'])('a lesson room (%s) is never covered', async (path) => {
+test.each(['/room/lesson/1', '/room-chat/s1', '/meeting/m1'])(
+  'a running room (%s) is never covered',
+  async (path) => {
+    net.answers = [ON];
+    net.path = path;
+    const { result } = await setup('family', 'guardian');
+    expect(result.current.view).toBe('open');
+  },
+);
+
+test('a staff page about a meeting is still covered', async () => {
   net.answers = [ON];
-  net.path = path;
-  const { result } = await setup('family', 'guardian');
-  expect(result.current.view).toBe('open');
+  net.path = '/teacher/more/meetings/1';
+  const { result } = await setup('staff', 'teacher');
+  expect(result.current.view).toBe('maintenance');
 });
 
 test('a silent API with the phone online covers admins too; an offline phone draws nothing', async () => {

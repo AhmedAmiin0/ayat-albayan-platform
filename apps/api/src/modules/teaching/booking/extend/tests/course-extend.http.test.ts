@@ -45,6 +45,11 @@ describe('GET / POST /students/:id/course-extend', () => {
     });
   });
 
+  it('lessons of a shared course have their date: only the rest is booked', async () => {
+    t().m.lessons.toBook.mockResolvedValue(1);
+    expect((await t().get('admin', URL)).json().starts).toEqual(['2026-11-18T14:00:00.000Z']);
+  });
+
   it('the booking: the latest rules end on the new day, each one topped up', async () => {
     const res = await t().post('sales', URL, { subscriptionId: SUB_ID });
     expect(res.json()).toEqual({ subscriptionId: SUB_ID, inserted: 2, endsOn: '2026-11-23', conflicts: 0 });

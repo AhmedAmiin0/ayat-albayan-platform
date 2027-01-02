@@ -70,8 +70,14 @@ describe('lessonFilesApi (R-REC)', () => {
     expect(api.writes()).toEqual([{ method: 'DELETE', path: '/lesson-files/a%2Fb' }]);
   });
 
-  it('throws bad_response on a file of an unknown kind', async () => {
-    const api = answeringCall({ ...view, kind: 'gift' });
+  it('reads a file of a kind this build does not know as teacher material', async () => {
+    const api = answeringCall({ ...view, kind: 'quiz' });
+    const read = await lessonFilesApi(api.call).setVisible({ id: 'F', visible: true });
+    expect(read).toEqual({ ...view, kind: 'material' });
+  });
+
+  it('throws bad_response on a file without a type', async () => {
+    const api = answeringCall({ ...view, mime: undefined });
     const failure = await lessonFilesApi(api.call)
       .setVisible({ id: 'F', visible: true })
       .catch((e: unknown) => e);

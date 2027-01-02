@@ -39,7 +39,7 @@ test('a running platform lesson: one «ادخل الحلقة» lead, «اكتب 
   expect(row.getByRole('button', { name: t.reports.open })).toBeTruthy();
   expect(screen.getByText(t.today.running)).toBeTruthy();
   await fireEvent.press(row.getByRole('button', { name: t.reports.open }));
-  expect(onReport).toHaveBeenCalledWith('room');
+  expect(onReport).toHaveBeenCalledWith({ lessonId: 'room' });
 });
 
 test('ahead in room mode: «سأحضر» leads, her word, «تُفتح الساعة …» under it', async () => {

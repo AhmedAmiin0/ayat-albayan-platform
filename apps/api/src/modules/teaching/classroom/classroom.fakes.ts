@@ -54,6 +54,7 @@ export const linkRow = (over: Partial<JoinLinkRow> = {}): JoinLinkRow => ({
 export function queries() {
   return {
     lesson: vi.fn().mockResolvedValue(LESSON),
+    isOn: vi.fn().mockResolvedValue(true),
     teacherName: vi.fn().mockResolvedValue('أبرار'),
     profileName: vi.fn().mockResolvedValue('نور'),
     assistsLesson: vi.fn().mockResolvedValue(true),

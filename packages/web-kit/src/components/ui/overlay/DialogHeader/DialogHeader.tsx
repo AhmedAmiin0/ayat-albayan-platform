@@ -15,6 +15,7 @@ export function DialogHeader({
   titleId,
   descId,
   onClose,
+  held = false,
   description,
   glyph,
   className,
@@ -26,7 +27,13 @@ export function DialogHeader({
       <h2 id={titleId} className={c.title}>
         {title}
       </h2>
-      <IconButton label={t.common.close} data-dialog-close onClick={onClose} className={c.close}>
+      <IconButton
+        label={t.common.close}
+        data-dialog-close
+        disabled={held}
+        onClick={onClose}
+        className={c.close}
+      >
         <Icon name="x" />
       </IconButton>
       {description && (

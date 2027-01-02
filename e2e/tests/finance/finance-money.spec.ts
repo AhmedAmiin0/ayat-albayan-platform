@@ -44,7 +44,7 @@ test.describe('finance: part payments, receivables, refunds', () => {
     const refund = page.getByRole('dialog', { name: ar.finance.refundTitle });
     await refund.getByLabel(new RegExp(ar.payments.amount)).fill('40');
     await refund.getByRole('button', { name: ar.finance.refund }).click();
-    await expect(page.getByRole('status')).toHaveText(ar.payments.saved);
+    await expect(page.getByRole('status')).toHaveText(ar.finance.refundSaved);
     expect(await kinds(seed.subscriptionId)).toEqual([
       { kind: 'payment', amount: 100 },
       { kind: 'refund', amount: 40 },

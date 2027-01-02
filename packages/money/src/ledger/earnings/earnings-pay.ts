@@ -27,3 +27,11 @@ export function amountProblem(input: {
 /** Ids sent with the payment: the ticks, or none (the API then pays every unpaid session oldest first). */
 export const earningIdsOf = (selected: ReadonlyMap<string, unknown>): string[] | undefined =>
   selected.size > 0 ? [...selected.keys()] : undefined;
+
+const idsText = (ids: readonly string[] = []): string => [...ids].sort().join(' ');
+
+/** Whether two payments are for the same sessions, as `earningIdsOf` gives them. */
+export const sameEarnings = (
+  one: readonly string[] | undefined,
+  other: readonly string[] | undefined,
+): boolean => idsText(one) === idsText(other);

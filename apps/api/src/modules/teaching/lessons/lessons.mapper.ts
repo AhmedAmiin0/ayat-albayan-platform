@@ -2,9 +2,6 @@ import {
   allowedLessonEvents,
   isClosedLesson,
   isOpenLesson,
-  lessonAcademyDefault,
-  meetingModeOf,
-  usesPlatform,
   conflictSchema,
   type AcademyMeetingSwitches,
   type Conflict,
@@ -18,6 +15,7 @@ import { z } from 'zod';
 import type { Role } from '@/common/auth/verify-token';
 import type { LessonRow } from './store/lesson-row';
 import { lessonReport, readerWindow } from './store/lesson-report';
+import { platformClassroom } from './lessons.platform';
 import type { SeqMap } from './lessons.repo';
 import { iso, pendingProposal } from './proposals/proposal-view';
 import { isAdmin } from '@/common/auth/roles';
@@ -43,16 +41,21 @@ interface ViewContext {
   now?: Date;
 }
 
-const NO_ACADEMY: AcademyMeetingSwitches = {
-  meeting_link_auto: false,
-  trial_lessons_platform: false,
-};
-
 /** Event list for the caller's role (LessonView.allowed_events). */
 function eventsFor(row: Pick<LessonRow, 'status'>, role: Role | null): LessonEvent[] {
   const all = allowedLessonEvents(row.status);
   return role === 'admin' ? all : all.filter((e) => TEACHER_EVENTS.has(e));
 }
+
+const OFFICE: readonly (Role | null)[] = ['admin', 'sales'];
+
+/** What a teacher reads of a free place is what they read of any other. */
+const usesPackage = (place: { chargeable: boolean; counted?: boolean }, role: Role | null) =>
+  place.chargeable || (role === 'teacher' && place.counted === false);
+
+/** The office alone sees that a place is free: it is money, and another family's. */
+const freePlace = (place: { counted?: boolean }, role: Role | null): { free?: true } =>
+  OFFICE.includes(role) && place.counted === false ? { free: true } : {};
 
 /** DB row → API view (snake_case, instants ISO UTC). R-LES-01, R-LES-03, R-SCH-03. */
 export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
@@ -64,7 +67,8 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
       name: s.student?.name ?? '',
       tz: s.student?.tz ?? '',
       attendance: s.attendance,
-      chargeable: s.chargeable,
+      chargeable: usesPackage(s, ctx.role),
+      ...freePlace(s, ctx.role),
       seq: ctx.seq.get(`${row.id}:${s.student_id}`) ?? null,
       makeup: activeMakeup(row, s.student_id),
       report: lessonReport(s.report, reports),
@@ -102,11 +106,6 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
   };
 }
 
-/** The teacher's own mode, else the academy default of this lesson's rule package. */
-function platformClassroom(row: LessonRow, academy = NO_ACADEMY): boolean {
-  const pkg = row.rule?.package;
-  return usesPlatform(meetingModeOf(row.teacher?.meeting_mode), lessonAcademyDefault(pkg, academy));
-}
 
 /** The lesson's teacher without meeting_mode (platform_classroom carries what it means). */
 function teacherOf(row: LessonRow): LessonView['teacher'] {

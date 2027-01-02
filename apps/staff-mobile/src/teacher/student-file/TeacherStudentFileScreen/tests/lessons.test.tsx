@@ -1,3 +1,4 @@
+import type { TeacherLogRow, TeacherAttendanceTable } from '@ab/shared';
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { monthOf } from '@/sales/sales';
@@ -57,7 +58,7 @@ test('the month log: outcomes, the cancel and move reasons, the report action pe
   ).toBeTruthy();
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: `/teachers/me/students/${STUDENT_ID}/attendance`,
+    path: `/teachers/me/students/${STUDENT_ID}/attendance?with=reports_left`,
   });
   expect(screen.getByText(before(log.movedFrom))).toBeTruthy();
   expect(screen.getByText(log.moveReason.replace('{reason}', 'مرض المعلمة'))).toBeTruthy();
@@ -73,9 +74,31 @@ test('an unwritten reportable row opens its form; a cancelled one opens nothing'
   );
   expect(mockPush).not.toHaveBeenCalled();
   await fireEvent.press(screen.getByText(t.teacherBoard.writeReport));
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.write}`);
+  expect(mockPush).toHaveBeenCalledWith(
+    `/teacher/students/report/${LESSON.write}?student=${STUDENT_ID}`,
+  );
   await fireEvent.press(screen.getByText(t.reports.edit));
-  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.edit}`);
+  expect(mockPush).toHaveBeenCalledWith(
+    `/teacher/students/report/${LESSON.edit}?student=${STUDENT_ID}`,
+  );
+});
+
+test('this report is sent, another student’s is not: the row names who is left and opens that form', async () => {
+  const answers = fileAnswers();
+  const left = [{ id: 's-2', name: 'جنى' }];
+  mockApi.onRead(
+    byPath(async (path: string) => {
+      const body = await answers(path);
+      if (!path.includes('/attendance')) return body;
+      const log = body as TeacherAttendanceTable;
+      const named = (row: TeacherLogRow) =>
+        row.lesson_id === LESSON.edit ? { ...row, reports_left: left } : row;
+      return { ...log, items: log.items.map(named) };
+    }),
+  );
+  await renderWithQuery(<TeacherStudentFileScreen />);
+  await fireEvent.press(await screen.findByText('بقي تقرير: جنى'));
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/students/report/${LESSON.edit}?student=s-2`);
 });
 
 test('a month pill reads that month in her zone', async () => {
@@ -83,7 +106,7 @@ test('a month pill reads that month in her zone', async () => {
   await fireEvent.press(await screen.findByRole('tab', { name: monthOf('2026-10') }));
   expect(mockApi.reads()).toContainEqual({
     method: 'GET',
-    path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10`,
+    path: `/teachers/me/students/${STUDENT_ID}/attendance?month=2026-10&with=reports_left`,
   });
 });
 

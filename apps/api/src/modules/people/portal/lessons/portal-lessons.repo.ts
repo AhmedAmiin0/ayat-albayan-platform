@@ -25,7 +25,7 @@ export interface PortalLessonRow {
    * package); each optional in fakes. */
   rule?: { package?: string | null; counted_on?: string } | null;
   /** Every attendee id: more than one = a group lesson (isGroupLesson). */
-  lesson_students: { student_id: string; chargeable?: boolean }[];
+  lesson_students: { student_id: string; chargeable?: boolean; counted?: boolean }[];
 }
 
 /** lesson_proposals rows with requested_by 'family'. */
@@ -51,7 +51,7 @@ interface Embed {
 }
 
 export const PORTAL_LESSON_SELECT =
-  'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at, meeting_link, teacher:teachers(display_name_ar, display_name_en, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(package, counted_on), lesson_students(student_id, chargeable)';
+  'id, teacher_id, starts_at, ends_at, status, room_opened_at, room_ended_at, meeting_link, teacher:teachers(display_name_ar, display_name_en, meeting_mode), rule:schedule_rules!lessons_rule_id_fkey(package, counted_on), lesson_students(student_id, chargeable, counted)';
 /** The family's own words and the academy's answer to them; never a teacher's proposal. */
 const REQUEST =
   'id, lesson_id, status, proposed_starts_at, note, decision_note, decided_at, created_at';

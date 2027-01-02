@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { GUARDIAN_PHONE, inboxBackend } from '@/inbox/shared/flow-backend';
 import { t } from '@ab/mobile-kit';
 import { familyOf, kid, openSub } from './testing/fixtures';
+import { kidCourse } from './testing/kid-course';
 
 // The transfer after the save starts from the custom price.
 const m = t.salesMoney;
@@ -30,7 +31,7 @@ function backendWithPrice() {
       student = kid({ open: [sub] });
       return sub;
     })
-    .on('GET /sales/booking/course', () => jest.requireActual('@/sales-course/testing/fixtures').courseView())
+    .on('GET /sales/booking/course', kidCourse)
     .on('GET /sales/booking/teachers', () => [])
     .on('GET /sales/money/chat-receipts', () => []);
   return backend;

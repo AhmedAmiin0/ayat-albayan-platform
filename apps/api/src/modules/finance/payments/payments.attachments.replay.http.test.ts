@@ -36,6 +36,7 @@ describe('POST /payments: a booked payment never comes back as an error (rule 8)
 
   it('a lost-reply replay (every path already stored): 201 the same id, no storage I/O, nothing saved', async () => {
     m.payments.byRequest.mockResolvedValue(paymentRow({ client_request_id: REQ }));
+    m.payments.get.mockResolvedValue(paymentRow({ receipt_path: file(9) }));
     m.attachments.forPayment.mockResolvedValue(stored(1, 2));
     m.storage.info.mockResolvedValue(null); // would be a 400 if the replay re-checked it
     const res = await call(post({ attachments: [file(1), file(2)], receiptPath: file(9) }));

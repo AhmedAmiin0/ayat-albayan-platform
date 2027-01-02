@@ -1,3 +1,4 @@
+import type { LessonStatusChip } from '@ab/web-kit';
 import type { CalendarLesson } from '@/features/teaching/schedule/calendar/calendar-entry.types';
 
 export interface LessonMonthProps<L extends CalendarLesson> {
@@ -8,5 +9,7 @@ export interface LessonMonthProps<L extends CalendarLesson> {
   today: string;
   /** A line: its lesson, or its day where the caller has no sheet for it. */
   onOpen: (lesson: L, date: string) => void;
+  /** The viewer's own word for a lesson, in place of its status. */
+  word?: (lesson: L) => LessonStatusChip | null;
   onDay: (date: string) => void;
 }

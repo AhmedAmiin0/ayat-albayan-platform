@@ -3,7 +3,7 @@ import {
   minLinkAmount,
   type SalesMoneySubscriptionView,
   type SalesPaymentCreate,
-  type SalesPaymentView,
+  type SalesPaymentRecorded,
   type SalesQuote,
   type SalesQuoteView,
   type SalesReceiptUpload,
@@ -82,14 +82,15 @@ export class SalesMoney {
   }
 
   /** Receipt and up to 5 attachments must be this package's; currency must match the package's. */
-  async pay(input: SalesPaymentCreate, user: AuthUser): Promise<SalesPaymentView> {
+  async pay(input: SalesPaymentCreate, user: AuthUser): Promise<SalesPaymentRecorded> {
     const { phone, ...payment } = input; // the chat's phone is never a payment column
     const sub = await this.services.receipts.subscription(input.subscriptionId);
     await this.scope.assertRenews(user, sub.student_id);
     if (input.currency !== sub.currency) throw badRequest('currency_mismatch', { currency: sub.currency });
     const view = await this.services.payments.create({ ...payment, kind: 'payment', method: 'bank' }, user.id);
     if (view.subscription_id !== sub.id) throw conflict('client_request_reused');
-    return toSalesPayment(view, await this.reads.studentStatus(sub.student_id));
+    const status = await this.reads.studentStatus(sub.student_id);
+    return { ...toSalesPayment(view, status), replayed: view.replayed };
   }
 
   async uploadUrl(input: SalesReceiptUpload, ctx: { user: AuthUser; maxBytes: number }): Promise<SignedUpload> {

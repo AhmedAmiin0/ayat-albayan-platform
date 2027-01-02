@@ -2,7 +2,7 @@ import { id } from '@ab/core';
 import { z } from 'zod';
 
 /** `created` false: the number already was a lead, whoever made it. */
-export const saveNumberAnswerSchema = z.strictObject({ lead_id: id(), created: z.boolean() });
+export const saveNumberAnswerSchema = z.object({ lead_id: id(), created: z.boolean() });
 export type SaveNumberAnswer = z.infer<typeof saveNumberAnswerSchema>;
 
 /**

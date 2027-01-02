@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
 import { TableBox } from '@/components/data-table/TableBox';
 import { Button, EmptyState, FormAlert, ListSkeleton, t } from '@ab/web-kit';
-import { currentMonth } from '@/features/finance/payouts/api';
+import { lastMonth } from '@/features/finance/payouts/api';
 import { ASSISTANTS_KEY, approveStatement, generateStatement, statementReceiptUrl, statementsQuery } from '@/features/people/assistants/api';
 import { FilterBar } from '@/features/people/assistants/students/FilterBar';
 import { generateTargets } from './generate-targets';
@@ -26,7 +26,11 @@ const STATUSES = PAYOUT_STATUSES.map((value) => ({ value, label: t.enums.payoutS
 /** R-ASST-03. */
 export function StatementsPanel({ assistants, assistantId = '', can }: Props) {
   const queryClient = useQueryClient();
-  const [filter, setFilter] = useState<StatementFilter>({ assistantId, month: currentMonth(), status: '' });
+  const [filter, setFilter] = useState<StatementFilter>({
+    assistantId,
+    month: lastMonth(),
+    status: '',
+  });
   const query = { ...filter, assistantId: assistantId || filter.assistantId };
   const list = useQuery(statementsQuery(query));
   const [dialog, setDialog] = useState<StatementDialog | null>(null);

@@ -1,3 +1,4 @@
+import { hasCardLessons } from '@ab/client-core';
 import type { CourseCardView } from '@ab/shared';
 import { subscriptionStatusStyle } from '@ab/money';
 import { StatusChip, t, useViewerTz } from '@ab/web-kit';
@@ -32,7 +33,7 @@ export function CardBody({ studentId, card, onDone }: CardBodyProps) {
         )}
       </div>
       {card && <CardSummary card={card} />}
-      {card?.course && (
+      {card && hasCardLessons(card) && (
         <CardLessons studentId={studentId} lessons={card.upcoming} onDone={onDone} />
       )}
     </>

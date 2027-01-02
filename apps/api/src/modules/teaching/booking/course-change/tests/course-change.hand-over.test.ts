@@ -4,7 +4,7 @@ import {
   BODY,
   RULE_A,
   setup,
-} from '@/modules/teaching/booking/course-change/course-change.fakes';
+} from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 
 /** Teacher «x» has the course up to 31 Oct, teacher «y» has the same days after it. */
 const SUN = { ...RULE_A, byday: [0], start_time_local: '17:00:00' };

@@ -17,7 +17,7 @@ describe('StudentAttendanceQueries (whitelisted selects)', () => {
     expect(f.argsOf('lessons', 'lt')).toEqual(['starts_at', to.toISOString()]);
     expect(f.argsOf('lessons', 'order')).toEqual(['starts_at', { ascending: false }]);
     const select = String(f.argsOf('lessons', 'select')?.[0]);
-    expect(select).toContain('own:lesson_students!inner(student_id, attendance, chargeable)');
+    expect(select).toContain('own:lesson_students!inner(student_id, attendance, chargeable, counted)');
     expect(select).not.toMatch(SECRET);
   });
 
@@ -61,6 +61,24 @@ describe('StudentAttendanceQueries (whitelisted selects)', () => {
     expect(f.argsOf('lesson_reports', 'in')).toEqual(['lesson_id', ['l1']]);
     const none = fakeDb({});
     expect(await new StudentAttendanceRepo(none.db).reports('s1', [])).toEqual([]);
+    expect(none.calls).toEqual([]);
+  });
+
+  it('reportsLeft: the other students of these lessons without a submitted report', async () => {
+    const left = { lesson_id: 'l1', student: { id: 's2', name: 'آية' } };
+    const f = fakeDb({ lesson_students: [{ data: [left] }] });
+    expect(await new StudentAttendanceRepo(f.db).reportsLeft('s1', ['l1'])).toEqual([left]);
+    const asked = f.calls.filter((c) => ['in', 'neq', 'eq', 'is'].includes(c.method));
+    expect(asked.map((c) => [c.method, ...c.args])).toEqual(
+      expect.arrayContaining([
+        ['in', 'lesson_id', ['l1']],
+        ['neq', 'student_id', 's1'],
+        ['eq', 'lesson_reports.status', 'submitted'],
+        ['is', 'lesson_reports', null],
+      ]),
+    );
+    const none = fakeDb({});
+    expect(await new StudentAttendanceRepo(none.db).reportsLeft('s1', [])).toEqual([]);
     expect(none.calls).toEqual([]);
   });
 

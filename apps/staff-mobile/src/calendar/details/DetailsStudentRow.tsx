@@ -12,6 +12,7 @@ import {
   Ltr,
   StatusChip,
   useNow,
+  usePermissions,
 } from '@ab/mobile-kit';
 import {
   reportHref,
@@ -31,12 +32,19 @@ const REPORT: Record<ReportState, { tone: Tone; glyph: Glyph }> = {
   none: { tone: 'act', glyph: 'hollow' },
 };
 
-/** Nothing when neither applies. */
-function StudentChips({ unpaid, report }: { unpaid: boolean; report: ReportState | null }) {
-  if (!unpaid && !report) return null;
+/** Nothing when none applies. */
+interface StudentChipsProps {
+  unpaid: boolean;
+  free: boolean;
+  report: ReportState | null;
+}
+
+function StudentChips({ unpaid, free, report }: StudentChipsProps) {
+  if (!unpaid && !free && !report) return null;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
       {unpaid ? <StatusChip {...subscriptionStatusStyle.unpaid} label={t.subscriptions.unpaidFlag} size="sm" /> : null}
+      {free ? <StatusChip tone="neutral" glyph="hollow" label={t.lessons.place.freeMark} size="sm" /> : null}
       {report ? <StatusChip {...REPORT[report]} label={t.lessons.sheet.report[report]} size="sm" /> : null}
     </View>
   );
@@ -61,6 +69,7 @@ export function DetailsStudentRow({
   here = false,
 }: DetailsStudentRowProps) {
   const { color } = useTheme();
+  const canBook = usePermissions()('booking.write');
   const now = useNow();
   const base = useTreeBase();
   const inStack = useStudentHref();
@@ -113,7 +122,7 @@ export function DetailsStudentRow({
       ) : (
         <View style={line}>{name}</View>
       )}
-      <StudentChips unpaid={unpaid} report={report} />
+      <StudentChips unpaid={unpaid} free={canBook && student.free === true} report={report} />
       {role === 'admin' ? <StudentPackageLine studentId={student.id} /> : null}
       {/* The student file under the sheet already holds the family's chat. */}
       {role === 'teacher' || here ? null : (

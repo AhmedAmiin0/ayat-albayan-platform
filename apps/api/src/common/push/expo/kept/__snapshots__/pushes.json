@@ -315,7 +315,8 @@
      "kind": "channel_message"
     },
     "sound": "default",
-    "channelId": "default"
+    "channelId": "default",
+    "priority": "high"
    }
   ],
   "ringPhone": [
@@ -327,7 +328,8 @@
      "kind": "channel_message"
     },
     "sound": "default",
-    "channelId": "default"
+    "channelId": "default",
+    "priority": "high"
    }
   ]
  },

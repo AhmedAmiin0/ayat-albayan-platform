@@ -4,6 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
 import { wakeOn } from '@/common/jobs';
+import { FAMILY_LESSON_KEYS } from '@/common/rules/family-lesson-keys';
 import { pgError } from '@/common/db/errors';
 import type { QueuedMessage } from './queued-row';
 import type { RoomCandidate } from './plan/reminders.links';
@@ -18,13 +19,9 @@ const UPCOMING_SELECT =
 
 /** Rows of a cancelled lesson for these keys are dropped, manual join links included. */
 export const REMINDER_KEYS = [
-  'lesson_reminder',
-  'lesson_reminder_meet',
-  'lesson_reminder_plain',
-  'lesson_reminder_24h',
+  ...FAMILY_LESSON_KEYS,
   'teacher_lesson_reminder',
   'teacher_lesson_reminder_meet',
-  'lesson_join_link',
 ] as const satisfies readonly TemplateKey[];
 
 /** Registry keys among `keys` that Meta approved (message_templates.status). */

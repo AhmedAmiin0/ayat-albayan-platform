@@ -57,6 +57,13 @@ export class ClassroomRepo {
     return data;
   }
 
+  /** Is the student still on the lesson? Their link stays behind when they are taken off it. */
+  async isOn(lessonId: string, studentId: string): Promise<boolean> {
+    const on = { lesson_id: lessonId, student_id: studentId };
+    const read = this.db.from('lesson_students').select('student_id').match(on).maybeSingle();
+    return maybe(await read) !== null;
+  }
+
   /** Stamps room_opened_at once; a second call keeps the first time. */
   async openRoom(id: string, at: string): Promise<JoinLesson | null> {
     done(await this.db.from('lessons').update({ room_opened_at: at }).eq('id', id).is('room_opened_at', null));

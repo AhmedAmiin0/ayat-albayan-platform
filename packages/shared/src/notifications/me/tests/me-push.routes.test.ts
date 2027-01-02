@@ -32,12 +32,12 @@ describe('meNotificationRoutes and webPushRoutes', () => {
     expect(query.safeParse({ pageSize: '51' }).success).toBe(false);
   });
 
-  it('answer the page with its unread badge and refuse an unknown kind', () => {
+  it('answer the page with its unread badge, and read an unknown kind as none', () => {
     const { response } = meNotificationRoutes.list;
     expect(response.parse(PAGE)).toEqual(PAGE);
     expect(response.safeParse({ ...PAGE, unread: undefined }).success).toBe(false);
-    const odd = { ...PAGE, items: [{ ...ROW, kind: 'not_a_kind' }] };
-    expect(response.safeParse(odd).success).toBe(false);
+    const later = { ...PAGE, items: [{ ...ROW, kind: 'not_a_kind' }] };
+    expect(response.parse(later).items).toEqual([{ ...ROW, kind: null }]);
   });
 
   it('mark the given ids, or every unread row when none are given', () => {

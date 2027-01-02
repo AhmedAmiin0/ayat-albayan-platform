@@ -17,11 +17,26 @@ export function lessonRow(id: string, starts_at: string, over: Over = {}): Atten
   const { attendance = null, ...rest } = over;
   const ends = new Date(Date.parse(starts_at) + 30 * 60_000).toISOString();
   return {
-    id, teacher_id: TEACHER_ROW, starts_at, ends_at: ends, status: 'completed', cancel_reason: null,
-    rule_id: 'r1', instant: false, makeup_of_id: null, rescheduled_from_id: null,
-    time_edit_was: null, moved_from: null, moved_to: [], rule: RULE,
-    teacher: { display_name_ar: 'أبرار' }, own: [{ student_id: STUDENT, attendance, chargeable: true }],
-    meeting_link: 'https://meet/secret', notes: 'سر', price: 290, ...rest,
+    id,
+    teacher_id: TEACHER_ROW,
+    starts_at,
+    ends_at: ends,
+    status: 'completed',
+    cancel_reason: null,
+    rule_id: 'r1',
+    instant: false,
+    makeup_of_id: null,
+    rescheduled_from_id: null,
+    time_edit_was: null,
+    moved_from: null,
+    moved_to: [],
+    rule: RULE,
+    teacher: { display_name_ar: 'أبرار' },
+    own: [{ student_id: STUDENT, attendance, chargeable: true, counted: true }],
+    meeting_link: 'https://meet/secret',
+    notes: 'سر',
+    price: 290,
+    ...rest,
   };
 }
 
@@ -59,6 +74,7 @@ interface AttendanceFake {
   lessons: Mock;
   starts: Mock;
   reports: Mock;
+  reportsLeft: Mock;
   student: Mock;
   taughtBy: Mock;
   packages: Mock;
@@ -71,6 +87,7 @@ export function resetAttendance(q: AttendanceFake): void {
   q.lessons.mockResolvedValue(octoberLessons().map((l) => ({ ...l, id: uuidOf(l.id) })));
   q.starts.mockResolvedValue(['2026-10-27T15:00:00+00:00', '2026-09-30T20:00:00+00:00', '2026-08-01T10:00:00+00:00']);
   q.reports.mockResolvedValue([STORED_HELD_REPORT]);
+  q.reportsLeft.mockResolvedValue([]);
   q.student.mockImplementation(async (id: string) => (id === STUDENT ? { ...STUDENT_HEAD } : null));
   q.taughtBy.mockResolvedValue(false);
   q.packages.mockResolvedValue([]);

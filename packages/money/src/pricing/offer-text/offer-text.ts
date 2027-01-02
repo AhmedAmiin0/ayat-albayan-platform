@@ -12,6 +12,8 @@ export interface OfferLabels {
   };
   customSessions: Readonly<Record<PluralForm, string>>;
   durations: Readonly<Record<string, string>>;
+  /** Carries `{n}`, the minutes of a length without a word of its own. */
+  durationOther: string;
   currencies: Readonly<Record<CurrencyIso, string>>;
   perCircle: string;
   studentsLabel: string;
@@ -30,9 +32,11 @@ export function packageWords(
   return { name: t.packages.custom.name, sessions: counted(t.customSessions, q.lessons) };
 }
 
-/** A lesson duration in words; one without a label stays its minutes. */
-export function durationWords(minutes: number, t: Pick<OfferLabels, 'durations'>): string {
-  return t.durations[String(minutes)] ?? String(minutes);
+type DurationLabels = Pick<OfferLabels, 'durations' | 'durationOther'>;
+
+/** A lesson duration in words; one without a label is said in minutes. */
+export function durationWords(minutes: number, t: DurationLabels): string {
+  return t.durations[String(minutes)] ?? t.durationOther.replace('{n}', String(minutes));
 }
 
 /** A name like the bulk package's already says its lessons, so they are not said twice. */
@@ -42,7 +46,7 @@ export const namesItsSessions = (words: { name: string; sessions: string }): boo
 /** The package as the offer and the price list name it: name, lessons, minutes per lesson. */
 export function packageLine(
   q: Quote,
-  t: Pick<OfferLabels, 'packages' | 'customSessions' | 'durations' | 'perCircle'>,
+  t: Pick<OfferLabels, 'packages' | 'customSessions' | 'perCircle'> & DurationLabels,
 ): string {
   const words = packageWords(q, t);
   const minutes = `${durationWords(q.duration, t)} ${t.perCircle}`;

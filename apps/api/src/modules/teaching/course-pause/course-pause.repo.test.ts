@@ -1,6 +1,7 @@
 import type { PostgrestError } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { answerOfRejection } from '@/common/db/testing/db-answer';
 import { fakeDb } from '@/common/db/testing/fake-db';
 import { seatsLeftOut } from '@/common/db/testing/seats-left-out';
 import { CoursePauseRepo, pauseRpcError } from './course-pause.repo';
@@ -61,5 +62,36 @@ describe('liftLegacyPause (old package-only pauses)', () => {
     expect(await new CoursePauseRepo(f.db).liftLegacyPause({ studentId: 'st', subscriptionId: 'sub' })).toEqual([]);
     expect(f.calls).toContainEqual(['eq', 'id', 'sub']);
     expect(f.calls).toContainEqual(['eq', 'student_id', 'st']);
+  });
+});
+
+describe('a course another student shares is not paused (R-SCH-14)', () => {
+  const named = { student: 'ليان', startsAt: '2027-02-01T14:00:00.000Z' };
+  const students = () => [{ data: { name: 'ليان' } }];
+
+  it('tie: who shares it, with the name; null while nobody does', async () => {
+    const tie = { student_id: 's2', starts_at: '2027-02-01T14:00:00+00:00' };
+    const t = fakeDb({
+      'rpc:student_pause_tie': [{ data: tie }, { data: null }],
+      students: students(),
+    });
+    expect(await new CoursePauseRepo(t.db).tie('s1')).toEqual(named);
+    expect(await new CoursePauseRepo(t.db).tie('s1')).toBeNull();
+    expect(t.argsOf('rpc:student_pause_tie', 'rpc')).toEqual([{ p_student: 's1' }]);
+  });
+
+  it('call: the refusal inside the write names the student when the database does', async () => {
+    const raised = { code: 'P0001', message: 'course_unattributed' };
+    const details = 's2|2027-02-01T14:00:00+00:00';
+    const fn = 'rpc:course_pause_start';
+    const refuse = (error: object) =>
+      answerOfRejection(
+        new CoursePauseRepo(
+          fakeDb({ [fn]: [{ error: { ...raised, ...error } }], students: students() }).db,
+        ).call('course_pause_start', {}),
+      );
+    const code = 'course_unattributed';
+    expect(await refuse({ details })).toMatchObject({ status: 409, body: { code, ...named } });
+    expect(await refuse({})).toEqual({ status: 409, body: { code, message: code } });
   });
 });

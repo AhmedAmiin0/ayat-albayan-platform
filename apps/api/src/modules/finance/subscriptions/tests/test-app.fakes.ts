@@ -14,6 +14,7 @@ export function mocks() {
       lessonCounts: vi.fn(),
       laterCommission: vi.fn(),
       pausedRules: vi.fn(),
+      tie: vi.fn(),
       cancel: vi.fn(),
     },
     leads: { afterPackage: vi.fn() },

@@ -8,7 +8,7 @@ import type { PdfBadgeProps } from './PdfBadge.types';
  * «PDF», white on the brand green: beside the name, and large where page 1 is not shown (WhatsApp's
  * document glyph).
  */
-export function PdfBadge({ large = false }: PdfBadgeProps) {
+export function PdfBadge({ large = false, maxFontSizeMultiplier }: PdfBadgeProps) {
   const { color } = useTheme();
   const size = large ? type.size.base : type.size['2xs'];
   return (
@@ -21,6 +21,7 @@ export function PdfBadge({ large = false }: PdfBadgeProps) {
       }}
     >
       <AppText
+        maxFontSizeMultiplier={maxFontSizeMultiplier}
         style={{
           fontFamily: type.ui[700],
           fontSize: size,

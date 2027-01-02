@@ -26,7 +26,12 @@ export interface AttendanceLessonRow {
   /** `ends_on` (a calendar day in `tz`): a series end or a course stop (docs/47). */
   rule: { package: PackageSize | null; ends_on: string | null; tz: string } | null;
   teacher: { display_name_ar: string } | null;
-  own: { student_id: string; attendance: Attendance | null; chargeable: boolean }[];
+  own: {
+    student_id: string;
+    attendance: Attendance | null;
+    chargeable: boolean;
+    counted: boolean;
+  }[];
 }
 
 /** A submitted report of the student: which lesson and when, nothing of its content. */
@@ -35,6 +40,12 @@ export interface AttendanceReportRow {
   lesson_id: string;
   submitted_at: string | null;
   sent_at: string | null;
+}
+
+/** A student of her lesson whose report is still missing; null when the row was unreadable. */
+export interface ReportLeftRow {
+  lesson_id: string;
+  student: { id: string; name: string } | null;
 }
 
 /** A package that counts (COUNTS_FOR_MONEY): dates and size only, never a price. */

@@ -19,6 +19,7 @@ export const listLabels: PriceListLabels = {
   },
   customSessions: { one: '1 lesson', two: '2 lessons', few: '{n} lessons', other: '{n} lessons' },
   durations: { '30': '30 min', '45': '45 min', '60': '60 min', '90': '90 min' },
+  durationOther: '{n} minutes',
   currencies: { SAR: 'SR', AED: 'AED', QAR: 'QR', KWD: 'KD', OMR: 'OR', USD: '$' },
   perCircle: 'each',
   studentsLabel: 'Students',

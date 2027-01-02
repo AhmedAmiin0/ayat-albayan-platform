@@ -14,9 +14,13 @@ describe("a chat's presence as the apps read it (docs/33)", () => {
     expect(channelPresenceSchema.parse({ enabled: false, peers: [] }).enabled).toBe(false);
   });
 
-  it('refuses an answer without its people or with an unknown role', () => {
+  it('refuses an answer without its people', () => {
     expect(channelPresenceSchema.safeParse({ enabled: true }).success).toBe(false);
-    const odd = { profile_id: 'x', role: 'robot', last_seen_at: null };
-    expect(channelPresenceSchema.safeParse({ enabled: true, peers: [odd] }).success).toBe(false);
+  });
+
+  it('a person of a role this build does not know is there without a role word', () => {
+    const later = { profile_id: 'x', role: 'helper', last_seen_at: null };
+    const read = channelPresenceSchema.parse({ enabled: true, peers: [later] });
+    expect(read.peers).toEqual([{ ...later, role: null }]);
   });
 });

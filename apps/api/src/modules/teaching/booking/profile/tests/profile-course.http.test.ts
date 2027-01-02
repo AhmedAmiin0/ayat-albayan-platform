@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { VIEW } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { VIEW } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import {
   BODY,
   profileApp,

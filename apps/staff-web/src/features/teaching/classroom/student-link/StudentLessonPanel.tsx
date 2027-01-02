@@ -3,7 +3,6 @@ import type { StudentLinkLesson } from '@ab/schedule';
 import type { ClockCycle } from '@ab/time';
 import { useState } from 'react';
 import {
-  Button,
   Field,
   FormAlert,
   Input,
@@ -15,6 +14,7 @@ import {
   useViewerTz,
 } from '@ab/web-kit';
 import { isLessonNow, windowStateAt } from '@ab/client-core';
+import { DoorButton } from '@/features/teaching/classroom/join/DoorButton';
 
 interface Props {
   lesson: StudentLinkLesson;
@@ -51,10 +51,13 @@ export function StudentLessonPanel(props: Props) {
         {(p) => <Input {...p} value={name} maxLength={30} autoComplete="off" placeholder={firstName} onChange={(e) => setName(e.target.value)} />}
       </Field>
       {error !== null && <FormAlert>{problemText(error, clock.cycle)}</FormAlert>}
-      <Button type="button" size="lg" disabled={state !== 'open' || pending} onClick={() => onJoin(name.trim())}>
-        {pending ? t.classroom.joining : t.studentLink.page.enter}
-      </Button>
-      {state !== 'open' && <p className="text-xs text-ink-3">{`${waiting} · ${t.studentLink.page.autoHint}`}</p>}
+      <DoorButton
+        label={t.studentLink.page.enter}
+        pending={pending}
+        waits={state !== 'open'}
+        hint={state === 'open' ? null : `${waiting} · ${t.studentLink.page.autoHint}`}
+        onPress={() => onJoin(name.trim())}
+      />
     </>
   );
 }

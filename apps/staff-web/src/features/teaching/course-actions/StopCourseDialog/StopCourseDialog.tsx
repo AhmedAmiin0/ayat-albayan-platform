@@ -1,4 +1,3 @@
-import { courseStopErrorCode } from '@ab/client-core';
 import { COURSE_STOP_REASON_MAX } from '@ab/shared';
 import { Button, FormAlert, Dialog, t } from '@ab/web-kit';
 import { StopBody } from '@/features/teaching/course-actions/StopSummary';
@@ -16,7 +15,7 @@ const MESSAGES = {
 
 /** A short reason shows under its field after confirm; a money problem shows as it is typed. */
 export function StopCourseDialog(props: StopCourseDialogProps) {
-  const { form, formId, preview, done, money, liveMoney, open, sending } =
+  const { form, formId, preview, refusal, done, money, liveMoney, open, sending } =
     useStopCourseDialog(props);
   if (done) return <StopDoneDialog {...done} />;
   const actions = (
@@ -52,7 +51,7 @@ export function StopCourseDialog(props: StopCourseDialogProps) {
           {preview.isPending && <p className="text-sm text-ink-3">{t.common.loading}</p>}
           {preview.data && <StopBody preview={preview.data} reason={reason} money={money} />}
           {liveMoney && <FormAlert>{errors[liveMoney]}</FormAlert>}
-          {preview.error && <FormAlert>{errors[courseStopErrorCode(preview.error)]}</FormAlert>}
+          {refusal && <FormAlert>{refusal}</FormAlert>}
         </form.FormFrame>
       </Dialog>
     </form.AppForm>

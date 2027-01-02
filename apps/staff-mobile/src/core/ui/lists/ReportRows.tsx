@@ -5,23 +5,24 @@ import { editableNow } from '@ab/client-core';
 import { router } from 'expo-router';
 import { t, Button, ListRow, StatusChip, useNow } from '@ab/mobile-kit';
 import { useClockCycle, whenIn } from '@/core/lib/clock';
+import { reportFormHref, type FormTarget } from '@/core/lib/reports';
 
 // The API decides what may still change (can_edit).
 
-const reportFormHref = (lessonId: string) => `/teacher/reports/${lessonId}`;
+const ownFormHref = reportFormHref('/teacher/reports');
 
 /** The student file's copy of the form, in the students stack, so back returns to the file. */
-export const studentReportHref = (lessonId: string) => `/teacher/students/report/${lessonId}`;
+export const studentReportHref = reportFormHref('/teacher/students/report');
 
 export const PendingReportRow = memo(function PendingReportRow({
   row,
   tz,
-  formHref = reportFormHref,
+  formHref = ownFormHref,
 }: {
   row: PendingReportView;
   tz: string;
   /** The form's route in the stack the row sits in. */
-  formHref?: (lessonId: string) => string;
+  formHref?: (target: FormTarget) => string;
 }) {
   const cycle = useClockCycle();
   return (
@@ -30,7 +31,7 @@ export const PendingReportRow = memo(function PendingReportRow({
       meta={row.student.code}
       subtitle={whenIn(new Date(row.starts_at), tz, cycle)}
       trailing={<StatusChip tone="act" glyph="hollow" label={row.report_id ? t.reports.resume : t.reports.open} size="sm" />}
-      onPress={() => router.push(formHref(row.lesson_id))}
+      onPress={() => router.push(formHref({ lessonId: row.lesson_id, studentId: row.student.id }))}
     />
   );
 });
@@ -69,7 +70,9 @@ export const SubmittedReportRow = memo(function SubmittedReportRow({
           size="sm"
         />
       }
-      onPress={() => router.push(reportFormHref(row.lesson_id))}
+      onPress={() =>
+        router.push(ownFormHref({ lessonId: row.lesson_id, studentId: row.student.id }))
+      }
     />
   );
 });

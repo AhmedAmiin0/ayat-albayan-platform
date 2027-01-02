@@ -19,15 +19,27 @@ const quotedText = (q: QuotedPrice | undefined): string => (q ? String(q.afterDi
 const textOf = (typed: Typed | null, q: QuotedPrice | undefined): string =>
   typed?.key === keyOf(q) ? typed.text : quotedText(q);
 
+/** The price typed for a quote; another quote starts it anew. */
+function useTypedPrice(quote: QuotedPrice | undefined) {
+  const [typed, setTyped] = useState<Typed | null>(null);
+  // Typed before any quote: the first one that comes is of the same package.
+  if (typed?.key === '' && quote) setTyped({ ...typed, key: keyOf(quote) });
+  return {
+    text: textOf(typed, quote),
+    setText: (text: string) => setTyped({ key: keyOf(quote), text }),
+    clear: () => setTyped(null),
+  };
+}
+
 /** Off uses the quote; on sends the typed `customPrice`, restarted by a new quote. */
 export function useCustomPrice({ quote, active }: Opts) {
   const [on, setOn] = useState(false);
-  const [typed, setTyped] = useState<Typed | null>(null);
+  const { text, setText, clear } = useTypedPrice(quote);
   const [tried, setTried] = useState(false);
   const shown = active && on;
-  const text = textOf(typed, quote);
   const value = parseAmount(text);
   const invalid = tried && value === null;
+  const typedBody = value === null ? null : { customPrice: value };
   return {
     on: shown,
     quote,
@@ -37,17 +49,15 @@ export function useCustomPrice({ quote, active }: Opts) {
       on,
       onChange: (next: boolean) => {
         setOn(next);
-        setTyped(null);
+        clear();
         setTried(false);
       },
     },
-    setText: (next: string) => setTyped({ key: keyOf(quote), text: next }),
-    /** The body's extra, or null while the typed price is not an amount (its error shows). */
-    check: (): CustomPriceBody | null => {
-      if (!shown) return {};
-      setTried(true);
-      return value === null ? null : { customPrice: value };
-    },
+    setText,
+    /** The body's extra, or null while the typed price is not an amount. */
+    body: shown ? typedBody : ({} satisfies CustomPriceBody),
+    /** Shows the error of a typed price that is not an amount. */
+    check: () => setTried(shown),
   };
 }
 

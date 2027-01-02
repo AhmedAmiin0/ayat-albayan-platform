@@ -25,16 +25,14 @@ export {
   type Uploader,
   useUploadOnce,
 } from './attachments/attachments';
-export {
-  amountEditable,
-  type AmountTarget,
-  salesAmountEditable,
-} from './amount/amount-check';
+export { amountEditable, type AmountTarget, salesAmountEditable } from './amount/amount-check';
 export { EditAmountDialog } from './amount/EditAmountDialog';
 export { CancelActions } from './record/CancelActions';
 export { ConfirmDialog } from './record/ConfirmDialog';
+export { DayAndNote } from './record/DayAndNote';
 export { MethodSelect, type PayMethod } from './record/MethodSelect';
 export { PaymentFields, type PaymentForm } from './record/PaymentFields';
 export { RecordPaymentDialog } from './record/RecordPaymentDialog';
+export { recordedText } from './record/payment-texts';
 export { ShortfallNote } from './record/ShortfallNote';
-export { paidAtDay } from './record/pay-day';
+export { dayProblem, paidAtDay } from './record/pay-day';

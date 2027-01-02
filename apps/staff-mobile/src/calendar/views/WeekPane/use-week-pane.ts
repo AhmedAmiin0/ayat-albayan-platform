@@ -28,7 +28,7 @@ export function useWeekPane<L extends WeekLesson>(props: WeekPaneProps<L>) {
   return {
     note: emptyNoteOf(empty, props),
     view,
-    text: calendarText({ tz, cycle, status, teacher: props.teacher }),
+    text: calendarText({ tz, cycle, status, teacher: props.teacher, word: props.word }),
     day: (date: string) => dayHead(date, today),
     hour: (hour: number) => hourLabel(hour, cycle),
     groupLabel: (g: CalendarGroup<L>) => groupSpoken(g, cycle),

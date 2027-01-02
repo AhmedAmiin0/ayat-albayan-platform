@@ -18,11 +18,12 @@ import {
   SUB,
   SUB_ID,
   VIEW,
-} from '@/modules/teaching/booking/course-change/course-change.fakes';
+} from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 import { CourseLessonRepo } from '@/modules/teaching/booking/course-change/course-change.lessons';
 import { CourseChangeRepo } from '@/modules/teaching/booking/course-change/course-change.repo';
 import { CourseChangeViews } from '@/modules/teaching/booking/course-change/course-change.view';
 import { CourseChangeWriter } from '@/modules/teaching/booking/course-change/course-change.writer';
+import { SharedPlaceRepo } from '@/modules/teaching/booking/card/shared-place.repo';
 import { CourseExtendRepo } from '@/modules/teaching/booking/extend/course-extend.repo';
 import { CourseDraftRepo } from '@/modules/teaching/booking/sales/course-draft/course-draft.repo';
 import { TeacherOptionsService } from '@/modules/teaching/booking/teacher/teacher-options.service';
@@ -42,29 +43,23 @@ function mocks() {
     checker: { check: vi.fn() },
     writer: { replay: vi.fn(), apply: vi.fn() },
     queries: {
-      subscription: vi.fn(),
-      rules: vi.fn(),
-      course: vi.fn(),
-      others: vi.fn(),
-      contacts: vi.fn(),
-      teacherLink: vi.fn(),
-      teacherMode: vi.fn(),
+      ...{ subscription: vi.fn(), rules: vi.fn(), course: vi.fn() },
+      ...{ others: vi.fn(), tie: vi.fn() },
+      ...{ contacts: vi.fn(), teacherLink: vi.fn(), teacherMode: vi.fn() },
     },
-    lessons: { ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() },
+    lessons: {
+      ...{ ofCourse: vi.fn(), openFrom: vi.fn(), held: vi.fn() },
+      ...{ toBook: vi.fn(), elsewhere: vi.fn() },
+    },
+    shared: { read: vi.fn() },
     repo: {
-      currentSubscription: vi.fn(),
-      studentTeacher: vi.fn(),
-      teacher: vi.fn(),
-      upcoming: vi.fn(),
-      assignTeacher: vi.fn(),
+      ...{ currentSubscription: vi.fn(), studentTeacher: vi.fn(), teacher: vi.fn() },
+      ...{ upcoming: vi.fn(), assignTeacher: vi.fn() },
     },
-    views: { view: vi.fn(), booked: vi.fn() },
-    extendRepo: { extendRules: vi.fn() },
-    drafts: { status: vi.fn() },
-    ruleExtend: { extend: vi.fn() },
+    ...{ views: { view: vi.fn(), booked: vi.fn() }, extendRepo: { extendRules: vi.fn() } },
+    ...{ drafts: { status: vi.fn() }, ruleExtend: { extend: vi.fn() } },
     options: { list: vi.fn() },
-    sales: { ownership: vi.fn() },
-    packages: { studentBalance: vi.fn() },
+    ...{ sales: { ownership: vi.fn() }, packages: { studentBalance: vi.fn() } },
     fit: { assertPair: vi.fn(), listFor: vi.fn() },
   };
 }
@@ -86,6 +81,9 @@ function reset(m: ReturnType<typeof mocks>): void {
   m.queries.teacherLink.mockResolvedValue(null);
   m.queries.teacherMode.mockResolvedValue(null);
   m.lessons.ofCourse.mockResolvedValue([]);
+  m.lessons.toBook.mockResolvedValue(null);
+  m.lessons.elsewhere.mockResolvedValue(0);
+  m.shared.read.mockResolvedValue(null);
   m.lessons.openFrom.mockResolvedValue([{ id: 'l9', status: 'scheduled', rule_id: 'ra' }]);
   m.lessons.held.mockResolvedValue(new Set(['ra:2026-10-19', 'rb:2026-10-21']));
   m.sales.ownership.mockResolvedValue(NOT_MINE);
@@ -122,6 +120,8 @@ export async function profileApp(
     .useValue(m.queries)
     .overrideProvider(CourseLessonRepo)
     .useValue(m.lessons)
+    .overrideProvider(SharedPlaceRepo)
+    .useValue(m.shared)
     .overrideProvider(CourseChangeWriter)
     .useValue(m.writer)
     .overrideProvider(ProfileCourseRepo)
