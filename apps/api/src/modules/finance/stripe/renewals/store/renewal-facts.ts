@@ -51,6 +51,10 @@ export class RenewalFactsService {
     });
   }
 
+  /**
+   * Asked after the packages were read: «pay now» may make the link's own package at any moment,
+   * and read the other way round it would look like a later one that somebody sold.
+   */
   private async sources(known: readonly KnownPackage[], now: Date): Promise<FactSources> {
     const studentIds = unique(known.map((k) => k.student.id));
     const guardianIds = unique(known.map((k) => k.student.guardian.id));

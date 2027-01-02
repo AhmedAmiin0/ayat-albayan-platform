@@ -107,6 +107,14 @@ describe('RenewalFactsService reads in batches', () => {
     expect(families.messages).toHaveBeenCalledWith([PHONE], ago(48 + 120));
   });
 
+  it('the own package is asked for after the packages: one made in between is never «later»', async () => {
+    const { service, reads, packages } = storedFacts();
+    await service.of([aRow()], NOW);
+    const [read] = packages.studentBalances.mock.invocationCallOrder;
+    const [asked] = reads.ownPackages.mock.invocationCallOrder;
+    expect(asked).toBeGreaterThan(Number(read));
+  });
+
   it('messages reach back before the last step, when that is older', async () => {
     const { service, families } = storedFacts();
     await service.of([aRow({ changed_at: ago(400) })], NOW);

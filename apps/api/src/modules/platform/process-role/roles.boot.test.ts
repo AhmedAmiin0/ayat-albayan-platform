@@ -13,7 +13,8 @@ const PER_COPY: Record<string, string> = {
     'refreshes its own copy of the numbers overlay',
   'modules/platform/translations/translations.service.ts':
     'refreshes its own copy of the UI strings',
-  'common/telemetry/client-usage/client-usage.service.ts': 'logs this copy’s own client-version counters',
+  'common/telemetry/client-usage/client-usage.service.ts':
+    'logs this copy’s own client-version counters',
   'common/telemetry/activity/activity.writer.ts': 'flushes this copy’s own buffered activity rows',
   'modules/people/presence/last-seen.service.ts': 'flushes this copy’s own queued last-seen users',
 };
@@ -28,6 +29,7 @@ const PER_TAKER: Record<string, string> = {
 /** Jobs that start no timer in a test boot, and why (every other registered job must). */
 const NO_TIMERS = new Map([
   ['config-reload', 'its kick is all it does'],
+  ['package-renewals', 'only with FEATURE_STRIPE (roles.boot.stripe.test.ts)'],
   ['report-pdf', 'only while WORK_OFF names report.paper (roles.beats.test.ts)'],
   ['template-boot-check', 'only with a configured line (template-verifier tests)'],
 ]);

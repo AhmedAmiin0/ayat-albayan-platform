@@ -1,8 +1,11 @@
 import { Module } from '@nestjs/common';
+import { PaymentLinksModule } from '@/modules/finance/stripe/links';
+import { SubscriptionsModule } from '@/modules/finance/subscriptions';
 import { PackageRenewalsJob } from './package-renewals.job';
 import { RenewalPackage } from './pay';
 import { RenewalPreviewService } from './preview/renewal-preview.service';
 import { RenewalsController } from './renewals.controller';
+import { RenewalClosing, RenewalModes, RenewalRun, RenewalSteps } from './run';
 import {
   RenewalNotices,
   RenewalQuotes,
@@ -10,13 +13,21 @@ import {
   RenewalTemplates,
   RenewalTexts,
 } from './send';
-import { RenewalFactsService, RenewalsRepo } from './store';
+import {
+  FamilyReadsRepo,
+  RenewalCases,
+  RenewalFactsService,
+  RenewalReadsRepo,
+  RenewalsRepo,
+} from './store';
 
 /** The message a finished package causes, its payment link, and the list an admin reads first. */
 @Module({
+  imports: [PaymentLinksModule, SubscriptionsModule],
   controllers: [RenewalsController],
   providers: [
-    ...[PackageRenewalsJob, RenewalsRepo, RenewalFactsService],
+    ...[PackageRenewalsJob, RenewalModes, RenewalRun, RenewalSteps, RenewalClosing],
+    ...[RenewalsRepo, RenewalFactsService, RenewalCases, RenewalReadsRepo, FamilyReadsRepo],
     ...[RenewalQuotes, RenewalSender, RenewalNotices, RenewalTemplates, RenewalTexts],
     ...[RenewalPackage, RenewalPreviewService],
   ],
