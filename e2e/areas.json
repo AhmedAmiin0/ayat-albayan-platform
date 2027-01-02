@@ -178,6 +178,7 @@
         "teaching/booking-day-times.spec.ts",
         "teaching/booking-group.spec.ts",
         "teaching/lesson-places/add-student.spec.ts",
+        "teaching/lesson-places/own-course-days.api.spec.ts",
         "teaching/lesson-places/teacher-view.api.spec.ts",
         "teaching/booking-makeup-group.spec.ts",
         "teaching/booking-makeup-invoice.spec.ts",
