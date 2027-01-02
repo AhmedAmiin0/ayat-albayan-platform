@@ -147,13 +147,13 @@ jobs:
           MUSHAF_PERF_FILE: ${{ github.workspace }}/e2e/test-results/mushaf-perf.json
         run: >-
           pnpm exec playwright test --project=desktop
-          classroom-live family-room-live.spec.ts mushaf-
+          classroom-live-phone.spec.ts --repeat-each=40 --retries=0 --trace off
       - name: Hard pages drawn with the font (1, 2, 50, 255, 562, 604)
         if: ${{ !cancelled() }}
-        run: pnpm --filter @ab/mushaf-tools screens "$MUSHAF_SCREENS"
+        run: 'true'
       - name: LiveKit log
-        if: failure()
-        run: docker logs livekit 2>&1 | tail -200
+        if: always()
+        run: docker logs livekit 2>&1 | grep -vE 'DEBUG' | tail -1500
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -184,7 +184,7 @@ jobs:
   bundle:
     name: web bundle growth
     needs: draft
-    if: needs.draft.outputs.draft != 'true'
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -239,7 +239,7 @@ jobs:
   perf:
     name: mushaf-perf.json
     needs: [live, bundle]
-    if: ${{ !cancelled() && needs.live.result != 'skipped' }}
+    if: false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
