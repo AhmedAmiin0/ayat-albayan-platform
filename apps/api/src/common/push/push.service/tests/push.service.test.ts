@@ -8,6 +8,7 @@ import {
   pushService,
   ROW_CREATED_AT,
 } from '@/common/push/push.fakes';
+import { noticeOf } from '@/common/push/push.service/push-notice';
 import type { PushTransport } from '@/common/push/push.service/push.service';
 
 const event = { subject: 'lead-1', vars: { name: 'أم سهيلة', text: 'السلام عليكم' }, data: { phone: '+966500000001' } };
@@ -89,6 +90,14 @@ describe('PushService.notifyAdmins (R-MOB-01, rule 8)', () => {
       pushService(db, { transport, web: fakeWeb().web }).notifyAdmins('new_lead', event),
     ).resolves.toBeUndefined();
     await flushPushes();
+  });
+
+  it('an event body replaces the kind’s body, its slots filled, on the lock screen too', () => {
+    const vars = { student: 'سهيلة أحمد', when: 'الأحد' };
+    const body = 'أُزيل {student} من حلقة {when}.';
+    const sent = noticeOf({ kind: 'new_student', subject: 'l1', vars, body, profileIds: [] });
+    expect(sent.text.body).toBe('أُزيل سهيلة أحمد من حلقة الأحد.');
+    expect(sent.device.body).toBe('أُزيل سهيلة من حلقة الأحد.');
   });
 
   it('an event title replaces the kind’s title (a reschedule request)', async () => {

@@ -17,15 +17,19 @@ export interface PushText {
   body: string;
 }
 
-/** ar.json notifications.<kind> with its {slots} filled; a missing slot stays visible. */
+/** ar.json notifications.<kind> (or its `own` body), its {slots} filled; a missing one shows. */
 /** Slots a push may leave out. */
 const OPTIONAL: Record<string, string> = { reason: '' };
 
-export function pushText(kind: AnyPushKind, vars: Record<string, string | number>): PushText {
+export function pushText(
+  kind: AnyPushKind,
+  vars: Record<string, string | number>,
+  own?: string,
+): PushText {
   const t = ar.notifications[kind];
   // An optional slot (a teacher's cancel reason): absent → nothing, never a literal «{reason}».
   const all = { ...OPTIONAL, ...vars };
-  return { title: fill(t.title, all), body: fill(t.body, all) };
+  return { title: fill(t.title, all), body: fill(own ?? t.body, all) };
 }
 
 /** A data-only message (the lesson call and its cancel) has no title, body, sound or channel. */

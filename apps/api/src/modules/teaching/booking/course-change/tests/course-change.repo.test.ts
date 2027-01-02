@@ -28,6 +28,16 @@ describe('CourseChangeQueries', () => {
     expect(t.q.select).not.toHaveBeenCalled();
   });
 
+  it("others: not another student's course this one has a place on (R-SCH-13)", async () => {
+    const rule = (id: string, owner: string | null) => ({
+      rule: { id, subscription_id: owner && `pkg-${owner}`, sub: owner && { student_id: owner } },
+    });
+    const data = [rule('hers', 'st-other'), rule('own', 'st1'), rule('imported', null)];
+    const t = fake({ data, error: null }, { data: [], error: null });
+    const others = await t.queries.others({ id: 's1', student_id: 'st1' }, []);
+    expect(others.map((r) => r.id)).toEqual(['own', 'imported']);
+  });
+
   it("others: never the course's own rules, linked or not", async () => {
     const rule = (id: string, sub: string | null) => ({ rule: { id, subscription_id: sub } });
     const data = [rule('ra', null), rule('rx', null), rule('ry', 'other'), rule('rz', 's1')];

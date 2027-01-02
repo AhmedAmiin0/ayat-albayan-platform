@@ -68,6 +68,14 @@ describe('«احجز أيام الحلقات الآن» on the course card (R-AS
     expect(book()).toBeNull();
   });
 
+  it('a student on a shared course: only while a lesson has no date', () => {
+    const on = (toBook: number) => ({ ...PACKAGE, shared: { toBook, courses: [] } });
+    const { rerender } = render(<BookCourseButton studentId="s1" card={on(2)} tree="admin" />);
+    expect(book()).toBeTruthy();
+    rerender(<BookCourseButton studentId="s1" card={on(0)} tree="admin" />);
+    expect(book()).toBeNull();
+  });
+
   it('not once a course is booked, nor without a package, nor while the card loads', () => {
     const { rerender } = render(
       <BookCourseButton studentId="s1" card={{ ...PACKAGE, course: COURSE }} tree="admin" />,

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { fakeDb } from '@/common/db/testing/fake-db';
 import { SubscriptionCancelRepo } from '@/modules/finance/subscriptions/cancel/subscription-cancel.repo';
 
 function chain(result: unknown) {
@@ -84,5 +85,18 @@ describe('SubscriptionCancelRepo', () => {
     await expect(fail('P0001', 'course_unattributed')).rejects.toMatchObject({ status: 409 });
     await expect(fail('P0001', 'subscription_not_found')).rejects.toMatchObject({ status: 404 });
     await expect(fail('XX000', 'boom')).rejects.toThrow('db error');
+  });
+});
+
+describe('SubscriptionCancelRepo.tie (R-SCH-14)', () => {
+  it('asks whether a cancel would take a shared course along, and names the student', async () => {
+    const tie = { student_id: 's2', starts_at: '2027-02-01T14:00:00+00:00' };
+    const t = fakeDb({ 'rpc:course_tie': [{ data: tie }], students: [{ data: { name: 'ليان' } }] });
+    expect(await new SubscriptionCancelRepo(t.db).tie('s1')).toEqual({
+      student: 'ليان',
+      startsAt: '2027-02-01T14:00:00.000Z',
+    });
+    const asked = { p_subscription: 's1', p_flow: 'cancel' };
+    expect(t.argsOf('rpc:course_tie', 'rpc')).toEqual([asked]);
   });
 });

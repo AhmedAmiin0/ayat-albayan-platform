@@ -71,7 +71,10 @@ describe('StudentProfileForm: the status leads to the pause and the stop', () =>
     const stop = {
       subscriptionId: 'sub1',
       futureLessons: 0,
+      futureStarts: [],
       activeRules: 0,
+      refund: null,
+      owe: { charged: 0, price: 0 },
       paid: 0,
       currency: 'SAR',
     };

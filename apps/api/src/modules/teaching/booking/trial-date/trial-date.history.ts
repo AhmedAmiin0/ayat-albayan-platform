@@ -15,6 +15,7 @@ export interface TrialLessonRead {
   student_id: string;
   attendance: Attendance | null;
   chargeable: boolean;
+  counted: boolean;
   lesson: {
     id: string;
     rule_id: string | null;
@@ -39,8 +40,8 @@ const iso = (t: string) => new Date(t).toISOString();
 /** The student's trial lessons, each once (the two reads can overlap), newest pick first. */
 export function trialLessonsOf(rows: readonly TrialLessonRead[]): TrialLesson[] {
   const byId = new Map<string, TrialLesson>();
-  for (const { lesson, attendance, chargeable } of rows) {
-    if (!lesson || !isTrialLesson(lesson, chargeable)) continue;
+  for (const { lesson, attendance, ...place } of rows) {
+    if (!lesson || !isTrialLesson(lesson, place)) continue;
     byId.set(lesson.id, { ...lesson, attendance });
   }
   const at = (l: TrialLesson) => Date.parse(l.created_at);

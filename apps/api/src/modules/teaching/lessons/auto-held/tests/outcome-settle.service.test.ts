@@ -16,7 +16,7 @@ const open = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson 
   id,
   status: 'scheduled',
   ends_at: '2026-11-04T10:00:00Z',
-  lesson_students: [{ student_id: 's1', student: { tz: 'Africa/Cairo' } }],
+  lesson_students: [{ student_id: 's1', counted: true, student: { tz: 'Africa/Cairo' } }],
   ...over,
 });
 

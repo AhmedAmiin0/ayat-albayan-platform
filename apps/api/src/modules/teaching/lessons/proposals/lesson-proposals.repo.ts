@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { conflict } from '@/common/http/errors';
 import { readAll } from '@/common/db/read-all';
-import { done, isUniqueViolation, maybe, pgError } from '@/common/db/errors';
+import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
 
 /** `note`: the asker's reason, the move reason on approval (docs/47). `created_by`: who asked. */
 export interface ProposalRow {
@@ -31,6 +31,10 @@ type Decision = {
   decision_note?: string | null;
 };
 
+interface OnLesson {
+  student: { profile_id: string | null; guardian: { profile_id: string | null } };
+}
+
 const COLUMNS = 'id, lesson_id, proposed_starts_at, status, note, requested_by, created_by';
 
 /**
@@ -54,6 +58,19 @@ export class LessonProposalRepo {
       .eq('id', id)
       .maybeSingle());
     return data;
+  }
+
+  /** The students of this login's family on the lesson: another family may share it. */
+  async ownOn(lessonId: string, profileId: string): Promise<string[]> {
+    const read = await this.db
+      .from('lesson_students')
+      .select('student_id, student:students(profile_id, guardian:guardians(profile_id))')
+      .eq('lesson_id', lessonId);
+    const isOwn = (s: OnLesson) =>
+      [s.student.profile_id, s.student.guardian.profile_id].includes(profileId);
+    return rows(read)
+      .filter(isOwn)
+      .map((s) => s.student_id);
   }
 
   /** pending → approved / rejected, compare-and-set; false when it was decided meanwhile. */
@@ -104,10 +121,10 @@ export class LessonProposalRepo {
 
   /** Lessons with a proposal waiting for an answer, oldest first; `by` keeps one requester's. */
   async pendingLessonIds(by?: ProposalRequester): Promise<string[]> {
-    const rows = await readAll((from, to) => {
+    const found = await readAll((from, to) => {
       const q = this.db.from('lesson_proposals').select('lesson_id').eq('status', 'pending');
       return (by ? q.eq('requested_by', by) : q).order('created_at').order('id').range(from, to);
     });
-    return rows.map((r) => r.lesson_id);
+    return found.map((r) => r.lesson_id);
   }
 }

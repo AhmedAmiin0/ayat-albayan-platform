@@ -1,8 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
-import { rows } from '@/common/db/errors';
+import { maybe, rows } from '@/common/db/errors';
 import { principalColumns, type Principal } from './moderation.repo';
-import { personLinkIds, type LessonStudentRow, type LinkRow } from './room-person.mapper';
+import {
+  leftPrincipals,
+  type LessonStudentRow,
+  type LinkRow,
+  personLinkIds,
+} from './room-person.mapper';
 
 const LIMIT = 50;
 
@@ -23,6 +28,20 @@ export class RoomPersonRepo {
     if (!linkId) return [principal];
     const [links, students] = await Promise.all([this.links(lessonId), this.students(lessonId)]);
     return personLinkIds(linkId, { links, students }).map((joinLinkId) => ({ joinLinkId }));
+  }
+
+  /** The links of a student who left, and their parent's login unless a brother or sister stays. */
+  async principalsOfStudent(lessonId: string, studentId: string): Promise<Principal[]> {
+    const [links, students, login] = await Promise.all([
+      this.links(lessonId),
+      this.students(lessonId),
+      this.db
+        .from('students')
+        .select('guardian_id, guardian:guardians(profile_id)')
+        .eq('id', studentId)
+        .maybeSingle(),
+    ]);
+    return leftPrincipals(studentId, { links, students, family: maybe(login) });
   }
 
   /** Every identity those principals were admitted with in this lesson and not seen leaving. */

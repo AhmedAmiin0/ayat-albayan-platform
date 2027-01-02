@@ -44,7 +44,7 @@ const ended = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson
   id,
   status: 'scheduled',
   ends_at: '2026-11-04T10:00:00Z',
-  lesson_students: [{ student_id: 'kid', student: { tz: 'Africa/Cairo' } }],
+  lesson_students: [{ student_id: 'kid', counted: true, student: { tz: 'Africa/Cairo' } }],
   ...over,
 });
 const told = (lesson_id: string, over: Row = {}): Row => ({

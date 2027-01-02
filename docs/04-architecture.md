@@ -77,9 +77,9 @@ job_applicants(id, phone_e164, name, status, cv_url, recitation_url, notes)
 
 -- scheduling
 schedule_rules(id, teacher_id, duration_min, start_time_local time, tz, byday smallint[], starts_on date, ends_on date nullable, status, meeting_link, created_from_lead_id)
-schedule_rule_students(rule_id, student_id)              -- group lessons
+schedule_rule_students(rule_id, student_id, counted)     -- group lessons; counted false = a free place (R-SCH-13)
 lessons(id, rule_id nullable, teacher_id, starts_at timestamptz, ends_at timestamptz, status lesson_status, meeting_link, cancel_reason, confirmed_at, confirmed_by, google_event_id, unique(rule_id, starts_at))
-lesson_students(lesson_id, student_id, attendance attendance nullable, chargeable bool default true, primary key(lesson_id, student_id))
+lesson_students(lesson_id, student_id, attendance attendance nullable, chargeable bool default true, counted bool default true, primary key(lesson_id, student_id))
 
 -- reports
 lesson_reports(id, lesson_id, student_id, teacher_id, attendance, recited, new_memorization, revision, theory, grade_recitation grade, grade_memorization grade, grade_revision grade, grade_tajweed grade, grade_engagement grade, grade_commitment grade, grade_overall grade, notes, homework, next_plan, version int, submitted_at, pdf_path, sent_at, unique(lesson_id, student_id))

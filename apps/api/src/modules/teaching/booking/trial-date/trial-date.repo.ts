@@ -11,8 +11,8 @@ import { httpError } from '@/common/http/errors';
 
 const LESSON =
   'id, rule_id, teacher_id, starts_at, ends_at, status, created_at, created_by, rescheduled_from_id, instant, makeup_of_id, teacher:teachers(id, display_name_ar, display_name_en)';
-const PLATFORM = `student_id, attendance, chargeable, lesson:lessons!inner(${LESSON}, rule:schedule_rules!lessons_rule_id_fkey!inner(package))`;
-const IMPORTED = `student_id, attendance, chargeable, lesson:lessons!inner(${LESSON}, rule:schedule_rules!lessons_rule_id_fkey(package))`;
+const PLATFORM = `student_id, attendance, chargeable, counted, lesson:lessons!inner(${LESSON}, rule:schedule_rules!lessons_rule_id_fkey!inner(package))`;
+const IMPORTED = `student_id, attendance, chargeable, counted, lesson:lessons!inner(${LESSON}, rule:schedule_rules!lessons_rule_id_fkey(package))`;
 
 export type TrialStudent = {
   id: string;
@@ -59,6 +59,7 @@ export class TrialDateRepo {
       .select(IMPORTED)
       .eq('student_id', studentId)
       .eq('chargeable', false)
+      .eq('counted', true)
       .is('lesson.rule_id', null)
       .eq('lesson.instant', false)
       .is('lesson.makeup_of_id', null);

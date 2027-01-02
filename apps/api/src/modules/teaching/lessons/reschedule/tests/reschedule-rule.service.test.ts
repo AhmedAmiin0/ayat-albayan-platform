@@ -43,7 +43,7 @@ describe('RescheduleRuleService — move the whole rule (R-SCH-07, docs/10 route
     // The tapped lesson is Sun 4 Oct (17:00 Riyadh): cut from its day, not from the new start.
     expect(queries.openOfRule).toHaveBeenCalledWith(RULE_ID, new Date('2026-10-03T21:00:00Z'));
     const change = appliedChange(writer);
-    expect(change?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03' });
+    expect(change?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-03', take: 'move' });
     expect(change?.changes).toEqual([{ id: 'old-1', from_status: 'scheduled', to_status: 'rescheduled', chargeable: false }]);
     expect(change?.new_rule).toMatchObject({ teacher_id: TEACHER_ID, byday: [1, 3], starts_on: '2026-10-12', package: '8', student_ids: [STUDENT_ID] });
     expect(change?.lessons.map((l: { starts_at: string }) => l.starts_at)).toEqual(['2026-10-12T15:30:00.000Z', '2026-10-14T15:30:00.000Z']);
@@ -114,7 +114,7 @@ describe('RescheduleRuleService — move the whole rule (R-SCH-07, docs/10 route
     await service.reschedule({ lessonId: LESSON_ID, body: body({ newRule: { ...NEW_RULE, startsOn: '2026-10-22' } }), actor: ADMIN });
     // 23:30 Riyadh on Wed 21 Oct: its own local day, not the UTC one.
     expect(queries.openOfRule).toHaveBeenCalledWith(RULE_ID, new Date('2026-10-20T21:00:00Z'));
-    expect(appliedChange(writer)?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-20' });
+    expect(appliedChange(writer)?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-20', take: 'move' });
   });
 
   it('a past, unmarked lesson tapped: the cut is today, so lessons nobody marked stay open (issue B2)', async () => {
@@ -122,7 +122,7 @@ describe('RescheduleRuleService — move the whole rule (R-SCH-07, docs/10 route
     queries.openOfRule.mockResolvedValue([]);
     await service.reschedule({ lessonId: LESSON_ID, body: body(), actor: ADMIN });
     expect(queries.openOfRule).toHaveBeenCalledWith(RULE_ID, new Date('2026-10-01T21:00:00Z'));
-    expect(appliedChange(writer)?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-01' });
+    expect(appliedChange(writer)?.end_rule).toEqual({ id: RULE_ID, ends_on: '2026-10-01', take: 'move' });
   });
 
   it('a new start before the tapped lesson’s day → 400 starts_before_lesson, nothing written', async () => {

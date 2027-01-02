@@ -1,5 +1,6 @@
 import type { LessonStatus } from '@ab/catalog';
 import type { CancelBlock } from '@ab/money';
+import type { CourseTie } from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { z } from 'zod';
@@ -7,6 +8,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { afterCursor } from '@/common/db/page';
 import { pgError, raisedAs, type PgErrorMap } from '@/common/db/errors';
 import { conflict, notFound } from '@/common/http/errors';
+import { courseTie, sharedRefusal } from '@/common/rules/course-tie';
 
 const CANCELLED_LESSONS = '(cancelled_by_teacher,cancelled_by_admin,rescheduled)';
 const BOOKABLE: LessonStatus[] = ['scheduled', 'confirmed'];
@@ -104,6 +106,11 @@ export class SubscriptionCancelRepo {
     return (count ?? 0) > 0;
   }
 
+  /** Another student shares its course, or its student has a place that counts on it (R-SCH-14). */
+  tie(subscriptionId: string): Promise<CourseTie | null> {
+    return courseTie(this.db, { subscriptionId, flow: 'cancel' });
+  }
+
   /**
    * cancel_unused_package: the package, its active and paused rules and its open future
    * lessons in one transaction; the DB guard re-checks money, held lessons and commission and
@@ -114,7 +121,7 @@ export class SubscriptionCancelRepo {
     const { data, error } = await this.db.rpc('cancel_unused_package', { p });
     const block = error ? blockOf(error) : null;
     if (block) return { block };
-    if (error) throw pgError(error, CANCEL_ERRORS);
+    if (error) throw (await sharedRefusal(this.db, error)) ?? pgError(error, CANCEL_ERRORS);
     return { block: null, cancelled: cancelledLessons(data) };
   }
 }

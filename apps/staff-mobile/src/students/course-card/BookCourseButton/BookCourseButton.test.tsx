@@ -60,3 +60,11 @@ test('staff who cannot book (no booking.write) see no button', async () => {
   await renderWithQuery(<BookCourseButton studentId="s1" card={card()} />, withoutBooking());
   expect(screen.queryByRole('button', name)).toBeNull();
 });
+
+test('a student on a shared course: only while a lesson has no date', async () => {
+  const on = (toBook: number) => card({ shared: { toBook, courses: [] } });
+  const { rerender } = await renderWithQuery(<BookCourseButton studentId="s1" card={on(2)} />);
+  expect(await screen.findByRole('button', name)).toBeTruthy();
+  await rerender(<BookCourseButton studentId="s1" card={on(0)} />);
+  expect(screen.queryByRole('button', name)).toBeNull();
+});
