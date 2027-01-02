@@ -1,7 +1,7 @@
 import { lessonWhenAt } from '@ab/shared';
 import type { LessonView } from '@ab/schedule';
 import { clockOf, type ClockOptions } from '@ab/time';
-import { missingReports } from '../group-report';
+import { missingReports } from '../reports';
 import type { LessonChange } from './lesson-changes';
 import type { TodayAlert } from './today-alerts';
 

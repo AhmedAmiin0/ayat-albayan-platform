@@ -1,4 +1,4 @@
-import { fillSlots } from '../reports';
+import { fillSlots } from '../v2-text';
 import type { StepLines, StepText, StudentSteps } from './group-report.types';
 
 type Steps = Pick<StudentSteps, 'steps' | 'missing' | 'sentCount' | 'notice'>;

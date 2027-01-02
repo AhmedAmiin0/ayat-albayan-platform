@@ -1,6 +1,6 @@
 import { isClosedLesson } from '@ab/schedule';
 import type { AttendanceTableRow, StudentAttendanceTable } from '@ab/shared';
-import type { ReportLeftRow } from './student-attendance.rows';
+import type { ReportLeftRow } from '@/modules/sales/sales-students/attendance/student-attendance.rows';
 
 const isDue = (row: AttendanceTableRow): boolean => row.report_sent && !isClosedLesson(row.status);
 

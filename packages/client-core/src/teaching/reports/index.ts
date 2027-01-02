@@ -1,3 +1,4 @@
+export * from './group-report';
 export { reportEntryValues } from './entry-values';
 export { reportErrorCode, reportErrorWords, type ReportErrorText } from './errors';
 export { fillSlots, rangeLabel, rangeMeta, rangePages, rangeSummary, type RangeWords } from './v2-text';

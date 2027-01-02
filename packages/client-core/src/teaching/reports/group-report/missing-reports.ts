@@ -1,5 +1,5 @@
 import { isClosedLesson } from '@ab/schedule';
-import { fillSlots } from '../reports';
+import { fillSlots } from '../v2-text';
 import type {
   MissingReportText,
   MissingReportWords,

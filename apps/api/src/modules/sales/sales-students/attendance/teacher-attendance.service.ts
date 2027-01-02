@@ -3,7 +3,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ReportsSettings } from '@/modules/reporting/reports';
 import { attendanceWindow, monthIn, toAttendanceTable } from './student-attendance.mapper';
 import { StudentAttendanceRepo } from './student-attendance.repo';
-import { sentLessonIds, withReportsLeft } from './teacher-reports-left';
+import { sentLessonIds, withReportsLeft } from './teacher-file/teacher-reports-left';
 import { TeacherStudentAccess } from './teacher-file/teacher-student-access';
 
 interface TeacherAttendanceInput {

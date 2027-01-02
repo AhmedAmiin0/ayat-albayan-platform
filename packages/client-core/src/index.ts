@@ -42,7 +42,6 @@ export * from './reporting/report-page';
 export * from './reporting/reports';
 export * from './teaching/reports';
 export * from './teaching/report-draft';
-export * from './teaching/group-report';
 export * from './teaching/booking';
 export * from './core/errors';
 export * from './messaging/channels';
