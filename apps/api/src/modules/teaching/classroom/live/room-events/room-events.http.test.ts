@@ -44,6 +44,12 @@ describe('POST /public/classroom/events (no session)', () => {
     expect(logged.mock.calls.filter(([message]) => message === LINE)).toHaveLength(1);
   });
 
+  it('logs a camera that failed by its reason alone', async () => {
+    const lost = { ...EVENT, event: 'camera_lost', reason: 'NotReadableError' };
+    expect((await post(lost, '10.0.0.2')).statusCode).toBe(204);
+    expect(logged).toHaveBeenCalledWith(`room_event ${JSON.stringify(lost)}`);
+  });
+
   it.each([
     ['free text in the reason', { ...EVENT, reason: 'the mic is broken' }],
     ['an unknown event', { ...EVENT, event: 'mic_on' }],

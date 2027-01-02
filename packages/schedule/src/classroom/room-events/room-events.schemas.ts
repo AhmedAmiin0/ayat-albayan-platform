@@ -1,7 +1,10 @@
 import { z } from 'zod';
 import { joinRoleSchema } from '../room-state';
 
-/** What a room page traces so a failed join can be proven afterwards (R-NFR-07). */
+/**
+ * What a room page traces so a failed join can be proven afterwards (R-NFR-07). A device event's
+ * reason is the browser's error name alone: `_failed` never opened, `_lost` stopped by itself.
+ */
 export const ROOM_EVENT_NAMES = [
   'audio_blocked',
   'audio_unblocked',
@@ -10,6 +13,10 @@ export const ROOM_EVENT_NAMES = [
   'auto_retry',
   'wake_lock_refused',
   'page_hidden',
+  'camera_failed',
+  'microphone_failed',
+  'camera_lost',
+  'microphone_lost',
 ] as const;
 export const roomEventNameSchema = z.enum(ROOM_EVENT_NAMES);
 export type RoomEventName = z.infer<typeof roomEventNameSchema>;

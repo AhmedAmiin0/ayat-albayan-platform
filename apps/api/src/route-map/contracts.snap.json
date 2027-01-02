@@ -96033,7 +96033,11 @@
       "connect_timeout",
       "auto_retry",
       "wake_lock_refused",
-      "page_hidden"
+      "page_hidden",
+      "camera_failed",
+      "microphone_failed",
+      "camera_lost",
+      "microphone_lost"
      ]
     },
     "room": {
