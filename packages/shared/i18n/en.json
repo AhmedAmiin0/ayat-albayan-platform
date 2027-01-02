@@ -2633,15 +2633,64 @@
       "count": "{sent} of {total} sent",
       "sent": "Sent",
       "missing": "Not sent yet",
-      "sentLeft": "The report for {name} was sent. Still to send: {left}.",
-      "allSent": "The reports of all the lesson's students are sent.",
-      "left": "Report left: {names}",
+      "sending": "Sending",
+      "failed": "Could not send",
+      "edited": "Edit not sent",
+      "send": "Send the report for {name}",
+      "resend": "Save the edit for {name}",
+      "pair": "{first} and {second}",
+      "received": "The report for {name} was received.",
+      "receivedUntil": "The report for {name} was received. You can edit it until {when}.",
+      "allSent": "The reports of all the lesson's students were received.",
+      "left": {
+        "one": "Report left: {names}",
+        "two": "Reports left: {names}",
+        "few": "Reports left: {names}",
+        "other": "Reports left: {names}"
+      },
+      "failedLine": {
+        "one": "The report for {names} was not sent. Send it again.",
+        "two": "The reports for {names} were not sent. Send them again.",
+        "few": "These reports were not sent: {names}. Send them again.",
+        "other": "These reports were not sent: {names}. Send them again."
+      },
+      "failedEdit": {
+        "one": "The edit for {names} was not saved. Save it again.",
+        "two": "The edits for {names} were not saved. Save them again.",
+        "few": "These edits were not saved: {names}. Save them again.",
+        "other": "These edits were not saved: {names}. Save them again."
+      },
       "write": "Write the report for {name}",
       "leave": {
-        "title": "A report is not sent yet",
-        "body": "Still to send: the report for {left}.",
-        "stay": "Write it now",
-        "leave": "Later"
+        "title": {
+          "one": "A report is not sent yet",
+          "two": "Two reports are not sent yet",
+          "few": "Some reports are not sent yet",
+          "other": "Some reports are not sent yet"
+        },
+        "body": {
+          "one": "Still to send: the report for {names}.",
+          "two": "Still to send: the reports for {names}.",
+          "few": "Still to send: the reports for {names}.",
+          "other": "Still to send: the reports for {names}."
+        },
+        "stay": {
+          "one": "Write it now",
+          "two": "Write them now",
+          "few": "Write them now",
+          "other": "Write them now"
+        },
+        "leave": "Later",
+        "editTitle": "An edit is not sent",
+        "editBody": {
+          "one": "The edit for {names} is not sent yet.",
+          "two": "The edits for {names} are not sent yet.",
+          "few": "These edits are not sent yet: {names}.",
+          "other": "These edits are not sent yet: {names}."
+        },
+        "editStay": "Back to the edit",
+        "failedStay": "Back to the report",
+        "editLost": "The edit will be lost if you leave now."
       }
     },
     "submitting": "Sending…",

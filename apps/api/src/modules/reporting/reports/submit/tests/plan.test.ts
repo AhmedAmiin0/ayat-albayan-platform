@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { submitColumns } from '@/modules/reporting/reports/report.mapper';
-import { ADMIN, AFTER, FULL_GRADES, LESSON_ID, REPORT_ID, reportRow, STARTS_AT, STUDENT_ID, submittedRow } from '@/modules/reporting/reports/tests/reports.fakes';
+import { ADMIN, AFTER, FULL_GRADES, LESSON_ID, lessonRow, REPORT_ID, reportRow, STARTS_AT, STUDENT_ID, submittedRow } from '@/modules/reporting/reports/tests/reports.fakes';
 import { lessonOutcome, submitPayload, type SubmitPlanInput } from '@/modules/reporting/reports/submit/submit-plan';
+
+const lesson = { ...lessonRow(), id: LESSON_ID, starts_at: STARTS_AT };
 
 function input(over: Partial<SubmitPlanInput> = {}): SubmitPlanInput {
   const attendance = over.attendance ?? 'on_time';
   return {
     report: reportRow(),
-    lesson: { id: LESSON_ID, status: 'scheduled', starts_at: STARTS_AT },
+    lesson,
     current: { attendance: null, chargeable: true },
     columns: submitColumns({ attendance, grades: FULL_GRADES, overall: 'excellent' }),
     attendance,
@@ -63,7 +65,7 @@ describe('lessonOutcome: open lesson → the shared state machine (R-REP-03)', (
   });
 
   it('a confirmed lesson moves too (compare-and-set on confirmed)', () => {
-    const out = lessonOutcome(input({ lesson: { id: LESSON_ID, status: 'confirmed', starts_at: STARTS_AT } }));
+    const out = lessonOutcome(input({ lesson: { ...lesson, status: 'confirmed' } }));
     expect(out.lesson_change?.changes?.[0]).toMatchObject({ from_status: 'confirmed', to_status: 'completed' });
   });
 
@@ -74,7 +76,7 @@ describe('lessonOutcome: open lesson → the shared state machine (R-REP-03)', (
 });
 
 describe('lessonOutcome: lesson already has an outcome → only this student is synced', () => {
-  const done = { id: LESSON_ID, status: 'completed', starts_at: STARTS_AT } as const;
+  const done = { ...lesson, status: 'completed' } as const;
 
   it('attendance marked on the card already matches → nothing to write (journey 2)', () => {
     expect(lessonOutcome(input({ lesson: done, current: { attendance: 'on_time', chargeable: true } }))).toEqual({});

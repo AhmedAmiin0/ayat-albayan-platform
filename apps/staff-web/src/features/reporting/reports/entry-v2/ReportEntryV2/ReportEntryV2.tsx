@@ -1,7 +1,7 @@
 import type { ReportFormEntry, ReportFormResponse } from '@ab/shared';
 import { ATTENDANCES, PROGRAMS } from '@ab/catalog';
 import { useRef } from 'react';
-import { RadioChips, RouteLeaveGuard, t } from '@ab/web-kit';
+import { cn, RadioChips, RouteLeaveGuard, t } from '@ab/web-kit';
 import { useFocusInvalid } from '@/features/reporting/reports/entry/use-focus-invalid';
 import { AbsentCard } from '@/features/reporting/reports/entry-v2/AbsentCard';
 import { AfterLesson } from '@/features/reporting/reports/entry-v2/after/AfterLesson';
@@ -10,6 +10,7 @@ import { IslamicSection } from '@/features/reporting/reports/entry-v2/programs/I
 import { PageMarksCard } from '@/features/reporting/reports/entry-v2/PageMarksCard';
 import { QuranSection } from '@/features/reporting/reports/entry-v2/quran/QuranSection';
 import { useReportEntryV2 } from '@/features/reporting/reports/entry-v2/use-report-entry-v2';
+import { useFormFrame } from '@/features/reporting/reports/send/use-form-frame';
 import { V2Footer } from '@/features/reporting/reports/entry-v2/V2Footer';
 import { V2Header } from '@/features/reporting/reports/entry-v2/V2Header';
 
@@ -26,6 +27,7 @@ export interface ReportEntryV2Props {
 export function ReportEntryV2({ form, entry, tz, opened }: ReportEntryV2Props) {
   const s = useReportEntryV2(entry.report, entry.student.program, opened);
   const { report, values } = s;
+  const frame = useFormFrame();
   const v2 = t.reports.v2;
   const article = useRef<HTMLElement>(null);
   useFocusInvalid(article, s.problem);
@@ -33,7 +35,7 @@ export function ReportEntryV2({ form, entry, tz, opened }: ReportEntryV2Props) {
   const attendance = ATTENDANCES.map((a) => ({ value: a, label: v2.attendance[a] }));
   const programs = PROGRAMS.map((p) => ({ value: p, label: t.enums.program[p] }));
   return (
-    <article ref={article} aria-label={title} className="grid max-w-3xl gap-4">
+    <article ref={article} aria-label={title} className={cn(frame.article, 'max-w-3xl gap-4')}>
       <V2Header lesson={form.lesson} entry={entry} tz={tz} />
       <fieldset disabled={s.mode.locked} className="grid min-w-0 gap-4">
         <RadioChips name={`${report.id}-attendance`} legend={v2.attendanceTitle} options={attendance} value={values.attendance}
@@ -53,7 +55,7 @@ export function ReportEntryV2({ form, entry, tz, opened }: ReportEntryV2Props) {
         )}
       </fieldset>
       <V2Footer s={s} block={form.submit_block} tz={tz} />
-      {s.unsaved && <RouteLeaveGuard when words={v2.leave} />}
+      {s.asksAlone && <RouteLeaveGuard when words={v2.leave} />}
     </article>
   );
 }

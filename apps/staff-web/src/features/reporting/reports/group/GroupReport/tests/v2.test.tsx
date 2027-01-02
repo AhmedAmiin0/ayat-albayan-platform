@@ -28,8 +28,8 @@ describe('the new form (form_version 2) of a lesson with two students', () => {
     serveForm(apiFetch, apiSend, withSibling(form));
     await openPage();
     fireEvent.click(screen.getByRole('radio', { name: t.reports.v2.attendance.absent }));
-    fireEvent.click(screen.getByRole('button', { name: t.reports.v2.send }));
-    expect(await screen.findByText('أُرسل تقرير سهيلة. لم يُرسل بعد تقرير: آية.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: t.reports.group.send.replace('{name}', 'سهيلة') }));
+    expect(await screen.findByText(/^تم استلام تقرير سهيلة.* بقي تقرير آية\.$/)).toBeTruthy();
     expect(screen.getByRole('article').getAttribute('aria-label')).toBe('تقرير آية');
     const posts = apiSend.mock.calls.filter(([method]) => method === 'POST');
     expect(posts.map(([, path]) => path)).toEqual(['/reports/r-1/v2/submit']);

@@ -21,11 +21,13 @@ const g = t.reports.group;
 const shown = () => screen.getByRole('article').getAttribute('aria-label');
 const form = (name: string) => t.reports.entryFor.replace('{name}', name);
 const posts = () => apiSend.mock.calls.filter(([method]) => method === 'POST');
-const sendShown = () => {
+const sendOf = (name: string) =>
+  screen.getByRole('button', { name: g.send.replace('{name}', name) });
+const sendShown = (name: string) => {
   fillShown();
-  fireEvent.click(screen.getByRole('button', { name: t.reports.submit }));
+  fireEvent.click(sendOf(name));
 };
-const dialog = () => screen.queryByRole('dialog', { name: g.leave.title });
+const dialog = () => screen.queryByRole('dialog', { name: g.leave.title.one });
 
 describe('sending the reports of a lesson with two students', () => {
   const scroll = vi.fn();
@@ -40,8 +42,8 @@ describe('sending the reports of a lesson with two students', () => {
   it('first sent: says for whom and who is left; the next form opens with focus, on top', async () => {
     serveForm(apiFetch, apiSend, withSibling(formResponse()));
     await openPage();
-    sendShown();
-    expect(await screen.findByText('أُرسل تقرير سهيلة. لم يُرسل بعد تقرير: آية.')).toBeTruthy();
+    sendShown('سهيلة');
+    expect(await screen.findByText(/^تم استلام تقرير سهيلة.* بقي تقرير آية\.$/)).toBeTruthy();
     expect(shown()).toBe(form('آية'));
     const heading = screen.getByRole('heading', { level: 2, name: form('آية') });
     expect(document.activeElement).toBe(heading);
@@ -52,8 +54,8 @@ describe('sending the reports of a lesson with two students', () => {
   it('last sent: says the reports of all students are sent', async () => {
     serveForm(apiFetch, apiSend, withSibling(formResponse({}, SENT)));
     await openPage();
-    sendShown();
-    expect(await screen.findByText(g.allSent)).toBeTruthy();
+    sendShown('آية');
+    expect(await screen.findByText(new RegExp(g.allSent))).toBeTruthy();
     expect(screen.getByText('أُرسل 2 من 2')).toBeTruthy();
     expect(posts().map(([, path]) => path)).toEqual(['/reports/r-2/submit']);
   });
@@ -63,7 +65,7 @@ describe('sending the reports of a lesson with two students', () => {
     const page = await openPage('s-1');
     await page.leave();
     expect(within(dialog() ?? document.body).getByText(/آية/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: g.leave.stay }));
+    fireEvent.click(screen.getByRole('button', { name: g.leave.stay.one }));
     await waitFor(() => expect(dialog()).toBeNull());
     expect(shown()).toBe(form('آية'));
     const heading = screen.getByRole('heading', { level: 2, name: form('آية') });

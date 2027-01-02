@@ -8,6 +8,8 @@ export interface FilterPill<V extends string> {
   /** Status filters carry their status shape: spread leadStatusStyle[s]. */
   tone?: Tone;
   glyph?: Glyph;
+  /** Chosen, the glyph keeps its tone: it says a state of its own beside the choice. */
+  keepTone?: boolean;
   /** Only a number the API returned (e.g. `total` of that filtered list). Never invent one. */
   count?: number;
   /** The count is also in the pill's spoken name; none while 0. */

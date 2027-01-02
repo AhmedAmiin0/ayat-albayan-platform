@@ -10,8 +10,10 @@ export interface ReportedRow {
 
 export interface ReportedLesson {
   id: string;
-  /** Counted on a seat: the api then says nothing of the lesson itself. */
+  /** Counted on a seat, never on a package. */
   seat: boolean;
+  /** Of a group or of several families: the api then says nothing of the lesson itself. */
+  ownOnly: boolean;
   /** The draft of each child, in the order of `children`. */
   reports: { id: string; child: string }[];
 }

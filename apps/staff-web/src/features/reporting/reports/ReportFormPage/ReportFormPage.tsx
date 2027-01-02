@@ -50,7 +50,7 @@ export function ReportFormPage({ lessonId, role, studentId, openOn }: ReportForm
   return (
     <>
       {head}
-      <LessonReports entries={entries} openOn={openOn}>
+      <LessonReports entries={entries} openOn={openOn} tz={tz}>
         {(entry) => (
           <div key={entry.report.id} className="grid gap-3">
             <ReportEntryForm form={data} entry={entry} role={role} tz={tz} />

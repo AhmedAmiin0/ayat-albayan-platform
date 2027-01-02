@@ -15,7 +15,7 @@ interface DetailsHeadProps {
 /** R-SCH-09/10/11 tags; the teacher's attendance confirmation never changes status (docs/46 C4). */
 export function DetailsHead({ lesson, role }: DetailsHeadProps) {
   const now = useNow();
-  const left = role === 'teacher' ? heldReportChip(lesson) : null;
+  const left = role === 'teacher' ? heldReportChip(now)(lesson) : null;
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6 }}>
       {left ? <StatusChip {...left} /> : <LessonStatusChip status={lesson.status} full />}

@@ -6,6 +6,7 @@ import {
   lessonRow,
   moment,
   ruleRow,
+  siblingRow,
   teacherRow,
 } from '../../../support/teaching/lesson-rows';
 import {
@@ -66,7 +67,8 @@ test.describe('the reports settle a private lesson as before', () => {
       await rolledBack(async (tx) => {
         const teacher = await teacherRow(tx);
         const rule = kind === 'of a rule' ? await ruleRow(tx, { teacher, package: '8' }) : null;
-        const children = [await childRow(tx), await childRow(tx)];
+        const first = await childRow(tx);
+        const children = [first, await siblingRow(tx, first)];
         const lesson = await reportedLesson(tx, { teacher, rule, children });
         await groupBeside(tx, teacher);
         await keepOld(tx, 'submit_report');

@@ -1,12 +1,14 @@
 import { errorMessage } from '@ab/core';
-import type { LessonStatus } from '@ab/catalog';
 import { AUTO_HELD_REASON, AUTO_NO_SHOW_REASON, type LessonEvent } from '@ab/schedule';
 import type { Logger } from '@nestjs/common';
 import { errorCode } from '@/common/http/errors';
+import { type MaybeTold, settledWith } from '@/modules/teaching/lessons/status/told-children';
 import type { Commit, LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 
 /** The two outcomes the job writes. */
 export type AutoTo = 'completed' | 'no_show';
+
+type AutoLesson = { id: string } & MaybeTold;
 
 const AUTO: Record<AutoTo, { event: LessonEvent; reason: string }> = {
   completed: { event: 'complete', reason: AUTO_HELD_REASON },
@@ -16,10 +18,12 @@ const AUTO: Record<AutoTo, { event: LessonEvent; reason: string }> = {
 /**
  * The job's own write (actor null): compare-and-set on the lesson's status (the per-lesson dedup,
  * rule 8), audited status_change with after.reason auto_held | auto_no_show. Attendance and
- * chargeable stay as they are: a report later fills attendance and re-derives the outcome.
+ * chargeable stay as they are: a report later fills attendance and re-derives the outcome. What a
+ * report already sent says of its own child weighs in the status (settledWith).
  */
-function autoCommit(lesson: { id: string; status: LessonStatus }, to: AutoTo): Commit {
-  const { event, reason } = AUTO[to];
+function autoCommit(lesson: AutoLesson, verdict: AutoTo): Commit {
+  const { event, reason } = AUTO[verdict];
+  const to = settledWith(verdict, lesson);
   return {
     change: {
       actor: null,
@@ -44,7 +48,7 @@ interface AutoWrite {
 /** True when this pass wrote it; a lost compare-and-set (changed meanwhile): false, not logged. */
 export async function writeAuto(
   w: AutoWrite,
-  lesson: { id: string; status: LessonStatus },
+  lesson: AutoLesson,
   to: AutoTo,
 ): Promise<boolean> {
   try {

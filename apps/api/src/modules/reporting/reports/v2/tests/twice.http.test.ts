@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { conflict } from '@/common/http/errors';
 import {
   AFTER,
+  FAMILY_ID,
   lessonRow,
   REPORT_ID,
   reportRow,
@@ -27,7 +28,14 @@ const sibling = {
   student_id: SIBLING_ID,
   attendance: 'on_time' as const,
   chargeable: true,
-  student: { id: SIBLING_ID, code: 'AB-0184', name: 'س', tz: 'Asia/Riyadh', program: 'quran' } as const,
+  student: {
+    id: SIBLING_ID,
+    code: 'AB-0184',
+    name: 'س',
+    tz: 'Asia/Riyadh',
+    program: 'quran' as const,
+    guardian_id: FAMILY_ID,
+  },
 };
 
 describe('POST /reports/:id/v2/submit — sent twice, edited', () => {
