@@ -2,7 +2,7 @@ import type { Database } from '@ab/db';
 
 type Fns = Database['public']['Functions'];
 
-/** One row of crm_pipelines_list (migration 20261230000160): a pipeline and one live stage. */
+/** One row of crm_pipelines_list (migration 20270102000160): a pipeline and one live stage. */
 export type PipelineListRow = Fns['crm_pipelines_list']['Returns'][number];
 
 /** A new pipeline (id null) or a new name. */

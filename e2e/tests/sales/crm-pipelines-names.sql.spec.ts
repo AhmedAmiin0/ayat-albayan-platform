@@ -4,7 +4,7 @@ import { USERS } from '../../support/core/users';
 import { dbError } from '../../support/core/db-error';
 import { pipelineOf } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20261230000130): two live
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20270102000130): two live
 // pipelines, or two live stages of one pipeline, never share a name once trimmed and case-folded;
 // an archived one frees its name, and another pipeline may use it. Rolled back; database only.
 
@@ -18,7 +18,7 @@ const constraintOf = async (tx: Tx, run: () => Promise<unknown>) =>
     },
   );
 
-test.describe('live names are unique (20261230000130)', () => {
+test.describe('live names are unique (20270102000130)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

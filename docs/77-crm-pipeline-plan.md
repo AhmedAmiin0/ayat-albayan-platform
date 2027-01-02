@@ -384,7 +384,7 @@ Results and errors:
   no suppressions, zod at every boundary, lookup tables, kits and tokens only, server time only.
 - Switch off: every new route answers 404, nothing new is shown, no existing route, query or screen
   changes. `PATCH /leads/:id/status` keeps its behaviour and its key, `leads.write`.
-- Expand only. Migrations `20261230000100`–`199`, or the first free day after phase 3's real range;
+- Expand only. Migrations `20270102000100`–`199`, or the first free day after phase 3's real range;
   each with `lock_timeout`, a MANUAL ROLLBACK header and safe to run twice.
 - Mobile is JS only (OTA). The family app is untouched.
 - **Green on a draft PR** means the PR's own run (lint, types, unit and text tests, guards, folder
@@ -418,7 +418,7 @@ Results and errors:
 
 ### Task 2: DB (expand only)
 
-**Files:** `mig/20261230000100_pipeline_cards.sql` (`crm_pipeline_on`, `crm_pipeline_cards`,
+**Files:** `mig/20270102000100_pipeline_cards.sql` (`crm_pipeline_on`, `crm_pipeline_cards`,
 `crm_pipeline_trials`), `…110_lead_status_event.sql` (`crm_pipeline_send`, the trigger
 `leads_pipeline_event` shaped as `crm_contacts_record_follow`), `…120_lead_move.sql`
 (`crm_lead_move`, a leaf: one plain compare-and-set update of `status` only, no `for update`, no
@@ -552,7 +552,7 @@ arguments. The kit `FilterPills` gains an opt-in prop that keeps the picked pill
 
 ### Task 8: DB and setting (built)
 
-**Files:** `mig/20261230000130_pipeline_tables.sql` (`pipelines`, `pipeline_stages`, `deals`: RLS on,
+**Files:** `mig/20270102000130_pipeline_tables.sql` (`pipelines`, `pipeline_stages`, `deals`: RLS on,
 no policy, `revoke all` from `anon` and `authenticated`; the stage belongs to the deal's pipeline
 by a composite key; `contact_id` `on delete set null`; no length check on names),
 `…140_deal_cards.sql` (`crm_pipeline_viewer`, `crm_deal_cards`, `crm_deals_of_conversation`,

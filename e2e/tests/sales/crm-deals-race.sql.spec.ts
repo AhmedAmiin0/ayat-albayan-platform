@@ -8,7 +8,7 @@ import { contactIdOf, lead } from '../../support/messaging/crm-contacts/rows';
 import { dropDeals, race } from '../../support/sales/crm-pipeline/deal-race';
 import { contactOfDeal, createDeal, pipelineOf } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20261230000150, 170): a deal
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20270102000150, 170): a deal
 // created during a merge either waits for it and then finds the merged contact gone (404), or
 // holds the contact first, and the merge waits and then moves the new deal too. Two real
 // sessions; committed rows are deleted.
@@ -43,7 +43,7 @@ async function onPair(run: (sql: Sql, w: World) => Promise<void>): Promise<void>
   });
 }
 
-test.describe('a deal created during a merge (20261230000170)', () => {
+test.describe('a deal created during a merge (20270102000170)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

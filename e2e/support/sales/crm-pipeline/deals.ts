@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { Tx } from '../../core/rls';
 
 // SQL helpers for the deal specs (docs/77-crm-pipeline-plan Part B, migrations
-// 20261230000130-170), called with the service role's rights (the spec's owner connection).
+// 20270102000130-170), called with the service role's rights (the spec's owner connection).
 
 interface Pipeline {
   id: string;

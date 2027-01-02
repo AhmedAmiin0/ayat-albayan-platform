@@ -7,7 +7,7 @@ import type { RouteOwner as PipelineBase } from '@ab/catalog';
 
 type Fns = Database['public']['Functions'];
 
-/** One row of crm_pipeline_cards (migration 20261230000100). */
+/** One row of crm_pipeline_cards (migration 20270102000100). */
 export type PipelineCardRow = Fns['crm_pipeline_cards']['Returns'][number];
 /** One trial-shaped lesson of a lead's family (crm_pipeline_trials). */
 export type PipelineTrialRow = Fns['crm_pipeline_trials']['Returns'][number];

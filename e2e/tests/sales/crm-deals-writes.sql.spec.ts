@@ -11,7 +11,7 @@ import {
   pipelineOf,
 } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20261230000150): a deal moves
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20270102000150): a deal moves
 // freely within its pipeline by compare-and-set, with one audit row and one deal.stage_changed;
 // already there is no write; a stale `from` answers the current stage; another pipeline's stage
 // is refused; a failing broadcast keeps the outbox row; a deal never touches the lead.
@@ -32,7 +32,7 @@ async function world(tx: Tx) {
 const stageEvents = (tx: Tx, deal: string) =>
   eventsOf(tx, { kind: 'deal.stage_changed', payload: { deal_id: deal } });
 
-test.describe('crm deal writes (20261230000150)', () => {
+test.describe('crm deal writes (20270102000150)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

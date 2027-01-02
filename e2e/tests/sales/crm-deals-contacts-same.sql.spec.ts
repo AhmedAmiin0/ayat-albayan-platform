@@ -6,7 +6,7 @@ import { contactIdOf, guardian, lead, newTag } from '../../support/messaging/crm
 import { developBody, stateAfter } from '../../support/sales/crm-pipeline/contact-state';
 import { contactOfDeal, pipelineOf, rawDeal } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20261230000170): the merge and
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20270102000170): the merge and
 // the absorb replaced there still do all their develop bodies did. Each runs on one world twice,
 // once with the develop body installed and once with the new one, and every row outside deals
 // that holds the contacts, the merge rows and the transaction's events must match. Rolled back.
@@ -21,7 +21,7 @@ async function dealOn(tx: Tx, contact: string): Promise<string> {
   return rawDeal(tx, { pipeline: p.id, stage: p.stages[0] ?? '', contact });
 }
 
-test.describe('the merge and the absorb do all they did (20261230000170)', () => {
+test.describe('the merge and the absorb do all they did (20270102000170)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

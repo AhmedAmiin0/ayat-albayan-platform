@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
-const { sql } = migration('20261230000120_lead_move.sql');
+const { sql } = migration('20270102000120_lead_move.sql');
 const move = functionBody(sql, 'crm_lead_move').replace(/\s+/g, ' ');
 
-describe('migration 20261230000120 (crm_lead_move)', () => {
+describe('migration 20270102000120 (crm_lead_move)', () => {
   it('refuses converted and a move to the same stage', () => {
     expect(move).toContain("if p_to = 'converted' or p_from = 'converted' then raise exception");
     expect(move).toContain('p_from = p_to then raise exception');

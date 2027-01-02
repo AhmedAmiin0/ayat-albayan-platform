@@ -10,7 +10,7 @@ import type {
   StageSaveAsk,
 } from './pipelines.types';
 
-/** A live name taken (migration 20261230000130's partial unique indexes) is 409 name_taken. */
+/** A live name taken (migration 20270102000130's partial unique indexes) is 409 name_taken. */
 const NAME_TAKEN: PgErrorMap = {
   constraints: {
     pipelines_live_name_key: () => conflict('name_taken'),
@@ -19,7 +19,7 @@ const NAME_TAKEN: PgErrorMap = {
 };
 
 /**
- * The pipeline and stage RPCs (migration 20261230000160), service role only. A save or a shift
+ * The pipeline and stage RPCs (migration 20270102000160), service role only. A save or a shift
  * answers the row id, null when refused or gone; an archive answers its text outcome.
  */
 @Injectable()

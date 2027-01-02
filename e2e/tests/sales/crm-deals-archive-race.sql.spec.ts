@@ -7,7 +7,7 @@ import { contactIdOf, lead } from '../../support/messaging/crm-contacts/rows';
 import { dropDeals, race } from '../../support/sales/crm-pipeline/deal-race';
 import { createDeal, moveDeal, pipelineOf, rawDeal } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20261230000150, 160): a deal
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20270102000150, 160): a deal
 // write locks its pipeline, then its stage, for share; an archive locks them for update. So an
 // archive either waits for the write and then finds the deal, or the write waits and is refused:
 // never a live deal in an archived pipeline or stage. Two real sessions; committed rows deleted.

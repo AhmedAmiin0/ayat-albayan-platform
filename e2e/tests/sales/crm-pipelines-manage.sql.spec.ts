@@ -4,7 +4,7 @@ import { USERS } from '../../support/core/users';
 import { staffUser } from '../../support/messaging/crm';
 import { pipelineOf, rawDeal } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20261230000160): managing
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20270102000160): managing
 // pipelines needs pipeline.manage; a stage or pipeline with open deals is not archived; the last
 // usable pipeline is not archived while custom is the source; up and down swap neighbours; the
 // list hides open deal counts from a viewer who cannot manage. Rolled back; database only.
@@ -26,7 +26,7 @@ const archive = async (tx: Tx, input: Archive) => {
 const onlyOurs = (tx: Tx) => tx`update public.pipelines set archived_at = now()
   where archived_at is null`;
 
-test.describe('crm pipelines management (20261230000160)', () => {
+test.describe('crm pipelines management (20270102000160)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

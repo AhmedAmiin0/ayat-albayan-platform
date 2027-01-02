@@ -3,7 +3,7 @@ import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
 const ensure = migration('20261229000120_contact_ensure.sql');
 const merged = migration('20261229000165_contact_merge.sql');
-const deals = migration('20261230000170_contact_deals.sql');
+const deals = migration('20270102000170_contact_deals.sql');
 
 const lines = (body: string): string[] =>
   body
@@ -15,7 +15,7 @@ const flat = (body: string): string => body.replace(/\s+/g, ' ');
 const merge = functionBody(deals.sql, 'crm_contacts_merge');
 const absorb = functionBody(deals.sql, 'crm_contact_absorb');
 
-describe('migration 20261230000170: deals follow an emptied contact', () => {
+describe('migration 20270102000170: deals follow an emptied contact', () => {
   it('keeps every line of the phase 3 crm_contacts_merge', () => {
     const now = lines(merge);
     for (const line of lines(functionBody(merged.sql, 'crm_contacts_merge')))

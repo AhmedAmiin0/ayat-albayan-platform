@@ -2,7 +2,7 @@ import type { Sql } from 'postgres';
 import type { Tx } from '../../core/rls';
 import { gate, secondSession, dropChat } from '../../messaging/crm-contacts/race';
 
-// Two real sessions for the deal race specs (migration 20261230000150 and 170): committed rows,
+// Two real sessions for the deal race specs (migration 20270102000150 and 170): committed rows,
 // removed by dropDeals.
 
 type Write = (tx: Tx) => Promise<unknown>;

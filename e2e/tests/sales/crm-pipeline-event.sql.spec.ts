@@ -3,7 +3,7 @@ import { rolledBack, type Tx } from '../../support/core/rls';
 import { lead } from '../../support/messaging/crm-contacts/rows';
 import { pipelineOn } from '../../support/sales/crm-pipeline/rows';
 
-// docs/77-crm-pipeline-plan «Events» (migration 20261230000110): lead.status_changed from one
+// docs/77-crm-pipeline-plan «Events» (migration 20270102000110): lead.status_changed from one
 // trigger, only while crm_pipeline_enabled is on; from null on insert; at most one event per real
 // change; a failing broadcast keeps the outbox row; a failing outbox or switch reader stops neither
 // the lead write nor an inbound message. CI's stack has no Realtime, so crm_pipeline_send is
@@ -34,7 +34,7 @@ async function expectSavedWithoutEvent(tx: Tx) {
   expect(await eventsOf(tx, id)).toEqual([]);
 }
 
-test.describe('lead.status_changed (20261230000110)', () => {
+test.describe('lead.status_changed (20270102000110)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

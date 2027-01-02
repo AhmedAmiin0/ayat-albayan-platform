@@ -3,7 +3,7 @@ import { rolledBack, userId, type Tx } from '../../support/core/rls';
 import { USERS } from '../../support/core/users';
 import { pipelineOf } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20261230000160, R-NFR-03): a
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20270102000160, R-NFR-03): a
 // rename keeps the old name beside the new one in the audit log, and a change of order is logged
 // with the order before and after. Rolled back; database only.
 
@@ -21,7 +21,7 @@ const shift = (tx: Tx, input: { fn: string; viewer: string; id: string; step: nu
   tx`select ${tx(`public.${input.fn}`)}(${input.viewer}::uuid, ${input.id}::uuid,
     ${input.step}::int)`;
 
-test.describe('the audit of pipelines and stages (20261230000160)', () => {
+test.describe('the audit of pipelines and stages (20270102000160)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

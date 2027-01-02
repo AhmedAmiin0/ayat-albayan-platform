@@ -13,7 +13,7 @@ import {
   rawDeal,
 } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20261230000130-140): a deal
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20270102000130-140): a deal
 // needs pipeline.read and contacts.read on an admin or sales base role, and a contact the viewer
 // may see, whatever crm_contacts_enabled says; a deal with no contact is the admin's only; a
 // teacher or an assistant role sees nothing; no token reads the tables. Rolled back.
@@ -40,7 +40,7 @@ const contactsSwitch = (tx: Tx, on: boolean) =>
     : tx`insert into public.settings (key, value) values ('crm_contacts_enabled', 'false')
         on conflict (key) do update set value = excluded.value`;
 
-test.describe('crm deals: who sees what (20261230000140)', () => {
+test.describe('crm deals: who sees what (20270102000140)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

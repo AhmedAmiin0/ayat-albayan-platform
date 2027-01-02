@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
-const tables = migration('20261230000130_pipeline_tables.sql');
-const cards = migration('20261230000140_deal_cards.sql');
-const writes = migration('20261230000150_deal_writes.sql');
-const manage = migration('20261230000160_pipeline_manage.sql');
+const tables = migration('20270102000130_pipeline_tables.sql');
+const cards = migration('20270102000140_deal_cards.sql');
+const writes = migration('20270102000150_deal_writes.sql');
+const manage = migration('20270102000160_pipeline_manage.sql');
 const flat = (body: string): string => body.replace(/\s+/g, ' ');
 
-describe('migration 20261230000130: the three tables', () => {
+describe('migration 20270102000130: the three tables', () => {
   it('has RLS on, no policy, and nothing for anon or authenticated', () => {
     for (const t of ['pipelines', 'pipeline_stages', 'deals']) {
       expect(tables.flat).toContain(`alter table public.${t} enable row level security;`);
@@ -34,7 +34,7 @@ describe('migration 20261230000130: the three tables', () => {
   });
 });
 
-describe('migrations 20261230000140 and 150: who sees and moves a deal', () => {
+describe('migrations 20270102000140 and 150: who sees and moves a deal', () => {
   const viewer = flat(functionBody(cards.sql, 'crm_pipeline_viewer'));
 
   it('asks for an admin or sales base role and the key, contacts.read for deals', () => {
@@ -82,7 +82,7 @@ describe('migrations 20261230000140 and 150: who sees and moves a deal', () => {
   });
 });
 
-describe('migration 20261230000160: managing pipelines', () => {
+describe('migration 20270102000160: managing pipelines', () => {
   it('serialises every change under one lock', () => {
     for (const fn of ['crm_pipeline_save', 'crm_pipeline_archive', 'crm_stage_save',
       'crm_stage_archive', 'crm_pipeline_shift', 'crm_stage_shift']) {

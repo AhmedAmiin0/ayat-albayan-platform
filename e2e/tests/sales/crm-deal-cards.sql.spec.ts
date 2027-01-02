@@ -6,7 +6,7 @@ import { contactIdOf, lead } from '../../support/messaging/crm-contacts/rows';
 import { code } from '../../support/sales/assistant';
 import { adminWith, dealCards, pipelineOf, rawDeal } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20261230000140): a stage page
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20270102000140): a stage page
 // answers that stage only; half a page mark is refused (22023), never an empty page; a title
 // that is a number is hidden from a viewer without inbox.read, on the board and in the contact
 // panel, as a name is. Rolled back; database only.
@@ -44,7 +44,7 @@ async function titlesOf(tx: Tx, input: { viewer: string; contact: string }) {
   return rows.map((r) => r.title);
 }
 
-test.describe('crm deal cards (20261230000140)', () => {
+test.describe('crm deal cards (20270102000140)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

@@ -11,7 +11,7 @@ const taken = (index: string) => ({
 });
 const NAME_TAKEN = { status: 409, body: { code: 'name_taken', message: 'name_taken' } };
 
-describe('PipelinesRepo: a live name already taken (migration 20261230000130)', () => {
+describe('PipelinesRepo: a live name already taken (migration 20270102000130)', () => {
   it('a pipeline name is 409 name_taken, on create and on rename', async () => {
     for (const id of [null, ID]) {
       const { db } = fakeDb({

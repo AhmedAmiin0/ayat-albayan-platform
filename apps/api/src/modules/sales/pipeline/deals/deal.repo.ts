@@ -17,7 +17,7 @@ const first = (found: DealOutcomeRow[]): DealOutcomeRow =>
   found[0] ?? { outcome: 'not_found', deal_id: null, stage_id: null };
 
 /**
- * The deal RPCs (migrations 20261230000140-150), service role only. Visibility is SQL's: every
+ * The deal RPCs (migrations 20270102000140-150), service role only. Visibility is SQL's: every
  * call passes the viewer, and nothing here selects the deal tables directly.
  */
 @Injectable()

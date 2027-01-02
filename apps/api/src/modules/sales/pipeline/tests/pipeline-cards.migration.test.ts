@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
-const { sql } = migration('20261230000100_pipeline_cards.sql');
+const { sql } = migration('20270102000100_pipeline_cards.sql');
 const flat = (name: string): string => functionBody(sql, name).replace(/\s+/g, ' ');
 const cards = flat('crm_pipeline_cards');
 const trials = flat('crm_pipeline_trials');
 
-describe('migration 20261230000100 (the board read)', () => {
+describe('migration 20270102000100 (the board read)', () => {
   it('reads the switch once, false unless it is the boolean true', () => {
     const on = flat('crm_pipeline_on');
     expect(on).toContain("s.key = 'crm_pipeline_enabled'");

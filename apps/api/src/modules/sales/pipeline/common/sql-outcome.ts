@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { httpError } from '@/common/http/errors';
 
-/** The text outcomes of the deal and pipeline RPCs (migrations 20261230000150 and 160). */
+/** The text outcomes of the deal and pipeline RPCs (migrations 20270102000150 and 160). */
 const SQL_OUTCOMES = [
   'created',
   'moved',

@@ -9,7 +9,7 @@
 --   * deals: a title, a stage and a contact. No money, no won or lost, no owner of its own (the
 --     card shows the contact's chat owner). The stage belongs to the deal's pipeline (composite
 --     key). contact_id is set null if the contact row ever goes: a merge moves the deals first
---     (crm_contacts_merge, migration 20261230000170), so it is only a safety net.
+--     (crm_contacts_merge, migration 20270102000170), so it is only a safety net.
 -- RLS on, no policy, nothing for anon or authenticated, as domain_events: every read and write
 -- goes through a service-role RPC (migrations 140-160) behind the Nest guard. Idempotent.
 --

@@ -5,7 +5,7 @@ import { code } from '../../support/sales/assistant';
 import { lead } from '../../support/messaging/crm-contacts/rows';
 import { statusOf } from '../../support/sales/crm-pipeline/rows';
 
-// docs/77-crm-pipeline-plan «Races» (migration 20261230000120): crm_lead_move moves the status
+// docs/77-crm-pipeline-plan «Races» (migration 20270102000120): crm_lead_move moves the status
 // only while it is still `from` and writes the audit row in the same transaction; null when the
 // row moved meanwhile; «converted» either way and a same-stage move are refused; a failing audit
 // insert leaves the status as it was. Rolled back; database only.
@@ -24,7 +24,7 @@ async function auditsOf(tx: Tx, lead: string) {
     where entity = 'leads' and entity_id = ${lead} and action = 'status_change'`;
 }
 
-test.describe('crm_lead_move (20261230000120)', () => {
+test.describe('crm_lead_move (20270102000120)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

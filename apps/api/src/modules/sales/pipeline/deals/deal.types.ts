@@ -3,7 +3,7 @@ import type { OwnerMode } from '@/modules/sales/pipeline/board';
 
 type Fns = Database['public']['Functions'];
 
-/** One row of crm_deal_cards (migration 20261230000140). */
+/** One row of crm_deal_cards (migration 20270102000140). */
 export type DealCardRow = Fns['crm_deal_cards']['Returns'][number];
 /** One row of crm_deals_of_conversation: the contact panel's deals. */
 export type DealOfChatRow = Fns['crm_deals_of_conversation']['Returns'][number];

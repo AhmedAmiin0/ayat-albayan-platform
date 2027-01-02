@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 import type { Tx } from '../../core/rls';
 
 // The develop bodies of crm_contacts_merge and crm_contact_absorb, and the rows they leave, for the
-// spec that runs both bodies on one world (migration 20261230000170 adds only the deals part).
+// spec that runs both bodies on one world (migration 20270102000170 adds only the deals part).
 
 const MIGRATIONS = '../../../../packages/db/supabase/migrations/';
 

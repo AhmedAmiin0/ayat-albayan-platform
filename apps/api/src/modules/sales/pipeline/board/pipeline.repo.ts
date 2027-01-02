@@ -7,7 +7,7 @@ import type { PipelineCardRow, PipelineCardsAsk, PipelineTrialRow } from './boar
 const STAFF_ROLES = ['admin', 'sales'] as const;
 const PEOPLE_MAX = 200;
 
-/** The pipeline's reads and its one write (migrations 20261230000100-120), service role only. */
+/** The pipeline's reads and its one write (migrations 20270102000100-120), service role only. */
 @Injectable()
 export class PipelineRepo {
   constructor(@Inject(DB) private readonly db: Db) {}

@@ -6,7 +6,7 @@ import { merge, twoLeads } from '../../support/messaging/crm-contacts/merge';
 import { message } from '../../support/messaging/crm-inbox/rows';
 import { contactOfDeal, pipelineOf, rawDeal } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20261230000170): whenever a
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migration 20270102000170): whenever a
 // contact is emptied, its deals move to the receiving contact in the same transaction: a merge
 // (whose snapshot lists them) and a lead whose number becomes a family's. A removed contact sets
 // the deal's contact to null and never stops an inbound message. Rolled back; database only.
@@ -19,7 +19,7 @@ async function stageOf(tx: Tx): Promise<{ pipeline: string; stage: string }> {
   return { pipeline: p.id, stage: p.stages[0] ?? '' };
 }
 
-test.describe('crm deals follow their contact (20261230000170)', () => {
+test.describe('crm deals follow their contact (20270102000170)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

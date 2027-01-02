@@ -4,7 +4,7 @@ import { USERS } from '../../support/core/users';
 import { guardian, lead } from '../../support/messaging/crm-contacts/rows';
 import { child, lessonAt, teacherId } from '../../support/sales/crm-pipeline/rows';
 
-// docs/77-crm-pipeline-plan «Finding the trial» (migration 20261230000100): lead → its guardian,
+// docs/77-crm-pipeline-plan «Finding the trial» (migration 20270102000100): lead → its guardian,
 // else guardian_phones by the lead's phone → students → trial-shaped lessons only; a lead in
 // «converted» is skipped; a viewer without pipeline.read gets nothing. Rolled back; database only.
 
@@ -16,7 +16,7 @@ async function trialsOf(tx: Tx, input: { viewer: string; leads: string[] }) {
     from public.crm_pipeline_trials(${input.viewer}::uuid, ${input.leads}::uuid[])`;
 }
 
-test.describe('crm pipeline trials (20261230000100)', () => {
+test.describe('crm pipeline trials (20270102000100)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

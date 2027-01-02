@@ -7,7 +7,7 @@ import { contactIdOf, guardian, lead } from '../../support/messaging/crm-contact
 import { dropDeals, race } from '../../support/sales/crm-pipeline/deal-race';
 import { contactOfDeal, createDeal, pipelineOf } from '../../support/sales/crm-pipeline/deals';
 
-// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20261230000150, 170): a deal
+// docs/77-crm-pipeline-plan «Custom pipelines and deals» (migrations 20270102000150, 170): a deal
 // created while a lead's number becomes a family's either holds the lead's contact first, and the
 // absorb waits and then moves the new deal to the family, or waits for the absorb and finds the
 // contact emptied (404). Two real sessions; committed rows are deleted.
@@ -47,7 +47,7 @@ const secondNumber = (w: World) => (tx: Tx) =>
   tx`insert into public.guardian_phones (phone_e164, guardian_id)
     values (${LEAD_PHONE}, ${w.guardian})`;
 
-test.describe('a deal created during an absorb (20261230000170)', () => {
+test.describe('a deal created during an absorb (20270102000170)', () => {
   test.beforeEach(() =>
     test.skip(test.info().project.name !== 'desktop', 'database only: one run'),
   );

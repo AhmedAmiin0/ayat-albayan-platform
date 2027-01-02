@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
-const { sql, flat } = migration('20261230000110_lead_status_event.sql');
+const { sql, flat } = migration('20270102000110_lead_status_event.sql');
 const event = functionBody(sql, 'crm_pipeline_lead_event');
 const send = functionBody(sql, 'crm_pipeline_send');
 
-describe('migration 20261230000110 (lead.status_changed)', () => {
+describe('migration 20270102000110 (lead.status_changed)', () => {
   it('fires on insert and on an update of status, the no-change test inside the function', () => {
     expect(flat).toContain(
       'create trigger leads_pipeline_event after insert or update of status on public.leads ' +

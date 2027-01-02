@@ -1,20 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
-const cards = migration('20261230000140_deal_cards.sql');
-const writes = migration('20261230000150_deal_writes.sql');
-const manage = migration('20261230000160_pipeline_manage.sql');
+const cards = migration('20270102000140_deal_cards.sql');
+const writes = migration('20270102000150_deal_writes.sql');
+const manage = migration('20270102000160_pipeline_manage.sql');
 const flat = (sql: string, fn: string): string => functionBody(sql, fn).replace(/\s+/g, ' ');
 
 const WRITES = {
-  '20261230000150_deal_writes.sql': [
+  '20270102000150_deal_writes.sql': [
     'crm_deal_event',
     'crm_deal_stage_lock',
     'crm_deal_create',
     'crm_deal_move',
     'crm_deal_update',
   ],
-  '20261230000160_pipeline_manage.sql': [
+  '20270102000160_pipeline_manage.sql': [
     'crm_pipeline_save',
     'crm_stage_save',
     'crm_pipeline_shift',
@@ -24,7 +24,7 @@ const WRITES = {
   ],
 } as const;
 
-describe('migration 20261230000140: the deal board read', () => {
+describe('migration 20270102000140: the deal board read', () => {
   const body = flat(cards.sql, 'crm_deal_cards');
 
   it('reads only the asked stage in the base query of a stage page', () => {
@@ -58,7 +58,7 @@ describe('migration 20261230000140: the deal board read', () => {
   });
 });
 
-describe('migrations 20261230000150 and 160: locks', () => {
+describe('migrations 20270102000150 and 160: locks', () => {
   it('locks the live pipeline, then the live stage, for every deal write', () => {
     const lock = flat(writes.sql, 'crm_deal_stage_lock');
     const pipeline = lock.indexOf('from public.pipelines p where p.id = p_pipeline');
