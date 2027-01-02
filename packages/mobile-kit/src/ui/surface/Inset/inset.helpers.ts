@@ -22,6 +22,9 @@ export function cellStyle(
     borderRightWidth: edge,
     borderTopWidth: onlyAt(first, edge),
     borderBottomWidth: onlyAt(last, edge),
+    // The separator covers the first row's last pixel, which makes up for its top edge: FlashList
+    // needs equally tall rows, or its guessed heights leave one-pixel gaps between them.
+    marginBottom: onlyAt(first && !last, -edge),
     borderTopLeftRadius: top,
     borderTopRightRadius: top,
     borderBottomLeftRadius: bottom,

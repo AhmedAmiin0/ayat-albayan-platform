@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react-native';
+import { StyleSheet } from 'react-native';
 import { ListRow } from '../../layout/ListRow';
 import { InsetCell, InsetGroup, InsetSeparator, useInset } from '.';
 import { AppText } from '../../primitives/AppText';
@@ -51,6 +52,37 @@ test('a virtualised cell: the first rounds the top, the last the bottom, rows kn
   expect(top).toHaveStyle({ borderTopLeftRadius: 20, borderBottomLeftRadius: 0 });
   expect(bottom).toHaveStyle({ borderTopLeftRadius: 0, borderBottomRightRadius: 20 });
   expect(screen.getByText('inset')).toBeTruthy();
+});
+
+interface Edges {
+  borderTopWidth: number;
+  borderBottomWidth: number;
+  marginBottom: number;
+}
+
+// FlashList takes a row that is one pixel off its guess as the guess: were the first row taller by
+// its top edge, every other row would stand a pixel too low and the page would show between them.
+test('every row of a card is equally tall: the first row’s top edge adds no height', async () => {
+  const places = [
+    { first: true, last: false },
+    { first: false, last: false },
+    { first: false, last: true },
+  ];
+  await render(
+    <>
+      {places.map((place, i) => (
+        <InsetCell key={i} place={place}>
+          <AppText>row</AppText>
+        </InsetCell>
+      ))}
+    </>,
+  );
+  const added = screen.getAllByTestId('inset-cell').map((cell, i) => {
+    const { borderTopWidth, borderBottomWidth, marginBottom } = cell.props.style as Edges;
+    const separator = places[i]?.last ? 0 : StyleSheet.hairlineWidth;
+    return borderTopWidth + borderBottomWidth + marginBottom + separator;
+  });
+  expect(added).toEqual(places.map(() => StyleSheet.hairlineWidth));
 });
 
 test('a separator keeps the side edges and draws the inset rule', async () => {
