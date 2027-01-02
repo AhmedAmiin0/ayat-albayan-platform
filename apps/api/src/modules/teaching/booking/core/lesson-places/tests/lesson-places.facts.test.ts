@@ -78,9 +78,20 @@ describe('PlaceFactsRepo.booked', () => {
 });
 
 describe('PlaceFactsRepo.withFiles', () => {
-  it('only files the families see', async () => {
-    const t = fakeDb({ lesson_files: [{ data: [{ lesson_id: 'l1' }] }] });
-    expect(await new PlaceFactsRepo(t.db).withFiles(['l1', 'l2'])).toEqual(['l1']);
+  const ask = ['l1', 'l2'];
+  it('files the families see, and links or files shared to the lesson', async () => {
+    const t = fakeDb({
+      lesson_files: [{ data: [{ lesson_id: 'l1' }] }],
+      lesson_resources: [{ data: [{ lesson_id: 'l2' }, { lesson_id: 'l1' }] }],
+    });
+    expect((await new PlaceFactsRepo(t.db).withFiles(ask)).sort()).toEqual(ask);
     expect(t.argsOf('lesson_files', 'eq')).toEqual(['visible_to_family', true]);
+    expect(t.argsOf('lesson_resources', 'in')).toEqual(['lesson_id', ask]);
+  });
+
+  it('never a shared one that was deleted', async () => {
+    const t = fakeDb({ lesson_files: [{ data: [] }], lesson_resources: [{ data: [] }] });
+    expect(await new PlaceFactsRepo(t.db).withFiles(ask)).toEqual([]);
+    expect(t.argsOf('lesson_resources', 'is')).toEqual(['deleted_at', null]);
   });
 });

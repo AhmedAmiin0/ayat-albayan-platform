@@ -1,8 +1,9 @@
+import { courseKeys } from '@ab/client-core';
 import type { LessonView, PlacePreview } from '@ab/schedule';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { ApiError, t } from '@ab/mobile-kit';
 import { mockCall } from '@ab/testing/mock-call';
-import { renderWithQuery } from '@/test/query';
+import { createTestQueryClient, renderWithQuery } from '@/test/query';
 import { jana, lesson, yusuf } from '@/today/testing/fixtures';
 import { StudentPlaceActions } from '@/teaching/places/StudentPlaceActions';
 
@@ -35,13 +36,13 @@ const TWO = lesson({ id: 'l1', students: [yusuf, jana] });
 const button = (name: string) => screen.getByRole('button', { name });
 const radio = (name: string) => screen.getByRole('radio', { name });
 
-async function open(shown: LessonView, preview = PREVIEW) {
+async function open(shown: LessonView, preview = PREVIEW, client = createTestQueryClient()) {
   mockApi.onRead(async ({ path }) =>
     path.includes('/student-places')
       ? preview
       : { items: [LAYAN], total: 1, page: 1, pageSize: 25 },
   );
-  await renderWithQuery(<StudentPlaceActions lesson={shown} />);
+  await renderWithQuery(<StudentPlaceActions lesson={shown} />, client);
 }
 
 async function pickLayan() {
@@ -116,4 +117,17 @@ test('only with the right to book, before the start, and never the last student 
   mockHeld.list = [];
   await open(TWO);
   expect(screen.queryAllByRole('button', { name: words.remove })).toHaveLength(0);
+});
+
+test('the lesson opened from a student’s file and the course card are read again', async () => {
+  const client = createTestQueryClient();
+  const opened = courseKeys.cardLesson('l1');
+  const card = courseKeys.card('s9', 'admin');
+  for (const key of [opened, card]) client.setQueryData(key, {});
+  await open(ONE, PREVIEW, client);
+  await pickLayan();
+  mockApi.onWrite(async () => ({ lessons: 1, family_told: true }));
+  await fireEvent.press(button(words.addSubmit));
+  await screen.findByText(words.added);
+  for (const key of [opened, card]) expect(client.getQueryState(key)?.isInvalidated).toBe(true);
 });

@@ -49,3 +49,11 @@ it('a course another student shares: says who to take off first, and blocks the 
   const confirm = screen.getByRole<HTMLButtonElement>('button', { name: words.confirm });
   await waitFor(() => expect(confirm.disabled).toBe(true));
 });
+
+it('a shared course whose student has no name still says why the confirm is blocked', async () => {
+  const tie = { student: '', startsAt: null };
+  mockApi.onRead(() => Promise.reject(new ApiError(409, { code: 'course_unattributed', ...tie })));
+  renderWithClient(<CoursePauseSheet studentId="s-1" onClose={vi.fn()} onDone={vi.fn()} />);
+  const line = (await screen.findByRole('alert')).textContent;
+  expect(line).toBe(words.errors.course_unattributed);
+});

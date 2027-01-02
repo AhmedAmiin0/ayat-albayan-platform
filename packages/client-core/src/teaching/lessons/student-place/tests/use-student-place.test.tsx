@@ -2,6 +2,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../../../core/http';
+import { courseActionsKey, courseKeys } from '../../../booking';
 import { ADDED, FIRST, LESSON, PREVIEW, setup } from './place-harness';
 
 describe('useStudentPlace', () => {
@@ -34,7 +35,8 @@ describe('useStudentPlace', () => {
         seen: { lessons: 4, studentIds: [FIRST] },
       },
     });
-    expect(invalidate).toHaveBeenCalledWith({ queryKey: ['lessons'] });
+    const stale = [['lessons'], courseKeys.cardLesson(LESSON), courseActionsKey(ADDED.id)];
+    for (const queryKey of stale) expect(invalidate).toHaveBeenCalledWith({ queryKey });
   });
 
   it('a lesson without a running weekly rule offers this lesson only', async () => {

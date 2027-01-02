@@ -31,7 +31,7 @@ const ERROR_TEXT: Record<string, string | undefined> = {
   invalid_transition: t.lessons.invalidTransition,
   not_auto_held: t.lessons.error.not_auto_held,
   earning_paid: t.lessons.error.earning_paid,
-  course_unattributed: t.lessons.error.course_unattributed,
+  course_unattributed: t.booking.error.course_unattributed,
 };
 
 /** What a landed change says, by kind (a cancel by its scope). */

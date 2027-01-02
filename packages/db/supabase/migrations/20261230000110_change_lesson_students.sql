@@ -24,8 +24,9 @@
 -- report holds a lesson: opening the form stores an empty draft, which goes with the place.
 -- RLS / grants: security invoker, service role only; search_path stays empty.
 -- SQL tests: e2e/tests/teaching/lesson-places/*.sql.spec.ts
--- MANUAL ROLLBACK, after the code's: taking back the code alone is enough; keep 20261230000120 while
---   any course is shared. Then: drop function public.change_lesson_students(jsonb),
+-- MANUAL ROLLBACK. Added students are taken off first, with this function, or the code stays: the
+--   older api moves and cancels their lessons along with the course (20261230000100). Then, after the
+--   code's and 20261230000120's: drop function public.change_lesson_students(jsonb),
 --   public.lesson_place_targets(uuid, uuid, text, text). Nothing else was replaced here.
 
 set local lock_timeout = '5s';

@@ -3,7 +3,12 @@ import { fakeDb } from '@/common/db/testing/fake-db';
 import { SalesCourseRepo } from '@/modules/teaching/booking/sales/course/sales-course.repo';
 
 /** No rule without a package (not an imported student), twice. */
-const notImported = () => ({ schedule_rule_students: [{ data: [] }, { data: [] }] });
+const notImported = () => ({
+  ...{ schedule_rule_students: [{ data: [] }, { data: [] }] },
+  ...notShared(),
+});
+/** No place on another student's course. */
+const notShared = () => ({ lesson_students: [{ data: [] }] });
 const SUB = { id: 'sub1', package: '8', duration: 45, lessons_total: 8, starts_on: '2026-10-10' };
 
 describe('SalesCourseQueries', () => {
@@ -36,6 +41,7 @@ describe('SalesCourseQueries', () => {
     const t = fakeDb({
       subscriptions: [{ data: [{ ...SUB, rules: [{ id: 'r1' }] }, older] }],
       schedule_rule_students: [{ data: [{ rule: { starts_on: '2026-01-01', ends_on: null, package: null } }] }],
+      ...notShared(),
     });
     expect(await new SalesCourseRepo(t.db).subscription('s1')).toEqual(SUB);
   });
@@ -50,6 +56,20 @@ describe('SalesCourseQueries', () => {
     const subs = [{ data: [{ ...SUB, duration: 50, rules: [] }] }];
     const t = fakeDb({ subscriptions: subs, ...notImported() });
     await expect(new SalesCourseRepo(t.db).subscription('s1')).rejects.toThrow('duration 50');
+  });
+
+  it('subscription: with what is left to book for a student added to another course', async () => {
+    const lesson = (i: number) => ({
+      lesson: { id: `l${i}`, starts_at: `2126-11-0${i}T14:00:00Z`, rule: { package: '8' } },
+    });
+    const t = fakeDb({
+      ...{ subscriptions: [{ data: [{ ...SUB, rules: [] }] }, { data: [{ ...SUB, status: 'active' }] }] },
+      ...notImported(),
+      lesson_students: [{ data: [{ counted: true }] }, { data: [1, 2, 3, 4, 5, 6].map(lesson) }],
+      v_subscription_balance: [{ data: [{ subscription_id: 'sub1', remaining: 8 }] }],
+      students: [{ data: { tz: 'Asia/Riyadh' } }],
+    });
+    expect(await new SalesCourseRepo(t.db).subscription('s1')).toEqual({ ...SUB, lessons_to_book: 2 });
   });
 
   it("rules: a place on another student's weekly course is not a course of this one", async () => {

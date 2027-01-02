@@ -114,3 +114,15 @@ test('a course another student shares: says who to take off first, and blocks th
   expect(await screen.findByText(new RegExp(tie.student))).toBeTruthy();
   expect(screen.getByRole('button', { name: c.confirm })).toBeDisabled();
 });
+
+test('a shared course whose student has no name still says why the confirm is blocked', async () => {
+  mockApi.onRead(
+    byPath(async (path) => {
+      if (path === '/students/s1/course-pause') return pauseState();
+      throw new ApiError(409, { code: 'course_unattributed', student: '', startsAt: null });
+    }),
+  );
+  await openSheet();
+  expect(await screen.findByText(c.errors.course_unattributed)).toBeTruthy();
+  expect(screen.getByRole('button', { name: c.confirm })).toBeDisabled();
+});

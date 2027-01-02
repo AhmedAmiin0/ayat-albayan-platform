@@ -4,6 +4,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
 import { readAll } from '@/common/db/read-all';
 import { generatedKey } from '@/modules/teaching/scheduling/rules/rule-projection';
+import { toBookOf } from '@/modules/teaching/booking/core/course-count';
 import type { OpenCourseLesson } from './course-change.repo';
 
 export type MovedLesson = OpenCourseLesson & { rule_id: string | null; starts_at: string };
@@ -47,6 +48,11 @@ export class CourseLessonRepo {
       makeup: l.makeup_of_id !== null,
       instant: l.instant,
     }));
+  }
+
+  /** The lessons without a date of a student added to another course; null for everybody else. */
+  toBook(of: { studentId: string; subscriptionId: string }): Promise<number | null> {
+    return toBookOf(this.db, of.studentId, of.subscriptionId);
   }
 
   /**

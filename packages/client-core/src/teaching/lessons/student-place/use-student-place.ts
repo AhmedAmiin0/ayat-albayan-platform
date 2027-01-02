@@ -7,6 +7,7 @@ import {
 } from '@ab/schedule';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { courseActionsKey, courseKeys } from '../../booking';
 import { lessonPlaceCalls } from '../place-calls';
 import { usePlacedStudents } from '../placed-students';
 import { coveredBy, placeLines } from './student-place';
@@ -30,6 +31,18 @@ interface PlaceBody {
   counted: boolean;
 }
 
+interface Written extends Pick<StudentPlaceInput, 'lessonsKey'> {
+  lessonId: string;
+  studentId: string;
+}
+
+/** The lessons, this one as a course card opened it, and the card of the student who moved. */
+const staleAfter = ({ lessonsKey, lessonId, studentId }: Written) => [
+  lessonsKey,
+  courseKeys.cardLesson(lessonId),
+  courseActionsKey(studentId),
+];
+
 function usePlaceWrite({ call, lesson, action, lessonsKey, onDone }: StudentPlaceInput) {
   const calls = lessonPlaceCalls(call);
   const queryClient = useQueryClient();
@@ -43,7 +56,12 @@ function usePlaceWrite({ call, lesson, action, lessonsKey, onDone }: StudentPlac
     mutationFn: send[action],
     onSuccess: onDone,
     // Also after a refusal: the lesson may be another one than the screen shows.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: lessonsKey }),
+    onSettled: (_result, _error, { body }) =>
+      Promise.all(
+        staleAfter({ lessonsKey, lessonId: lesson.id, studentId: body.studentId }).map((queryKey) =>
+          queryClient.invalidateQueries({ queryKey }),
+        ),
+      ),
   });
 }
 

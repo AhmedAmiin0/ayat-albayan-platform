@@ -50,6 +50,5 @@ test('a series another student shares: who to take off first, with the time; wit
     .replace('{when}', 'الأربعاء 4 نوفمبر 17:00');
   expect(rescheduleFailure(named, '24', 'Asia/Riyadh')).toEqual({ kind: 'error', text });
   const plain = rescheduleFailure(new ApiError(409, { code: 'course_unattributed' }), '24', 'Asia/Riyadh');
-  expect(plain).toMatchObject({ kind: 'error' });
-  expect(plain).not.toEqual({ kind: 'error', text: t.common.error });
+  expect(plain).toEqual({ kind: 'error', text: t.booking.error.course_unattributed });
 });

@@ -13,7 +13,8 @@
 --   student_pause_tie(student): the same for a pause, which works on the student.
 -- A weekly place ties while its rule is paused or still has an open lesson to open it from, and a
 -- group also while one of it is paused (they come back first); the way
--- out is always change_lesson_students (20261230000110), once a paused course is resumed.
+-- out is always change_lesson_students (20261230000110), once a paused course is resumed: it takes
+-- no paused student off, so the tie of one carries no lesson to open.
 --   course_rules_of (20261030000991): an untied rule is the student's only while the place counts.
 --   course_stop_plan (20261030000991): unattributed too while tied, and the tie itself.
 --   change_course, cancel_unused_package, course_pause_start (20261229000400): refused while tied.
@@ -21,8 +22,8 @@
 -- rule with a package has a second student each answers what it did before.
 -- RLS / grants: security invoker, service role only.
 -- SQL tests: e2e/tests/teaching/lesson-places/{shared-course,guest-course,ways-out}.sql.spec.ts
--- MANUAL ROLLBACK: keep this file while any course is shared, also when the code goes back: the code
---   before it works with it. Otherwise run again, each from the file named above, only the
+-- MANUAL ROLLBACK: only once every added student is taken off, which the code goes back after too
+--   (20261230000100). Then run again, each from the file named above, only the
 --   statements «create or replace function» of the five; then drop function
 --   public.student_pause_tie(uuid), public.course_tie(uuid, text),
 --   public.course_ties(uuid, timestamptz), public.rule_lesson_of(uuid, uuid, timestamptz).
@@ -133,9 +134,12 @@ grant execute on function public.course_ties(uuid, timestamptz) to service_role;
 create or replace function public.course_tie(p_subscription uuid, p_flow text) returns jsonb
   language sql stable set search_path = '' as $$
   select jsonb_build_object(
-           'student_id', case when leaves.own then s.student_id else t.student_id end,
-           'starts_at', case when leaves.own then public.rule_lesson_of(t.rule_id, s.student_id, now())
-                             else t.starts_at end)
+           'student_id', who.id,
+           'starts_at', case
+             when exists (select 1 from public.course_pauses cp
+                           where cp.student_id = who.id and cp.resumed_at is null) then null
+             when leaves.own then public.rule_lesson_of(t.rule_id, s.student_id, now())
+             else t.starts_at end)
     from public.subscriptions s cross join lateral public.course_ties(s.id, now()) t
     cross join lateral (
       select t.kind = 'group' and (p_flow = 'stop'
@@ -144,6 +148,8 @@ create or replace function public.course_tie(p_subscription uuid, p_flow text) r
              where rs.rule_id = t.rule_id and rs.student_id = s.student_id)
            > (select rs.created_at from public.schedule_rule_students rs
                where rs.rule_id = t.rule_id and rs.student_id = t.student_id)) as own) leaves
+    cross join lateral (
+      select case when leaves.own then s.student_id else t.student_id end as id) who
    where s.id = p_subscription
      and case p_flow
            when 'stop' then true
@@ -420,3 +426,6 @@ begin
 end $$;
 revoke execute on function public.course_pause_start(jsonb) from public, anon, authenticated;
 grant execute on function public.course_pause_start(jsonb) to service_role;
+
+-- An ordinary cancel of a package asks course_tie now, so the gateway reads the functions again.
+notify pgrst, 'reload schema';

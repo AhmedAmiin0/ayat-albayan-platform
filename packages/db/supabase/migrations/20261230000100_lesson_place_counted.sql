@@ -13,14 +13,16 @@
 --     `end_rule.take` ('move' | 'cancel') asks refuse_shared_rule first, under the rule's lock;
 --     every other line is the same function, search_path and grants.
 --   refuse_shared_rule(rule, lessons, take), R-SCH-14: «this lesson and all after it» never takes
---     another student's lesson along. raise_course_tie(tie): course_unattributed whose detail names
---     the student to take off first and the lesson to open.
+--     another student's lesson along, nor cancels the lessons of two families on a rule without a
+--     package. raise_course_tie(tie): course_unattributed whose detail names the student to take
+--     off first and the lesson to open; no lesson while that student is paused (resumed first).
 -- Every row there is gets true, so every answer stays the one of before.
 -- RLS: the tables keep their policies; only the service role writes them.
 -- SQL tests: e2e/tests/teaching/lesson-places/{counted,pause,take-rest}.sql.spec.ts
--- MANUAL ROLLBACK, after the code's, 20261230000120's and 20261230000110's. Taking back the code alone
---   is enough; keep 20261230000120 while any course is shared. Free places become counted ones at
---   the next report: end them first. Then, in this order:
+-- MANUAL ROLLBACK. The code goes back alone only while no course is shared: the older api does not
+--   send end_rule.take, so moving or cancelling a lesson and all after it would take the added
+--   student's lessons along. Take every added student off first («this lesson and all after it»), or
+--   keep the code. This file goes after the code's, 20261230000120's and 20261230000110's, then:
 --   1. run again, each from its file, only the statement «create or replace function»:
 --      apply_lesson_changes from 20261219000300_rule_ended_before_start.sql,
 --      lesson_students_instant_not_chargeable from 20261229000810_seat_off_package.sql,
@@ -185,7 +187,8 @@ grant execute on function public.raise_course_tie(jsonb) to service_role;
 
 -- p_lessons: the lessons taken. A rule nobody stands on (old imports) is left as it was. The student
 -- named is one who is not the owner; for a move, last, a student of the rule whom a lesson misses,
--- who would come back on its replacement.
+-- who would come back on its replacement; for a cancel on a rule without a package, one who is not
+-- of the family that stood on it first.
 create or replace function public.refuse_shared_rule(p_rule uuid, p_lessons uuid[], p_take text) returns void
   language plpgsql set search_path = '' as $$
 begin
@@ -212,9 +215,19 @@ begin
        where p_take = 'move' and exists (
          select 1 from unnest(p_lessons) t where not exists (
            select 1 from public.lesson_students ls where ls.lesson_id = t and ls.student_id = rs.student_id))
+      union all
+      select f.student_id, 4 from (
+        select rs.student_id, s.guardian_id,
+               first_value(s.guardian_id) over (order by rs.created_at, rs.student_id) as first_family
+          from r join public.schedule_rule_students rs on rs.rule_id = r.id
+          join public.students s on s.id = rs.student_id
+         where r.owner is null and p_take = 'cancel') f
+       where f.guardian_id is distinct from f.first_family
     )
     select jsonb_build_object('student_id', t.student_id, 'starts_at', (
              select a.starts_at from ahead a
+              where not exists (select 1 from public.course_pauses cp
+                                 where cp.student_id = t.student_id and cp.resumed_at is null)
               order by exists (select 1 from public.lesson_students ls
                                 where ls.lesson_id = a.id and ls.student_id = t.student_id) desc, a.starts_at
               limit 1))

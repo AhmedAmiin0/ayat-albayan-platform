@@ -39,12 +39,6 @@ export interface PackageAhead {
   starts_on: string;
 }
 
-/** An open lesson that counts on the student's package. */
-export interface BookedLesson {
-  id: string;
-  starts_at: string;
-}
-
 /** lesson_place_targets' arguments: the preview and the write touch the same lessons. */
 export interface TargetQuery {
   lessonId: string;

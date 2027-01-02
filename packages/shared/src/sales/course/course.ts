@@ -7,10 +7,17 @@ import { continueFrom } from './course-follow';
 // The assistant books the weekly course of a subscription she sold (R-ASST-01):
 // exactly the plan's lesson count, the plan's days a week, each day with its own time.
 
-/** How many lessons the course books: lessons_total − lessons_used_before. */
-export const courseLessonCount = (
-  sub: Pick<CourseSubscription, 'lessons_total' | 'lessons_used_before'>,
-): number => sub.lessons_total - (sub.lessons_used_before ?? 0);
+type CountedPackage = Pick<
+  CourseSubscription,
+  'lessons_total' | 'lessons_used_before' | 'lessons_to_book'
+>;
+
+/**
+ * How many lessons the course books: lessons_total − lessons_used_before, or the API's own count
+ * for a student with lessons on another student's course.
+ */
+export const courseLessonCount = (sub: CountedPackage): number =>
+  sub.lessons_to_book ?? sub.lessons_total - (sub.lessons_used_before ?? 0);
 
 /**
  * Days a week the course must have: the package's (8 → 2), or for a custom count lessons_total / 4

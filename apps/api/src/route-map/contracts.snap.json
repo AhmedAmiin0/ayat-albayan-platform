@@ -7424,6 +7424,11 @@
          "minimum": -9007199254740991,
          "maximum": 9007199254740991
         },
+        "lessons_to_book": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
         "starts_on": {
          "type": "string",
          "format": "date",
@@ -32414,6 +32419,11 @@
          "minimum": -9007199254740991,
          "maximum": 9007199254740991
         },
+        "lessons_to_book": {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
         "starts_on": {
          "type": "string",
          "format": "date",
@@ -37095,6 +37105,69 @@
       {
        "type": "null"
       }
+     ]
+    },
+    "shared": {
+     "type": "object",
+     "properties": {
+      "toBook": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "courses": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "teacherName": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "days": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "weekday": {
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
+            },
+            "startTimeLocal": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "weekday",
+            "startTimeLocal"
+           ]
+          }
+         },
+         "tz": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "teacherName",
+         "days",
+         "tz"
+        ]
+       }
+      }
+     },
+     "required": [
+      "toBook",
+      "courses"
      ]
     },
     "upcoming": {
@@ -42050,6 +42123,69 @@
       {
        "type": "null"
       }
+     ]
+    },
+    "shared": {
+     "type": "object",
+     "properties": {
+      "toBook": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": -9007199254740991,
+         "maximum": 9007199254740991
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "courses": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "teacherName": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "days": {
+          "type": "array",
+          "items": {
+           "type": "object",
+           "properties": {
+            "weekday": {
+             "type": "integer",
+             "minimum": -9007199254740991,
+             "maximum": 9007199254740991
+            },
+            "startTimeLocal": {
+             "type": "string"
+            }
+           },
+           "required": [
+            "weekday",
+            "startTimeLocal"
+           ]
+          }
+         },
+         "tz": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "teacherName",
+         "days",
+         "tz"
+        ]
+       }
+      }
+     },
+     "required": [
+      "toBook",
+      "courses"
      ]
     },
     "upcoming": {

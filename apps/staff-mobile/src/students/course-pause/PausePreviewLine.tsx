@@ -5,7 +5,7 @@ import { useSharedCourse } from '@/core/lib/course-shared';
 import { SectionLabel } from '@/core/ui/surface/SectionLabel';
 import { pauseLines } from '@/students/course-card/card-text';
 import { usePausePreview } from './course-pause-api';
-import { previewLine } from './course-pause-text';
+import { pauseBlockText, previewLine } from './course-pause-text';
 
 type Preview = ReturnType<typeof usePausePreview>;
 
@@ -22,7 +22,7 @@ export function PausePreviewLine(props: { studentId: string; from: string; until
   const { color } = useTheme();
   const tz = useViewerTz();
   const preview = usePausePreview(props);
-  const refusal = useSharedCourse().textOf(preview.error);
+  const refusal = useSharedCourse().textOf(preview.error) ?? pauseBlockText(preview.error);
   const shown = linesOf(preview, tz);
   if (refusal) return <ErrorLine message={refusal} />;
   if (shown.length === 0) return null;

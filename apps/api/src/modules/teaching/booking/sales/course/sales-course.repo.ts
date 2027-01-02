@@ -5,6 +5,7 @@ import { DB, type Db } from '@/common/db/db.module';
 import { notFound } from '@/common/http/errors';
 import { maybe, rows } from '@/common/db/errors';
 import type { CourseRuleRow } from '@/modules/teaching/booking/core/course-read';
+import { withToBook } from '@/modules/teaching/booking/core/course-count';
 import { COURSE_RULE_SELECT, OWN_RULE_SELECT, pickRule } from './sales-course.select';
 import type { CourseRule } from './sales-course.rules';
 
@@ -54,7 +55,7 @@ export class SalesCourseRepo {
     const row = (imported ? undefined : subs.find((r) => r.rules.length === 0)) ?? subs[0];
     if (!row) return null;
     const { rules, ...sub } = row;
-    return toSubscription(sub);
+    return toSubscription(await withToBook(this.db, studentId, sub));
   }
 
   private async openPackages(studentId: string, statuses: readonly OpenStatus[]) {
