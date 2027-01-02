@@ -106,7 +106,7 @@ test('a try that never ended before a new join does not hold its way back', asyn
   p.media.check.mockResolvedValue(ALL);
   await comeBack();
   await press(t.classroom.rejoin);
-  p.client.connect.mockResolvedValue('refused');
+  p.client.connect.mockResolvedValue(kit.micWent('refused'));
   await join(p, false);
   await visitSettings();
   expect(p.client.setMic.mock.calls).toEqual([[true]]);

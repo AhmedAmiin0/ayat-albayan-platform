@@ -1,61 +1,108 @@
-import { useState } from 'react';
-import { mediaRefusal } from '../../model/mic';
-import type { CamMic, CamOff, MediaAnswer, MediaRefusal } from '../../model/mic';
-import type { RoomClient } from '../../model/room-types';
+import { AccessibilityInfo } from 'react-native';
+import { t } from '../../../lib/i18n/i18n';
+import { problemAfter, problemOf } from '../../model/mic';
+import type { CamMic, MediaAnswer, MicProblem } from '../../model/mic';
+import type { RoomClient, RoomSnapshot } from '../../model/room-types';
 import type { Wish } from '../wish';
+import { useByStaff } from './use-by-staff';
+import { useCamCard } from './use-cam-card';
+import { useCamReopen } from './use-cam-reopen';
+import { useVisit } from './use-visit';
 
 interface RoomCamInput {
   client: RoomClient;
-  camOn: boolean;
+  snap: Pick<RoomSnapshot, 'camOn' | 'status'>;
   access: CamMic;
   wish: Pick<Wish, 'press' | 'cameraOn'>;
   /** Without it a check never says that a refusal is over. */
   tellsRefusal: boolean;
+  report: (problem: MicProblem | null) => void;
 }
 
 type Ports = Pick<RoomCamInput, 'client' | 'access' | 'wish'>;
 
-const refusalIn = (answer: MediaAnswer): MediaRefusal | null =>
-  mediaRefusal.safeParse(answer).data ?? null;
-
 /**
  * Turned on only once the phone allows it, asked like the microphone: one question at a time. Only
  * an «allow» of that question reaches later lessons; a press alone counts for this visit. Answers
- * why the phone refused it: an iPhone does so only as the camera starts, and never asks twice.
+ * why it stayed off: an iPhone refuses only as the camera starts, and never asks twice.
  */
-async function turnCam(on: boolean, { client, access, wish }: Ports): Promise<MediaRefusal | null> {
-  const asks = on && access.now().cam !== 'granted';
-  if (asks && !(await access.camAllowed())) return refusalIn(access.now().cam);
+async function openCam({ client, access, wish }: Ports): Promise<MicProblem | null> {
+  const asks = access.now().cam !== 'granted';
+  if (asks && !(await access.camAllowed())) return problemOf(access.now().cam);
   if (asks) wish.cameraOn();
-  else wish.press({ cam: on });
-  return (await client.setCamera(on)) === 'refused' ? 'blocked' : null;
+  else wish.press({ cam: true });
+  return problemAfter(await client.setCamera(true));
 }
 
-/** After the visit to the settings the phone may ask again: «blocked» is then only «denied». */
-const problemNow = (problem: MediaRefusal, cam: MediaAnswer): MediaRefusal =>
-  cam === 'denied' ? 'denied' : problem;
+/** The notice goes with its button, so a screen reader is told that it worked. */
+const sayOn = () => AccessibilityInfo.announceForAccessibility(t.mobileRoom.cam.on);
 
-/** One's own camera in the room: its button, and why it stays off when the phone refuses it. */
-export function useRoomCam({ client, camOn, access, wish, tellsRefusal }: RoomCamInput) {
-  const [off, setOff] = useState<CamOff | null>(null);
-  const clear = () => setOff(null);
-  const turn = async (on: boolean) => {
-    const problem = await turnCam(on, { client, access, wish });
-    setOff((was) => problem && { problem, said: (was?.said ?? 0) + 1 });
+/** Its card, its own actions, and who turned it off. */
+function useCamState({ client, snap, access, report }: RoomCamInput) {
+  const card = useCamCard({ camOn: snap.camOn, answer: access.answer.cam, report });
+  const staff = useByStaff(snap.camOn, snap.status === 'connected');
+  const visit = useVisit(client);
+  const close = () => {
+    staff.closingSelf();
+    void visit.during(() => client.setCamera(false));
+  };
+  const lost = (problem: MicProblem) => {
+    card.hears(problem, false);
+    close();
+  };
+  return { card, staff, visit, close, again: useCamReopen({ client, visit, lost }) };
+}
+
+/** One's own camera in the room: its buttons, and why it is off when it should be on. */
+export function useRoomCam(input: RoomCamInput) {
+  const { client, snap, access, wish, tellsRefusal } = input;
+  const { card, staff, visit, close, again } = useCamState(input);
+  const turnOn = async (open: () => Promise<MicProblem | null>, pressed: boolean) => {
+    staff.clear();
+    card.tries();
+    const [problem] = await visit.during(open);
+    if (problem === undefined) return;
+    card.hears(problem, pressed);
+    if (pressed && card.camOff && !problem) sayOn();
+  };
+  const turnCamOn = () => void turnOn(() => openCam(input), true);
+  const turnCamOff = () => {
+    card.clear();
+    wish.press({ cam: false });
+    close();
   };
   return {
     controls: {
-      camOff:
-        off && !camOn ? { ...off, problem: problemNow(off.problem, access.answer.cam) } : null,
-      toggleCam: () => void turn(!camOn),
-      turnCamOn: () => void turn(true),
+      camOff: card.camOff,
+      camByStaff: staff.byStaff,
+      closeStaffNotice: staff.clear,
+      switching: again.switching,
+      switchCamera: again.switchCamera,
+      toggleCam: snap.camOn ? turnCamOff : turnCamOn,
+      turnCamOn,
       openCamSettings: access.openSettings,
-      closeCamNotice: clear,
+      closeCamNotice: card.clear,
     },
-    clear,
+    revive: again.revive,
+    stepBack: card.stepBack,
+    /** How it went as the room opened, unless it was turned on by hand since. */
+    settle: (problem: MicProblem | null) => {
+      if (!client.snapshot().camOn) card.hears(problem, false);
+    },
+    /** Allowed while the room connected: on after all. */
+    openLate: () => {
+      wish.cameraOn();
+      void turnOn(async () => problemAfter(await client.setCamera(true)), false);
+    },
+    clear: () => {
+      visit.next();
+      again.clear();
+      staff.clear();
+      card.clear();
+    },
     /** Allowed since: the notice is over, and the camera waits for its button. */
     recheck: (cam: MediaAnswer) => {
-      if (tellsRefusal && cam === 'granted') setOff(null);
+      if (tellsRefusal && cam === 'granted') card.allowed();
     },
   };
 }

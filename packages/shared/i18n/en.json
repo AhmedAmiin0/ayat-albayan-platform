@@ -1883,6 +1883,15 @@
       "tryingSpoken": "Turning on the microphone…",
       "allow": "Allow"
     },
+    "cam": {
+      "failed": "The camera could not start, so no one can see you. Another app may be using it: close it, then try again.",
+      "failedPreview": "The camera could not start. Press the camera button to try again.",
+      "opening": "Turning on the camera…",
+      "trying": "Turning on…",
+      "on": "Your camera is on.",
+      "reopenHint": "You can turn the camera back on with the «Camera» button.",
+      "reopenBothHint": "You can turn both back on with the «Mute» and «Camera» buttons."
+    },
     "preview": {
       "title": "Before you join",
       "camOff": "Camera off",

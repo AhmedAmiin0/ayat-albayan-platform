@@ -5,10 +5,9 @@ import type { CamMicAnswer, RoomCredentials, RoomPlatform } from '../model/room-
 import type { JoinRole, RoomTarget } from '@ab/schedule';
 import { useCamMic } from './use-cam-mic';
 import { useKeepAwake } from './use-keep-awake';
-import { useRoomControls } from './use-room-controls';
+import { useRoomDevices } from './use-room-devices';
 import { useRoomJoin } from './use-room-join';
 import { useRoomLifecycle } from './use-room-lifecycle';
-import { useRoomPreview } from './use-room-preview';
 import { useEntry, useWish, type Wish } from './wish';
 
 export interface RoomSessionInput {
@@ -85,8 +84,8 @@ export function useRoomSession(input: RoomSessionInput) {
     remember: rememberChoice,
   });
   const answers = useAnswers({ phase, access, wish, dispatch });
-  const preview = useRoomPreview({ platform, showing: phase.step === 'preview', access, wish });
-  const controls = useRoomControls({ client, platform, snap, access, wish });
+  const showing = phase.step === 'preview';
+  const { preview, controls } = useRoomDevices({ client, platform, snap, access, wish, showing });
   const onChecked = checkedWith(access, controls.recheck);
   useRoomLifecycle({ client, platform, dispatch, onChecked });
   const room = useRoomJoin({
@@ -99,8 +98,8 @@ export function useRoomSession(input: RoomSessionInput) {
     allowed: access.now,
     onJoinedAs: input.onJoinedAs,
     onJoining: controls.reset,
-    onLateCamera: wish.cameraOn,
-    onJoined: (micOff) => void controls.joined(micOff),
+    onLateCamera: controls.openLateCamera,
+    onJoined: (off) => void controls.joined(off),
   });
   const join = useEntry({ phase, wish, preview, asking: access.asking, join: room.join });
   useKeepAwake({ screen: platform.screen, live: phase.step === 'live' });

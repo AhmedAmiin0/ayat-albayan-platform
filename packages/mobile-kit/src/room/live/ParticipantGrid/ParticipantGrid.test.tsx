@@ -10,7 +10,7 @@ const ME = tile({ key: 'me:camera', local: true, name: 'Me' });
 const SHARE = tile({ key: 'p1:screen', screen: true, video: {} });
 
 function draw(tiles: readonly RoomTile[]) {
-  const actions = { front: true, switchCamera: jest.fn() };
+  const actions = { front: true, switchCamera: jest.fn(), switching: false };
   return render(<ParticipantGrid tiles={tiles} Video={Video} actions={actions} />).then(
     () => actions,
   );
@@ -44,7 +44,7 @@ test('the zoom ends when the share stops', async () => {
     <ParticipantGrid
       tiles={[ME]}
       Video={Video}
-      actions={{ front: true, switchCamera: jest.fn() }}
+      actions={{ front: true, switchCamera: jest.fn(), switching: false }}
     />,
   );
   expect(screen.getByTestId('room-tile-me:camera')).toBeTruthy();

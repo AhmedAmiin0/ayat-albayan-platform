@@ -1,9 +1,9 @@
 import type { JoinRole } from '@ab/schedule';
 import type { ComponentType } from 'react';
-import type { AudioOutput } from './audio-output';
 import type { DeviceMemory } from './device-memory.types';
-import type { MediaAnswer, MicProblem, MicTurn } from './mic';
+import type { JoinTurns, MediaAnswer, MicProblem, MicTurn } from './mic';
 import type { RoomData } from './room-data.types';
+import type { PreviewAnswer, RoomAudio, ScreenAwake } from './room-ports.types';
 
 /**
  * The LiveKit connection as the room screen sees it (the client maps LiveKit's events to these).
@@ -39,6 +39,8 @@ export interface RoomSnapshot {
   tiles: readonly RoomTile[];
   micOn: boolean;
   camOn: boolean;
+  /** One's own camera is the front one, drawn as in a mirror. */
+  front: boolean;
   /** LiveKit egress is recording the room. */
   recording: boolean;
   /** One's own screen is being shared. */
@@ -52,6 +54,7 @@ export const EMPTY_SNAPSHOT: RoomSnapshot = {
   tiles: [],
   micOn: false,
   camOn: false,
+  front: true,
   recording: false,
   shareOn: false,
   shareAllowed: false,
@@ -79,9 +82,9 @@ export interface MediaWish {
 export interface RoomClient extends RoomData {
   /**
    * Connects, then turns on what `media` asks for; a refused device stays off (never a failed
-   * join). Resolves to how the microphone went.
+   * join). Resolves to how each one went.
    */
-  connect: (join: RoomCredentials, media: MediaWish) => Promise<MicTurn>;
+  connect: (join: RoomCredentials, media: MediaWish) => Promise<JoinTurns>;
   disconnect: () => void;
   /** The screen is gone: disconnects, and a pending or later connect rejects (no room left). */
   close: () => void;
@@ -92,34 +95,17 @@ export interface RoomClient extends RoomData {
   setCamera: (on: boolean) => Promise<MicTurn>;
   /** One's screen on or off; resolves false when the phone refused (the system dialog). */
   setScreenShare: (on: boolean) => Promise<boolean>;
-  /** Front ↔ back; resolves to true when the front camera is in use afterwards. */
-  switchCamera: () => Promise<boolean>;
+  /** Front ↔ back, or back to the side before; `failed` = neither opened, so it shows nothing. */
+  switchCamera: () => Promise<MicTurn>;
+  /** A camera that is on, opened again on its side; `failed` = it is on but shows nothing. */
+  reviveCamera: () => Promise<MicTurn>;
+  /** The phone's own box of this room is up: the one that asks to share the screen. */
+  asking: () => boolean;
 }
 
 export interface CamMicAnswer {
   mic: MediaAnswer;
   cam: MediaAnswer;
-}
-
-/** A camera opened before joining: its stream for the preview, and how to close it. */
-export interface PreviewCamera {
-  streamUrl: string;
-  stop: () => void;
-}
-
-export interface RoomAudio {
-  start: () => Promise<void>;
-  stop: () => Promise<void>;
-  /** The output LiveKit chose (a headset or bluetooth first); null where the OS routes (iOS). */
-  current: () => Promise<AudioOutput | null>;
-  /** The speaker button: the next output (Android), or the system's route picker (iOS). */
-  next: (current: AudioOutput | null) => Promise<AudioOutput | null>;
-}
-
-/** Keeps the phone's screen on during a live lesson; a build without it does nothing. */
-export interface ScreenAwake {
-  keepOn: () => void;
-  allowOff: () => void;
 }
 
 /** Everything native the room screen uses; tests inject a fake one. */
@@ -128,7 +114,7 @@ export interface RoomPlatform {
   /** `contain` for a shared screen (never cropped), `cover` for a camera. */
   Video: ComponentType<{ video: unknown; mirror: boolean; fit: 'cover' | 'contain' }>;
   PreviewVideo: ComponentType<{ streamUrl: string }>;
-  openPreview: () => Promise<PreviewCamera | null>;
+  openPreview: () => Promise<PreviewAnswer>;
   media: {
     /** Whether a check can say no: iOS answers granted to each one. */
     tellsRefusal: boolean;
@@ -139,6 +125,8 @@ export interface RoomPlatform {
   };
   /** Tells the app's error report why a microphone stayed off: the reason alone, no person. */
   reportMicOff: (problem: MicProblem) => void;
+  /** The same for a camera that was asked for. */
+  reportCamOff: (problem: MicProblem) => void;
   audio: RoomAudio;
   devices: DeviceMemory;
   screen: ScreenAwake;

@@ -27,6 +27,7 @@ function platformOf(n: LiveKitNative): RoomPlatform {
     openPreview: () => openPreview(n),
     media: nativeMedia(),
     reportMicOff: (problem) => reportCrash(new Error(`room microphone off: ${problem}`)),
+    reportCamOff: (problem) => reportCrash(new Error(`room camera off: ${problem}`)),
     audio: nativeAudio(n),
     devices: deviceMemory,
     screen: nativeKeepAwake(),

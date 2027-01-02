@@ -51,25 +51,26 @@ test.each([
   expect(client.snapshot().status).toBe(status);
 });
 
-test('mic, camera and the switch go to the local participant; disconnect leaves', async () => {
+test('mic and camera go to the local participant, the camera on its side; disconnect leaves', async () => {
   const { client, room, local } = setup();
   await client.setMic(false);
   expect(local.setMicrophoneEnabled).toHaveBeenCalledWith(false);
-  const restartTrack = jest.fn(async () => undefined);
-  local.pubs.set('camera', { videoTrack: { restartTrack } });
-  expect(await client.switchCamera()).toBe(false);
-  expect(restartTrack).toHaveBeenCalledWith({ facingMode: 'environment' });
   await client.setCamera(true);
-  expect(local.setCameraEnabled).toHaveBeenLastCalledWith(true, { facingMode: 'environment' });
-  restartTrack.mockRejectedValueOnce(new Error('busy'));
-  expect(await client.switchCamera()).toBe(false);
+  expect(local.setCameraEnabled).toHaveBeenLastCalledWith(true, { facingMode: 'user' });
+  const mediaStreamTrack = { getSettings: () => ({ facingMode: 'environment' }) };
+  local.pubs.set('camera', { videoTrack: { mediaStreamTrack } });
+  await client.setCamera(true);
+  const back = { facingMode: 'environment' };
+  expect(local.setCameraEnabled).toHaveBeenLastCalledWith(true, back);
   client.disconnect();
   expect(room.disconnect).toHaveBeenCalled();
 });
 
-test('no camera published: the switch keeps the front camera', async () => {
-  const { client } = setup();
-  expect(await client.switchCamera()).toBe(true);
+test('no camera published: the switch opens none and stays in front', async () => {
+  const { client, local } = setup();
+  await expect(client.switchCamera()).resolves.toBe('done');
+  expect(local.setCameraEnabled).not.toHaveBeenCalled();
+  expect(client.snapshot().front).toBe(true);
 });
 
 test('dropped while joining (#bug): the join fails instead of going live on a dead room', async () => {

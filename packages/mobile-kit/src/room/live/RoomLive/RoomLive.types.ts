@@ -13,6 +13,7 @@ export interface LiveControls extends RoomControlsActions {
   output: AudioOutput | null;
   front: boolean;
   switchCamera: () => void;
+  switching: boolean;
   /** The microphone was turned off by the teacher. */
   mutedByStaff: boolean;
   /** Why one's own microphone is off though it was asked for; null when all is well. */
@@ -20,7 +21,11 @@ export interface LiveControls extends RoomControlsActions {
   turnMicOn: () => void;
   openMicSettings: () => void;
   closeMicNotice: () => void;
-  /** Why the phone refuses one's own camera, once it was pressed; null when all is well. */
+  /** The camera was turned off by the staff. */
+  camByStaff: boolean;
+  /** The camera may stay off, so its line can be put away. */
+  closeStaffNotice: () => void;
+  /** Why one's own camera is off though it was asked for; null when all is well. */
   camOff: CamOff | null;
   turnCamOn: () => void;
   openCamSettings: () => void;

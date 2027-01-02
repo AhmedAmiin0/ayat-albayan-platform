@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AppState, Linking, Platform, type AppStateStatus } from 'react-native';
 import type { RoomTarget } from '@ab/schedule';
 import { CREDS, LESSON, withInsets, type FakePlatform } from '../../../state/room-test-kit';
+import type { JoinTurns, MicTurn } from '../../../model/mic';
 import type { CamMicAnswer } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
 import { RoomScreen } from '../RoomScreen';
@@ -12,6 +13,9 @@ import { RoomScreen } from '../RoomScreen';
 export const NO: CamMicAnswer = { mic: 'denied', cam: 'denied' };
 export const BLOCKED: CamMicAnswer = { mic: 'blocked', cam: 'granted' };
 export const ALL: CamMicAnswer = { mic: 'granted', cam: 'granted' };
+
+/** The room opened, and the microphone went like this. */
+export const micWent = (mic: MicTurn): JoinTurns => ({ mic, cam: 'done' });
 
 const listeners: ((s: AppStateStatus) => void)[] = [];
 
@@ -30,7 +34,7 @@ export const backInApp = () => listeners.forEach((l) => l('active'));
 /** Out of the app, also under the phone's own question. */
 export const outOfApp = () => listeners.forEach((l) => l('background'));
 /** The effects a push starts run before the test goes on. */
-const settled = (change: () => void) =>
+export const settled = (change: () => void) =>
   act(() => {
     change();
     return Promise.resolve();

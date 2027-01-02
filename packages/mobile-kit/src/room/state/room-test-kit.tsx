@@ -14,6 +14,7 @@ export interface FakePlatform extends RoomPlatform {
   audio: { start: jest.Mock; stop: jest.Mock; current: jest.Mock; next: jest.Mock };
   media: Record<'check' | 'ask' | 'askMic' | 'askCam', jest.Mock> & { tellsRefusal: boolean };
   reportMicOff: jest.Mock;
+  reportCamOff: jest.Mock;
   devices: { load: jest.Mock; save: jest.Mock };
   screen: { keepOn: jest.Mock; allowOff: jest.Mock };
 }
@@ -39,6 +40,7 @@ export function fakePlatform(
       askCam: jest.fn(() => Promise.resolve(ask.cam)),
     },
     reportMicOff: jest.fn(),
+    reportCamOff: jest.fn(),
     audio: {
       start: jest.fn(() => Promise.resolve()),
       stop: jest.fn(() => Promise.resolve()),

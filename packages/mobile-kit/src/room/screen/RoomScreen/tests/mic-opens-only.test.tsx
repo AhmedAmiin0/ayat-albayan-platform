@@ -57,7 +57,7 @@ test('iOS cannot tell a refusal by a check: coming back tries and changes nothin
   jest.replaceProperty(Platform, 'OS', 'ios');
   p = fakePlatform();
   p.media.tellsRefusal = false;
-  p.client.connect.mockResolvedValue('refused');
+  p.client.connect.mockResolvedValue(kit.micWent('refused'));
   await mount(p);
   await join(p, false);
   await visitSettings();

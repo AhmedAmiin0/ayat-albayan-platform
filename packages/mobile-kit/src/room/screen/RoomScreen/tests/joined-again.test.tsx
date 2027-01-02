@@ -1,8 +1,9 @@
 import { act, waitFor } from '@testing-library/react-native';
 import { CREDS, fakePlatform } from '../../../state/room-test-kit';
+import type { JoinTurns } from '../../../model/mic';
 import type { CamMicAnswer, MediaWish } from '../../../model/room-types';
 import { t } from '../../../../lib/i18n/i18n';
-import { ALL, allow, comeBack, connected, mount, press, watchPhone } from './mic-kit';
+import { ALL, allow, comeBack, connected, micWent, mount, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 const NO_CAM: CamMicAnswer = { mic: 'granted', cam: 'denied' };
@@ -40,14 +41,14 @@ test('joined before the kept choice is read: a rejoin keeps the microphone of th
 
 test('shown off and joined, then allowed in the settings while it connects: it stays off', async () => {
   const p = fakePlatform(NO_CAM);
-  let connect: (turn: 'done') => void = () => undefined;
+  let connect: (turns: JoinTurns) => void = () => undefined;
   p.client.connect.mockImplementation(() => new Promise((r) => (connect = r)));
   await mount(p, { rememberChoice: true });
   await press(R.permission.skip);
   await press(R.preview.join);
   p.media.check.mockResolvedValue(ALL);
   await comeBack();
-  await act(async () => connect('done'));
+  await act(async () => connect(micWent('done')));
   expect(p.client.setCamera).not.toHaveBeenCalled();
   expect(p.devices.save.mock.calls).toEqual([[{ mic: true }]]);
 });

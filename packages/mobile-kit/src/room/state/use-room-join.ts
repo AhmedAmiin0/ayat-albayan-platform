@@ -2,8 +2,8 @@ import { apiErrorCode, deviceNowMs, endedInfoOf } from '@ab/client-core';
 import { useState, type ActionDispatch } from 'react';
 import { mediaWish } from '../model/cam-mic';
 import { takeHandoff } from '../model/join-handoff';
-import { joinProblem } from '../model/mic';
-import type { CamMic, MicProblem, MicTurn } from '../model/mic';
+import { joinProblem, problemAfter } from '../model/mic';
+import type { CamMic, JoinProblems, MicTurn } from '../model/mic';
 import { closedBy, type PhaseEvent } from '../model/room-phase';
 import type { MediaWish, RoomClient, RoomCredentials, RoomPlatform } from '../model/room-types';
 import type { JoinRole, RoomTarget } from '@ab/schedule';
@@ -19,12 +19,12 @@ interface JoinInput {
   fetchJoin: (target: RoomTarget) => Promise<RoomCredentials>;
   tz?: string | undefined;
   onJoinedAs?: ((role: JoinRole | null) => void) | undefined;
-  /** Before connecting: the controls start over (the front camera). */
+  /** Before connecting: the controls start over. */
   onJoining: () => void;
   /** The camera was allowed while connecting, so it comes on after all. */
   onLateCamera: () => void;
-  /** Connected: the controls read the output LiveKit chose, and why the microphone is off. */
-  onJoined: (micOff: MicProblem | null) => void;
+  /** Connected: the controls read the output LiveKit chose, and why a device is off. */
+  onJoined: (off: JoinProblems) => void;
 }
 
 /** One's role, the chat flag and the Meet flag of the current join (null before the first one). */
@@ -54,10 +54,7 @@ export function useRoomJoin(input: JoinInput) {
    */
   const catchUp = async (before: MediaWish, wanted: MediaWish) => {
     const late = mediaWish(allowed(), wanted);
-    if (late.cam && !before.cam) {
-      input.onLateCamera();
-      void client.setCamera(true);
-    }
+    if (late.cam && !before.cam) input.onLateCamera();
     return late.mic && !before.mic ? client.setMic(true) : null;
   };
   /** The room closed during that late try, which is no microphone problem. */
@@ -73,11 +70,13 @@ export function useRoomJoin(input: JoinInput) {
       input.onJoinedAs?.(creds.role);
       await platform.audio.start();
       const before = mediaWish(allowed(), wanted);
-      const turn = await client.connect(creds, before);
+      const turns = await client.connect(creds, before);
       dispatch({ type: 'joined' });
       setJoinedAt(deviceNowMs());
       const late = await catchUp(before, wanted);
-      if (!lostSince(late)) input.onJoined(joinProblem(allowed(), wanted, late ?? turn));
+      if (lostSince(late)) return;
+      const mic = joinProblem(allowed(), wanted, late ?? turns.mic);
+      input.onJoined({ mic, cam: problemAfter(turns.cam) });
     } catch (e) {
       client.disconnect();
       void platform.audio.stop();

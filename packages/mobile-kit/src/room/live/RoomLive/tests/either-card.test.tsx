@@ -11,7 +11,7 @@ const share = { ...QUIET, own: { ...QUIET.own, offer: 'share' as const } };
 const NO_BOARD = { ...aPhoneBoard(), canOpen: false };
 const CARDS = {
   mic: { micOff: { problem: 'blocked', trying: false, said: 1 } },
-  cam: { camOff: { problem: 'blocked', said: 1 } },
+  cam: { camOff: { problem: 'blocked', trying: false, pressed: true, said: 1 } },
 } as const;
 const cards = ['mic', 'cam'] as const;
 

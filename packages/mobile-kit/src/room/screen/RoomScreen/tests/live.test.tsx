@@ -113,8 +113,9 @@ test('one’s own camera is mirrored again after a rejoin with the back camera (
   const me = tile({ key: 'me:camera', local: true, camOn: true, video: {} });
   await act(async () => p.client.push({ tiles: [me] }));
   await press(R.controls.switchCamera);
+  await act(async () => p.client.push({ front: false }));
   expect(await screen.findByTestId('video-cover')).toBeTruthy();
-  await act(async () => p.client.push({ status: 'dropped' }));
+  await act(async () => p.client.push({ status: 'dropped', front: true }));
   await press(t.classroom.rejoin);
   await press(R.preview.join);
   await act(async () => p.client.push({ status: 'connected' }));

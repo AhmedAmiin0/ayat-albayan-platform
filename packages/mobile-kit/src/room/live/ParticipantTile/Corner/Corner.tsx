@@ -9,6 +9,7 @@ export function Corner(props: CornerProps) {
     <TileAction
       label={corner.label}
       onPress={corner.onPress}
+      busy={corner.busy}
       icon={(ink) => <corner.Icon color={ink} />}
     />
   );

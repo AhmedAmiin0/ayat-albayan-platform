@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import type { ScreenAwake } from '../model/room-types';
+import type { ScreenAwake } from '../model/room-ports.types';
 
 interface KeepAwakeInput {
   screen: ScreenAwake;

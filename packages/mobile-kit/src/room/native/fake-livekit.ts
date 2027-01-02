@@ -25,7 +25,10 @@ export function fakeParticipant(identity: string, metadata?: string) {
       me.isMicrophoneEnabled = on;
       return Promise.resolve();
     }),
-    setCameraEnabled: jest.fn(() => Promise.resolve()),
+    setCameraEnabled: jest.fn((on: boolean) => {
+      me.isCameraEnabled = on;
+      return Promise.resolve();
+    }),
     setScreenShareEnabled: jest.fn((_on: boolean) => Promise.resolve()),
     publishData: jest.fn((_bytes: Uint8Array, _options: unknown) => Promise.resolve()),
   };

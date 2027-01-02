@@ -1,5 +1,5 @@
 import { requireOptionalNativeModule } from 'expo';
-import type { ScreenAwake } from '../model/room-types';
+import type { ScreenAwake } from '../model/room-ports.types';
 
 const TAG = 'ab-room';
 

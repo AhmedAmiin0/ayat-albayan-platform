@@ -9,6 +9,7 @@ import {
   comeBack,
   connected,
   join,
+  micWent,
   mount,
   NO,
   press,
@@ -31,7 +32,7 @@ async function joinBlocked() {
 }
 
 async function joinFailed() {
-  p.client.connect.mockResolvedValue('failed');
+  p.client.connect.mockResolvedValue(micWent('failed'));
   await mount(p);
   await join(p, false);
 }

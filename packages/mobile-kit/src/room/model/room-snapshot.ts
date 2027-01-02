@@ -28,6 +28,8 @@ export interface RoomLike<P extends ParticipantLike> {
   remotes: readonly P[];
   /** LiveKit's egress is recording the room. */
   recording: boolean;
+  /** One's own camera is the front one. */
+  front: boolean;
   /** The participant's publication of a source, if any. */
   publication: (p: P, source: SourceName) => PublicationLike | undefined;
   /** A track reference for the platform's Video. */
@@ -95,6 +97,7 @@ export function snapshotOf<P extends ParticipantLike>(
     micOn: room.local.isMicrophoneEnabled,
     camOn: room.local.isCameraEnabled,
     recording: room.recording,
+    front: room.front,
     shareOn: shown(room.publication(room.local, 'screen_share')),
     shareAllowed: mayShareScreen(room.local),
   };

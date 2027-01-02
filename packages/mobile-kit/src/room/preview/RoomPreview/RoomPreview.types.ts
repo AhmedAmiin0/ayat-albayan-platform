@@ -1,5 +1,5 @@
 import type { RoomPlatform } from '../../model/room-types';
-import type { useRoomPreview } from '../../state/use-room-preview';
+import type { useRoomPreview } from '../../state/preview';
 
 export interface RoomPreviewProps {
   PreviewVideo: RoomPlatform['PreviewVideo'];

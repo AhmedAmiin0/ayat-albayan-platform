@@ -3,6 +3,7 @@ import { snapshotOf, type RoomLike, type SourceName } from '../model/room-snapsh
 import { closedBy } from '../model/room-phase';
 import { EMPTY_SNAPSHOT, type RoomStatus } from '../model/room-types';
 import type { LiveKitNative } from './livekit-native';
+import { cameraSide } from './native-local';
 
 type Lk = LiveKitNative['lk'];
 
@@ -13,6 +14,7 @@ function roomLike(lk: Lk, room: Room): RoomLike<Participant> {
     local: room.localParticipant,
     remotes: [...room.remoteParticipants.values()],
     recording: room.isRecording,
+    front: cameraSide(lk, room) === 'user',
     publication: (p, s) => p.getTrackPublication(source(s)),
     videoRef: (p, s) => ({
       participant: p,
@@ -73,10 +75,22 @@ export function roomStore(lk: Lk, room: Room) {
     listeners.add(listener);
     return () => void listeners.delete(listener);
   };
+  /** Resolves once LiveKit is not reconnecting. */
+  const steady = () =>
+    new Promise<void>((done) => {
+      const check = () => {
+        if (status === 'reconnecting') return;
+        stop();
+        done();
+      };
+      const stop = subscribe(check);
+      check();
+    });
   return {
     emit,
     setStatus,
     subscribe,
+    steady,
     snapshot: () => last,
     /** A new join starts from «connecting» (silently: the last room's «ended» is history). */
     reset: () => void (status = 'connecting'),

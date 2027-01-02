@@ -1,9 +1,9 @@
 import { act, screen } from '@testing-library/react-native';
 import { CREDS, fakePlatform, type FakePlatform } from '../../../state/room-test-kit';
 import type { CamMicAnswer } from '../../../model/room-types';
-import type { MediaAnswer, MicTurn } from '../../../model/mic';
+import type { JoinTurns, MediaAnswer } from '../../../model/mic';
 import { t } from '../../../../lib/i18n/i18n';
-import { ALL, allow, connected, join, NO, press, watchPhone } from './mic-kit';
+import { ALL, allow, connected, join, micWent, NO, press, watchPhone } from './mic-kit';
 
 const R = t.mobileRoom;
 const NO_MIC: CamMicAnswer = { mic: 'denied', cam: 'granted' };
@@ -11,7 +11,7 @@ const NO_CAM: CamMicAnswer = { mic: 'granted', cam: 'denied' };
 let p: FakePlatform;
 let answerMic: (a: MediaAnswer) => void;
 let answerBoth: (a: CamMicAnswer) => void;
-let connectedWith: (turn: MicTurn) => void;
+let connectedWith: (turns: JoinTurns) => void;
 
 beforeEach(watchPhone);
 
@@ -31,7 +31,7 @@ test('the microphone allowed while the room connects: it comes on, with no notic
   await press(R.preview.join);
   expect(p.client.connect).toHaveBeenCalledWith(CREDS, { mic: false, cam: true });
   await act(async () => answerMic('granted'));
-  await act(async () => connectedWith('done'));
+  await act(async () => connectedWith(micWent('done')));
   expect(p.client.setMic.mock.calls).toEqual([[true]]);
   expect(p.client.setCamera).not.toHaveBeenCalled();
   expect(screen.queryByTestId(/^room-mic-/)).toBeNull();
@@ -43,7 +43,7 @@ test('the camera allowed while the room connects: it comes on, the microphone is
   await press(R.permission.allowCam);
   await press(R.preview.join);
   await act(async () => answerBoth(ALL));
-  await act(async () => connectedWith('done'));
+  await act(async () => connectedWith(micWent('done')));
   expect(p.client.setCamera.mock.calls).toEqual([[true]]);
   expect(p.client.setMic).not.toHaveBeenCalled();
   await connected(p, true);
@@ -63,7 +63,7 @@ test('allowed while connecting, but the room closed meanwhile: no microphone, no
     p.client.push({ status: 'dropped' });
     return 'failed';
   });
-  await act(async () => connectedWith('done'));
+  await act(async () => connectedWith(micWent('done')));
   expect(screen.getByTestId('room-closed-dropped')).toBeTruthy();
   expect(p.reportMicOff).not.toHaveBeenCalled();
 });
@@ -90,7 +90,7 @@ test('the camera pressed while the microphone is asked: still one question', asy
 
 test('two quick presses in the room are one question too', async () => {
   await waiting(NO_MIC);
-  p.client.connect.mockResolvedValue('done');
+  p.client.connect.mockResolvedValue(micWent('done'));
   await join(p, false);
   await press(R.controls.mute);
   await press(R.controls.mute);
@@ -105,7 +105,7 @@ test('allowed while connecting, but it does not start: the notice says that', as
   await press(R.preview.join);
   await act(async () => answerMic('granted'));
   p.client.setMic.mockResolvedValue('failed');
-  await act(async () => connectedWith('done'));
+  await act(async () => connectedWith(micWent('done')));
   await connected(p, false);
   expect(screen.getByText(R.mic.failed)).toBeTruthy();
   expect(p.reportMicOff.mock.calls).toEqual([['failed']]);
@@ -117,7 +117,7 @@ test('both allowed while connecting come on at once: nothing opens later behind 
   await press(R.preview.join);
   await act(async () => answerBoth(ALL));
   p.client.setCamera.mockImplementation(() => new Promise(() => undefined));
-  await act(async () => connectedWith('done'));
+  await act(async () => connectedWith(micWent('done')));
   expect(p.client.setCamera.mock.calls).toEqual([[true]]);
   expect(p.client.setMic.mock.calls).toEqual([[true]]);
 });
