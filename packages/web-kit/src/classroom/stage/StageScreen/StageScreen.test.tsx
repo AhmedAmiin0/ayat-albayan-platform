@@ -14,9 +14,10 @@ const setFullscreenEnabled = (on: boolean) =>
 
 function renderStage(strip: TileView[] = STRIP) {
   const attach = vi.fn(() => () => undefined);
-  const actionFor = vi.fn(() => null);
-  render(<StageScreen screen={SCREEN} strip={strip} attach={attach} actionFor={actionFor} />);
-  return { actionFor };
+  const press = vi.fn();
+  const turn = { state: 'ready', press } as const;
+  render(<StageScreen screen={SCREEN} strip={strip} attach={attach} turn={turn} />);
+  return { press };
 }
 
 const stage = () => screen.getByRole('button', { name: S.maximize });
@@ -35,14 +36,23 @@ describe('StageScreen', () => {
 
   it('a click maximises into the overlay, shows the strip, and a second click leaves it', () => {
     setFullscreenEnabled(false);
-    const { actionFor } = renderStage();
+    renderStage();
     fireEvent.click(stage());
     const on = screen.getByRole('button', { name: S.minimize });
     expect(on.getAttribute('aria-pressed')).toBe('true');
     expect(peopleList()).not.toBeNull();
-    expect(actionFor).toHaveBeenCalledWith(STRIP[0]);
+    expect(screen.getByRole('listitem', { name: 'سهيلة' })).toBeTruthy();
     fireEvent.click(on);
     expect(stage().getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('one’s own camera still turns beside the maximised screen, which stays as it is', () => {
+    setFullscreenEnabled(false);
+    const { press } = renderStage([tile({ key: 'me', isLocal: true, hasVideo: true })]);
+    fireEvent.click(stage());
+    fireEvent.click(screen.getByRole('button', { name: t.mobileRoom.controls.switchCamera }));
+    expect(press).toHaveBeenCalledOnce();
+    expect(screen.getByRole('button', { name: S.minimize })).toBeTruthy();
   });
 
   it('Enter and Space toggle it; any other key does nothing', () => {

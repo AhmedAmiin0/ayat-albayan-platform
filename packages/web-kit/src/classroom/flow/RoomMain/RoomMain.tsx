@@ -8,7 +8,8 @@ import type { Props } from './RoomMain.types';
 export function RoomMain({ layout, tiles, slots, board, waiting }: Props) {
   const me = ownTile(tiles);
   const { on, joining, note } = waiting;
-  if (on) return <WaitingStage {...{ joining, me, note }} attach={slots.attach} />;
+  const { attach, turn } = slots;
+  if (on) return <WaitingStage {...{ joining, me, note, attach, turn }} />;
   return layout.mode === 'grid' ? (
     <ParticipantGrid tiles={layout.tiles} {...slots} />
   ) : (

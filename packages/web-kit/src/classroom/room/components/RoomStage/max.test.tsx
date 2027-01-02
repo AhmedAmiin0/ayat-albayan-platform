@@ -5,25 +5,26 @@ import { tile } from '@ab/web-kit/classroom/room/livekit/fake-client';
 import { RoomStage } from './RoomStage';
 
 const S = t.classroom.stage;
-const shared = tile({ key: 't:screen', identity: 't', name: 'أبرار', kind: 'screen', hasVideo: true });
+const shared = tile({
+  key: 't:screen',
+  identity: 't',
+  name: 'أبرار',
+  kind: 'screen',
+  hasVideo: true,
+});
 const strip = [tile({ key: 'me', isLocal: true }), tile({ key: 't', name: 'أبرار' })];
 
 function open() {
-  render(
-    <RoomStage
-      stage={shared}
-      board={null}
-      strip={strip}
-      attach={() => () => undefined}
-      actionFor={() => null}
-    />,
-  );
+  render(<RoomStage stage={shared} board={null} strip={strip} attach={() => () => undefined} />);
 }
 
 describe('RoomStage: the shared screen', () => {
   it('never crops the screen and lets the camera strip be hidden', () => {
     open();
-    expect(screen.getByLabelText(t.classroom.screenOf.replace('{name}', 'أبرار')).querySelector('video')?.className).toContain('object-contain');
+    expect(
+      screen.getByLabelText(t.classroom.screenOf.replace('{name}', 'أبرار')).querySelector('video')
+        ?.className,
+    ).toContain('object-contain');
     fireEvent.click(screen.getByRole('button', { name: S.hideStrip }));
     expect(screen.queryByRole('list', { name: t.classroom.people })).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: S.showStrip }));

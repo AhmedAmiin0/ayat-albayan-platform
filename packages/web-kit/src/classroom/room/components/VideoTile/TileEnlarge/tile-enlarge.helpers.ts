@@ -1,5 +1,6 @@
-/** A phone's strip picture is the button itself: only a small sign in its corner is drawn. */
+/**
+ * A strip picture is the button itself. Its focus frame is drawn inside: the tile hides what lies
+ * outside it.
+ */
 export const WHOLE_TILE =
-  'max-sm:inset-0 max-sm:size-full max-sm:place-items-start max-sm:bg-transparent max-sm:p-1 max-sm:hover:bg-transparent';
-
-export const SIGN = 'max-sm:size-6 max-sm:rounded-md max-sm:bg-card/85 max-sm:p-1';
+  'inset-0 size-full place-items-start bg-transparent p-1 hover:bg-transparent sm:size-full pointer-coarse:size-full focus-visible:-outline-offset-4';

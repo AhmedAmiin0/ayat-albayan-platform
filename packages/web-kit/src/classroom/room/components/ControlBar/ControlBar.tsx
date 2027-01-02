@@ -73,7 +73,8 @@ function BoardButtons({ room, board, role, share, round = false }: Props) {
 /**
  * Pinned to the bottom of the room above the phone's home bar (safe-area padding). Each toggle
  * names its action and shows its state with aria-pressed + a filled look, never colour alone. The
- * round row keeps the app's few buttons on phones; the people pill is in the top line there.
+ * round row keeps the app's few buttons on phones; the people pill is in the top line there. Seven
+ * 44 px buttons with these gaps are what one row of a 360 px phone holds.
  */
 export function ControlBar(props: Props) {
   const { room, onPeople, onRecordings, chat, onLeave = props.room.leave, round = false } = props;
@@ -82,7 +83,7 @@ export function ControlBar(props: Props) {
       role="toolbar"
       aria-label={t.classroom.controls}
       className={cn(
-        'sticky bottom-0 z-10 -mx-3 flex flex-wrap items-center justify-center gap-1.5 border-t border-rule bg-page px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-mx-4 sm:gap-2',
+        'sticky bottom-0 z-10 -mx-3 flex flex-wrap items-center justify-center gap-1 border-t border-rule bg-page px-3 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] sm:-mx-4 sm:gap-2',
         round && 'max-sm:items-start max-sm:gap-3',
       )}
     >

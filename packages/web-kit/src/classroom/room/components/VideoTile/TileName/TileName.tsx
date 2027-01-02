@@ -7,7 +7,7 @@ import { SLIM } from './tile-name.helpers';
 
 /** Speaking = gold ring + the word; muted = struck glyph + the word, never colour alone. */
 export function TileName({ tile, strip }: TileNameProps) {
-  const word = cn(strip && 'max-sm:sr-only');
+  const word = cn(strip && 'sr-only');
   return (
     <span
       className={cn(

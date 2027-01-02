@@ -62,6 +62,21 @@ describe('VideoTile', () => {
     expect(screen.getByText(C.speaking)).toBeTruthy();
   });
 
+  it('the staff’s tools are on a tile of the grid, and in the list of people for the strip', () => {
+    const action = <button type="button">{C.mute.mic}</button>;
+    const { view } = open({ tile: own, action });
+    expect(screen.getByRole('button', { name: C.mute.mic })).toBeTruthy();
+    view.rerender(<VideoTile tile={own} action={action} strip attach={() => vi.fn()} />);
+    expect(screen.queryByRole('button', { name: C.mute.mic })).toBeNull();
+  });
+
+  it('turns one’s own camera, in the strip too', () => {
+    const press = vi.fn();
+    open({ tile: own, strip: true, turn: { state: 'ready', press } });
+    fireEvent.click(screen.getByRole('button', { name: t.mobileRoom.controls.switchCamera }));
+    expect(press).toHaveBeenCalledOnce();
+  });
+
   it('enlarges itself from the strip', () => {
     const toggle = vi.fn();
     open({ tile: own, strip: true, enlarge: { focused: null, toggle } });

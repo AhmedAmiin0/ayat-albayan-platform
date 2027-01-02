@@ -3,7 +3,7 @@ import { VideoTile } from '@ab/web-kit/classroom/room/components/VideoTile';
 import type { Props } from './WaitingStage.types';
 import { stageWords } from './waiting-stage.helpers';
 
-export function WaitingStage({ joining = false, me, attach, note }: Props) {
+export function WaitingStage({ joining = false, me, attach, turn, note }: Props) {
   const { title, body } = stageWords(joining);
   return (
     <div className="relative flex min-h-0 flex-1 flex-col gap-2">
@@ -28,6 +28,7 @@ export function WaitingStage({ joining = false, me, attach, note }: Props) {
           <VideoTile
             tile={me}
             attach={attach}
+            turn={turn}
             className="aspect-video min-h-0 shadow-pop max-sm:h-40"
           />
         </ul>

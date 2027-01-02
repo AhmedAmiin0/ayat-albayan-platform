@@ -10,7 +10,6 @@ export function BackToRoom({ stage, enlarge }: BackToRoomProps) {
       icon="back"
       label={t.classroom.video.back}
       data-testid="big-view-back"
-      className="mb-2"
       onClick={() => enlarge.toggle(stage.key)}
     />
   );

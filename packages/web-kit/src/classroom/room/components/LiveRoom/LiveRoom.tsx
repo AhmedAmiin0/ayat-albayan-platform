@@ -11,7 +11,7 @@ import { RoomPanel, type PanelTab } from '@ab/web-kit/classroom/panel/RoomPanel'
 import { RoomTop } from '@ab/web-kit/classroom/room/components/RoomTop';
 import type { RoomController } from '@ab/web-kit/classroom/room/livekit/use-room';
 import { SharedStage } from '@ab/web-kit/classroom/room/mushaf/room/SharedStage';
-import { waitingOf } from './live-room.helpers';
+import { turningOf, waitingOf } from './live-room.helpers';
 
 interface Props {
   room: RoomController;
@@ -48,7 +48,7 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
           <RoomMain
             layout={layout}
             tiles={snap.tiles}
-            slots={{ ...tools.slots, enlarge: ui.enlarge }}
+            slots={{ ...tools.slots, enlarge: ui.enlarge, turn: turningOf(room) }}
             board={<SharedStage room={room} tools={tools} />}
             waiting={waitingOf(kit, snap)}
           />

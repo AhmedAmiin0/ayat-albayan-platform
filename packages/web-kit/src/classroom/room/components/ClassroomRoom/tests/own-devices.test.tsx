@@ -1,5 +1,5 @@
 import type { RoomJoinResult } from '@ab/schedule';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ClassroomRoom } from '@ab/web-kit/classroom/room/components/ClassroomRoom/ClassroomRoom';
@@ -11,10 +11,11 @@ const C = t.classroom;
 const QUESTION = C.deviceHelp.question;
 const SWITCH = t.mobileRoom.controls.switchCamera;
 const held = new DOMException('held', 'NotReadableError');
+const ME = tile({ key: 'me', isLocal: true, hasVideo: true });
 const button = (name: string) => screen.queryByRole('button', { name });
 
 async function open(snap: Partial<RoomSnapshot> = {}, failures: MediaFailure[] = []) {
-  const client = fakeClient({ tiles: [tile({ key: 'me', isLocal: true })], ...snap }, failures);
+  const client = fakeClient({ tiles: [ME], ...snap }, failures);
   const make = () => client;
   const inApp = { closed: false, onClose: vi.fn() };
   render(<ClassroomRoom join={JOIN} make={make} inApp={inApp} />);
@@ -75,10 +76,13 @@ describe('the room: the browser’s question', () => {
 });
 
 describe('the room: «بدّل الكاميرا»', () => {
-  it('turns the camera on a phone with both cameras', async () => {
+  it('turns the camera from one’s own picture, and leaves the bar its one row', async () => {
     const client = await open({ camOn: true, camTurn: 'ready' });
-    fireEvent.click(screen.getByRole('button', { name: SWITCH }));
+    const mine = screen.getByRole('listitem', { name: `me (${C.you})` });
+    fireEvent.click(within(mine).getByRole('button', { name: SWITCH }));
     expect(client.turnCamera).toHaveBeenCalledOnce();
+    const bar = screen.getByRole('toolbar', { name: C.controls });
+    expect(within(bar).queryByRole('button', { name: SWITCH })).toBeNull();
   });
 
   it('is there only with two cameras and while the camera is on', async () => {
@@ -86,7 +90,7 @@ describe('the room: «بدّل الكاميرا»', () => {
     expect(button(SWITCH)).toBeNull();
     act(() => client.push({ camTurn: 'ready' }));
     expect(button(SWITCH)).toBeTruthy();
-    act(() => client.push({ camOn: false }));
+    act(() => client.push({ camOn: false, tiles: [{ ...ME, hasVideo: false }] }));
     expect(button(SWITCH)).toBeNull();
   });
 
