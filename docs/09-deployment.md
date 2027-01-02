@@ -297,6 +297,28 @@ Owner rule (2026-10-28): «dont make stripe available for the normal production 
 - Keys are entered on the web: «التكاملات» › «الدفع الإلكتروني (Stripe)» (Vault `integration:STRIPE_API_KEY` / `integration:STRIPE_WEBHOOK_SECRET`; a live key only with `FEATURE_STRIPE=live`, a sandbox key only without, else refused). The server env `STRIPE_API_KEY` / `STRIPE_WEBHOOK_SECRET` is only a fallback, and a key of the other mode there fails the boot (a sandbox one under `live`: keep the VPS `.env` free of it).
 - **To switch it all off:** delete the `FEATURE_STRIPE` and `API_PUBLIC_URL` lines from `deploy/staging/docker-compose.yml` and redeploy (every Stripe URL is 404 again; the test app's Stripe screens then show nothing).
 
+## The automatic renewal link (docs/30 §6): switching it on and off
+
+It is **OFF** after the release. Nothing is sent and no link is made until an admin switches the notification «رسالة انتهاء الباقة ورابط التجديد» (`package_renewal`) on, on the website.
+
+**Order of switching it on:**
+
+1. The release has finished on every copy (an old copy shows a link without a package as the plain page, and a website tab opened before the release must be reloaded before its notifications list works).
+2. The sender in use today for renewals (the script, or messages by hand from the CRM) is off. The platform cannot check this: what is sent straight from the CRM leaves no row here, and the family would get two messages.
+3. Not before 8 January 2027, unless the owner says renewals are outside the Rajab offer (2 free lessons until 7 January): the automatic link sells the normal package.
+4. «الإشعارات» on the website → the switch of this row → read the list (who would get it, at which price, the text) → confirm. Something missing stands on top and holds the button: online payment off, a template not approved or with other blanks, sending or automatic messages stopped.
+5. Watch the first family: «روابط الدفع» shows its link, the chat shows the message.
+
+Keep the number of this row on «رقم القالب»: the chat number does not hold these templates.
+
+**Never submit or approve the template `renewal_due`** at Meta or in «القوالب». Old rows of it wait in the queue only because it is not approved; an approval would send them all. Nothing of the renewal link reads, changes or sends them.
+
+**Way back.** Switch it OFF: no family message from it within a minute; links already sent stay payable and are followed until they are paid or end. If the code must go back too, first cancel the open links it cannot serve:
+
+`update public.payment_links set status = 'cancelled' where status = 'open' and subscription_id is null and id in (select link_id from public.package_renewals);`
+
+The table and the two templates may stay; nothing else needs undoing.
+
 ## Migrations and the rolling deploy
 
 A deploy applies the migrations first (`deploy-staging` job `migrate`), then rolls the API copies one at a time (`deploy/staging/roll.sh`). Until the roll ends, copies still on the old code serve against the new schema, so a migration only **expands** it: new tables, nullable columns or columns with a default, new functions and signatures, new enum values, indexes, policies, triggers. A code rollback then needs no SQL.

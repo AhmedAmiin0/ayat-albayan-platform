@@ -109,7 +109,7 @@ The two lines are two **roles**, not a list: notifications is mandatory and the 
 1. **No pg_cron.** Every scheduled producer is an in-process timer in the one worker (`common/jobs/ticker`). DB-side producers are only the booking/reschedule RPCs that insert `messages` rows in the same transaction.
 2. **Two pipelines.** WhatsApp: the `public.messages` table is the queue (`status='queued'`, unique `dedup_key`), drained by `MessageSender` (`whatsapp/message.sender.ts`, 50 rows per pass `:16`, every 30 s `whatsapp/sender-timing.ts:2`). Bell + web push + Expo: `PushService` (`common/push/push.service.ts`) writes one `push_notifications` row (dedup `{kind}:{subject}:{profile_id}`, `:37`) then fans out without awaiting (`push.channels.ts`). **Email: none** (`me/account.auth.ts:20` "no SMTP").
 3. **Gates.** Every WhatsApp send: notifications line configured + `settings.messaging_enabled` (`send-gate.ts:24-26`), plus `WA_ALLOWED_RECIPIENTS`. While closed, rows stay queued.
-4. **`auto_messages_enabled`** governs only `AUTOMATIC_KEYS` = reminder keys + `follow_up_slots` + `renewal_due` + `lesson_rating` with `created_by` null (`whatsapp/send-stale.ts:96`). OFF: jobs don't queue them and the sender fails queued ones `auto_off`. Booking confirmations, `report_ready`, `teacher_new_student`, meeting invites and admin sends are not affected.
+4. **`auto_messages_enabled`** governs only `AUTOMATIC_KEYS` = reminder keys + `follow_up_slots` + `renewal_due` + `lesson_rating` + the two renewal templates of docs/30 §6, with `created_by` null (`whatsapp/sender/automatic/`). OFF: jobs don't queue them and the sender fails queued ones `auto_off`. Booking confirmations, `report_ready`, `teacher_new_student`, meeting invites and admin sends are not affected.
 5. **Language fixed to Arabic**: one `message_templates` row per key, `language default 'ar'`; parameter text Arabic (`server-text.ts:10` "owner decision pending on English").
 6. **Line per template**: `message_templates.line` (default notifications; all 15 producer keys seeded notifications, `…340_template_lines.sql:27-33`); admin can move it (`PATCH /messaging/templates/:key/line`). Session texts prefer the chat line while its window is open.
 7. **Retries** (all WhatsApp): `MAX_SEND_ATTEMPTS = 6`, backoff 1/5/25/60/60 min (cap 1 h, about 2.5 h in all), only throttling/outage retried (also behind a CRM `meta_error` and in a `failed` delivery status), `uncertain` fails at once, auth failure holds the line 15 min uncounted (`whatsapp/send-plan.ts:27,57-69`). Final failure / Meta `failed` webhook → `reminder_failed` push to admins (`message.worker.ts:113-124`). Admin recovery: `POST /messages/:id/retry|sent-manually|hand-off`.
@@ -124,6 +124,7 @@ The two lines are two **roles**, not a list: notifications is mandatory and the 
 | FollowUpsJob | `modules/follow-ups/follow-ups.job.ts` | 60 s / 5 min | W13 |
 | RatingJob | `modules/lesson-rating/rating.job.ts` | 45 s / 5 min + LessonEvents | W14 |
 | AlertsJob | `modules/subscriptions/alerts.job.ts` | 5 min / 15 min + LessonEvents | W11, P5, admin tasks |
+| PackageRenewalsJob | `finance/stripe/renewals/package-renewals.job.ts` (only with `FEATURE_STRIPE`) | 60 s / 60 s | W12, P5 |
 | ReportPdfJob | `modules/report-pdf/report-pdf.job.ts` | 30 s / 60 s + kick | W10 |
 | MessageSender | `whatsapp/message.sender.ts` | 30 s / 30 s + kicks | all WhatsApp |
 | PushReceiptsJob | `modules/push/push-receipts.job.ts` | 2 min / 15 min | Expo receipts, dead tokens |
@@ -146,7 +147,7 @@ Event bus: `LessonEvents` (`common/events/lesson-events.ts`), in-process, after 
 | W9 | Teacher new student | teacher | `booking/teacher-alert.service.ts` after booking | `teacher_new_student` | `teacher_whatsapp_new_student` (true) + approved | immediate | `teacher_new_student:{first_lesson}:{teacher}` | toggle |
 | W10 | Report PDF | guardian | report submit → ReportPdfJob → `report-pdf.queries.ts` | `report_ready` (document header, 7-day signed link) | **none** | once rendered | `report_ready:{report_id}` (never re-sent after edit) | PDF retry only |
 | W11 | Renewal due | guardian | `subscriptions/alerts.service.ts` (events, money writes, 15-min sweep) | `renewal_due` | auto + `renewal_alert_remaining` (2) | remaining ≤ threshold | `renewal_due:{subscription}` | accounts + messaging sections |
-| W12 | Unpaid / expiry | — | **no WhatsApp** (TODO R-MSG-01 in `alerts.service.ts:14-15`) | — | — | — | — | — |
+| W12 | Package finished: renewal link (docs/30 §6) | guardian | PackageRenewalsJob | `academy_package_renewal_link_v1`; held back by Meta → `package_finished`, then a plain text | rule `package_renewal` (**OFF** by default) + auto + both templates approved + payments on | 2 h after the package was found finished, 09:00–20:30 in the guardian's zone | `renewal_link:` / `package_finished:` / `renewal_reply:` + `{finished subscription}` | «الإشعارات», switched on from the website after the list. While it is on, W11 queues no new row. Unpaid / expiry by itself: still no WhatsApp |
 | W13 | Lead follow-up with 2 slots | lead | FollowUpsJob | `follow_up_slots` (+ «وقف الرسايل» `stop:<lead>`) | auto; lead status; not paused | `follow_up_hours` [24,72]; slots `follow_up_slots_from_hours` 12 → `_to_days` 7 | `follow_up_slots:{lead}:{cycle}:{stage}` | settings; per-lead pause |
 | W14 | Lesson rating buttons | guardian | RatingJob | `lesson_rating` | `feedback_mode=='buttons'` + auto + approved | after completed/late; expires 72 h | `lesson_rating:{lesson}:{guardian}` | FeedbackModeSwitch |
 | W15 | Rating by hand | guardian | inbox (`lesson-rating/rating.send.service.ts`) | `lesson_rating` | admin | immediate | `admin:{phone}:rating:{reqId}` | button |
@@ -165,7 +166,7 @@ Expiry: lesson-timed keys drop if the lesson started, was cancelled or moved (`s
 | P2 | `new_message` | admins + owning sales | inbound (10-min bucket per phone) | permission only |
 | P3 | `lesson_needs_confirmation` | admins | RemindersJob, lesson still `scheduled` within `reminder_minutes_before`; runs even with auto OFF | — |
 | P4 | `report_submitted` | admins | `reports/report-follow-up.ts` | — |
-| P5 | `payment_due` | admins | renewal/unpaid task raised | threshold |
+| P5 | `payment_due` | admins; the student's assistant | renewal/unpaid task raised; for the assistant a renewal a person must look at (docs/30 §6, once per package and reason, opens the chat) | threshold; rule `package_renewal` |
 | P6 | `reminder_failed` | admins | final WhatsApp failure; auth failure once per line per day | — |
 | P7 | `new_student` | the teacher | after booking (`booking/teacher-alert.plan.ts`), always on | — |
 | P8 | `meeting_invite` | invited staff | invite / move / cancel | — |

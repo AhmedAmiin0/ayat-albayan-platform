@@ -127,6 +127,10 @@ all 37 active students have a channel). Keep it working; add the WhatsApp mode.
     `packages/shared`) are neither sent to her nor listed or counted in her bell;
   - why a report's PDF failed is the office's to read (`pdf_error` is null for her); her own report
     texts stay as she wrote them, since a saved draft would store the mask;
+  - a teacher reads no price and no payment address: the renewal template and any message whose text
+    holds `/pay/<token>` (also a link staff sent by hand) is not in her list, page, delta, sync,
+    searches or quotes (`visibleToTeacher`, `apps/api/src/modules/messaging/inbox/teacher-threads`).
+    Her sync key is `teacher:r3`, so phones drop rows they stored before. Staff read everything;
   - Realtime for teachers carries ids only (rule 20); check RLS on `messages` for the teacher role;
   - a contract test fails if any teacher-facing response contains an E.164-looking string.
 - Sends: from the chosen number. Outside the 24 h window the text enters the existing

@@ -312,6 +312,11 @@ no `wa_message_id`, `error_code` `uncertain` / `crm_uncertain`, created in the l
   db: no such crm row (the normal case: staff sent it from the CRM's dashboard) → nothing, no CRM call.
   Otherwise `GET /conversations/{conversation_id}/messages?limit=50` (finds the item with that wamid) and
   `GET /conversations/{conversation_id}` (its contact's phone, made E.164 with `waIdToE164`).
+- **A failure that comes before its message id** (`webhook/status/`): Meta's refusal may reach us before the
+  CRM's answer to our send, and the CRM reports it once. A `failed` status for an id no row holds is looked
+  up once more after 10 s, off the request (the CRM has its 200 by then); still unknown → dropped and
+  logged with the last 4 characters of the id. In memory only: a restart within the 10 s loses it, and a
+  renewal message then ends as `not_delivered` after 48 h (docs/30 §6).
 - **The read** is every uncertain row of the last 6 h 10 min (newest first, at most 500; a full read is not
   trusted and confirms nothing), kept to the crm ones in code. One CRM account = one WhatsApp number is
   assumed: every crm line and number shares `WACRM_API_BASE` / `WACRM_API_KEY`.
