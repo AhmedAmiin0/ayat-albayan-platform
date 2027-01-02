@@ -3,9 +3,9 @@ import { browserTabPort, logWarning, type GateStatus } from '@ab/mobile-kit';
 import { goHomeFrom } from '@/core/links/link-home';
 
 /**
- * Opens a lesson's own meeting link, or a meeting's web page, in an in-app browser tab once it is
- * known (null: not yet, or not external). The reader's landing (only a teacher reaches a lesson's
- * target) replaces the link screen beneath the tab, so back never returns to its spinner. A tab
+ * Opens a lesson's own meeting link, or a link's web page, in an in-app browser tab once it is
+ * known (null: not yet, or not external). The reader's way home (only a teacher reaches a lesson's
+ * target) takes the link screen from beneath the tab, so back never returns to its spinner. A tab
  * that cannot open keeps the link screen and answers the link, for the invalid-link screen's
  * browser action.
  */

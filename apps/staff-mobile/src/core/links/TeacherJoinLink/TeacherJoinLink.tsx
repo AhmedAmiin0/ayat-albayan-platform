@@ -1,4 +1,3 @@
-import { Redirect } from 'expo-router';
 import { InvalidLinkScreen } from '@ab/mobile-kit';
 import { MeetingJoinLink } from '@/core/links/MeetingJoinLink';
 import { TeacherLinkGate } from '@/core/links/TeacherLinkGate';
@@ -12,12 +11,12 @@ import { useTeacherJoinLink } from './use-teacher-join-link';
  * A link acts once. Another screen of the app above it (an answered call's room, a chat, another
  * link) uses it up: nothing of it stays to ask, join or open, and uncovered it is the reader's
  * landing, never the room they have just left. Only a lesson that still waits for its room goes on
- * waiting when that screen goes (use-link-cover.ts).
+ * waiting when that screen goes (use-link-cover.ts). Over a room that runs on this phone it is no
+ * place to stay: it leads back to that room, unless the lesson is held elsewhere.
  */
 export function TeacherJoinLink() {
-  const { url, home, goHome, cover, token, meeting } = useTeacherJoinLink();
-  if (cover === 'above') return null;
-  if (cover === 'gone') return <Redirect href={home} />;
+  const { url, goHome, shown, token, meeting } = useTeacherJoinLink();
+  if (!shown) return null;
   if (meeting !== null) return <MeetingJoinLink key={url} link={meeting} />;
   if (token === null) return <InvalidLinkScreen url={url} onHome={goHome} />;
   return (

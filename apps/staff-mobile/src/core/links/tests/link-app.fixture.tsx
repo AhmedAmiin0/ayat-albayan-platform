@@ -1,5 +1,7 @@
-import { AppText } from '@ab/mobile-kit';
+import { AppText, Button } from '@ab/mobile-kit';
+import { useRunningRoom } from '@ab/mobile-kit/testing';
 import { useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { TabStack } from '@/core/nav/TabStack';
 import TabsLayout from '../../../../app/(tabs)/_layout';
 import RootLayout from '../../../../app/_layout';
@@ -15,9 +17,20 @@ function ReportStub() {
   return <AppText>{`report-form ${lessonId ?? ''}`}</AppText>;
 }
 
+/** Its button in the room: it turns the room off, or on, as leaving and joining do. */
+export const ROOM_SWITCH = 'room switch';
+
+/** Runs from the start and holds the phone's one room, as the real screen does, until left. */
 function RoomStub() {
   const { kind, id } = useLocalSearchParams<{ kind?: string; id?: string }>();
-  return <AppText>{`room ${kind ?? ''} ${id ?? ''}`}</AppText>;
+  const [running, setRunning] = useState(true);
+  useRunningRoom(running);
+  return (
+    <>
+      <AppText>{`room ${kind ?? ''} ${id ?? ''}`}</AppText>
+      <Button label={ROOM_SWITCH} onPress={() => setRunning(!running)} />
+    </>
+  );
 }
 
 /** The real root, native intent, link routes and teacher layout; the screens beyond are stubs. */
