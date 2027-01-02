@@ -53,20 +53,30 @@ when it is installed, a staff link opens the staff app, a shared link always ope
   app's, so Android opened the browser. A lesson on Google Meet keeps its plain Meet link. The
   academy's main calendar keeps the classroom page, since the token names one teacher. `<API>` is
   `API_PUBLIC_URL`; without an https address there, every text keeps the classroom page.
-- **What a press of that link does** is read from the lesson at that moment: our classroom or the
-  stored link, whichever holds it now; nothing once it was cancelled, moved to another row, given to
-  another teacher, or ended more than two hours ago. The signature itself lives 90 days past the
-  planned end, so a lesson moved to another day keeps the links already sent. A browser goes on to
-  `/classroom/<lesson>`, behind the sign-in, as before.
-- **Before the room opens** (15 minutes ahead; most reminders come an hour ahead)
-  `GET /teacher/join-links/:token` answers the classroom page with `opens_at`. The app says when the
-  room opens; an app whose script does not read the field opens that page in a browser tab.
-- **An invited teacher's meeting link** is `<API>/join/<43 characters>.meeting`, for a teacher picked
-  from the staff (a link and a text to copy, beside the notification) or typed by the number on
-  record. In the app it opens the meeting's room for any signed-in staff role; signed out, refused or
-  before its time it opens `/m/<token>`. A browser goes straight to that page, and an app whose
-  script knows no meetings is told to open it. The mark gives the token a join token's shape, which
-  is what makes such an app ask.
+- **What a press of that link does.** In the app, for the signed-in teacher it names, the lesson is
+  read at that moment: our classroom or the stored link, whichever holds it now; nothing once it was
+  cancelled, moved to another row, given to another teacher, or ended more than two hours ago. A
+  browser knows nobody, so it always goes on to `/classroom/<lesson>`, behind the sign-in, as before:
+  a text forwarded to somebody else never leads to a Google Meet room. The signature lives 90 days
+  past the planned end, so a lesson moved to another day keeps the texts already sent.
+- **The button of the same message** has a token of its own purpose, as before: it closes two hours
+  after the planned end, and in a browser too it leads to where the lesson is held.
+- **Before the room opens** `GET /teacher/join-links/:token` answers the classroom page with
+  `opens_at`: 15 minutes ahead, or later when `settings.join_opens_before_min` is less, as the room's
+  own join holds (most reminders come an hour ahead). The app says when the room opens, asks again at
+  that time while its screen is in front, and lets the teacher in; an app whose script does not read
+  the field opens that page in a browser tab.
+- **A link screen acts once, and only in front.** Left under another screen it opens nothing; a reader
+  who leaves while the join is on its way stays where they went. No answer (no connection, a 5xx) says
+  the lesson could not be opened and offers to try again; only the api's refusal calls a link old.
+- **An invited teacher's meeting link** is `<API>/join/<key>.meeting`. For a teacher picked from the
+  staff (a link and a text to copy, beside the notification) the key is the meeting's id: it opens
+  nothing without a staff sign-in, so the table keeps no token for them and a forwarded link gives
+  nobody a guest's seat. For one typed by the number on record it is their personal token, as in
+  `/m/<token>`. In the app both open the meeting's room for any signed-in staff role, or say when it
+  opens; signed out, an id asks for the app's sign-in and a token opens `/m/<token>`. A browser goes
+  on to `/meeting/<id>` or `/m/<token>`, and an app whose script knows no meetings is told to open
+  that page. The mark gives the key a join token's shape, which is what makes such an app ask.
 - Admins, assistants and salespeople get no link of their own yet: an app without this script opens
   `/join/` for a teacher only. `MeetingLinks.staff` decides it, and may name every role once phones
   have the update. The general link copied for guests is always `/m/<token>`.

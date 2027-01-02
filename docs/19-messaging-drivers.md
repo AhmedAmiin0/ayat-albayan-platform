@@ -543,16 +543,18 @@ same-origin path (`/…`, not `//` or `/\`) is followed. Tokens sent before keep
 answering links already sent; `short_links` stays; the report PDF's feedback link still uses it).
 `teacher_lesson_v3` (migration `20261106001300`, UTILITY, ar, notifications line, not_submitted until the admin
 submits it): body {{1}} teacher, {{2}} students, {{3}} codes, {{4}} time in the teacher's tz, {{5}} duration,
-{{6}} the meeting link (also in the text; a platform lesson names our classroom alone, as the same
-`<API>/join/<token>` its button opens, and so do the older reminder's {{2}} and the CRM line); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
+{{6}} the meeting link (also in the text; a platform lesson names our classroom alone, as a
+`<API>/join/<token>` of its own purpose, and so do the older reminder's {{2}} and the CRM line); URL buttons «ادخل الحلقة» `https://api.ayatalbayan.com/join/{{1}}` and
 «تقرير الحلقة» `https://app.ayatalbayan.com/teacher-report/{{1}}` (a button only; {{1}} = the lesson id since 2026-11-14). Definition:
 `packages/shared/src/messaging/templates/teacher-lesson-v3.ts`; a send fills each URL button from
 `template_params.buttons` by URL order. Once approved, the same-day teacher reminder and the new-student alert
 go as it (their dedup keys unchanged); until then they keep their templates with direct links.
-`GET <API>/join/:token`: a pair token (context `teacher-join|`, signed for 90 days past the planned end) → 302 to
-the lesson's own room (its stored http(s) link, or `/classroom/<id>` for a platform lesson or none), only while the
-lesson is still the token's teacher's, not cancelled/moved and not over for 2 h; else the `shortLinks.notFound` page.
-`/join/<43 characters>.meeting` is a teacher's meeting invitation: → 302 to `/m/<token>` (docs/72 Part 6). `GET <API>/report-link/
+`GET <API>/join/:token`: a pair token (context `teacher-join|`, the lesson's end + 2 h) → 302 to the lesson's own
+room (its stored http(s) link, or `/classroom/<id>` for a platform lesson or none), only while the lesson is
+still the token's teacher's and not cancelled/moved; else the `shortLinks.notFound` page. The token of a link
+written in a text (context `teacher-page|`, signed for 90 days past the planned end) → 302 to `/classroom/<id>`,
+always. `/join/<id or token>.meeting` is a teacher's meeting invitation: → 302 to `/meeting/<id>` or `/m/<token>`
+(docs/72 Part 6). `GET <API>/report-link/
 legacy/*` (the old Vercel redirector forwards `/r/<path>` there): `teacher/report/<lessonId>` or the old Apps
 Script's `<AB-code>/<teacher name>/<…>` (the pair's lesson started in the last 24 h, else its next one today) →
 302 to that lesson's signed-in report page (`/teacher/report/<id>`, since 2026-11-14); anything else the same «invalid link» page. Rate-limited per IP a
