@@ -26,7 +26,10 @@ function codeFiles(dir: string): string[] {
 
 const mockRealtime = jest.fn();
 let mockInbox = true;
-jest.mock('@/inbox', () => ({ useInboxRealtime: (on: boolean) => mockRealtime(on) }));
+jest.mock('@/inbox', () => ({
+  useInboxRealtime: (on: boolean) => mockRealtime(on),
+  usePipelineAccess: () => ({ read: false }),
+}));
 jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({
   ...jest.requireActual('@ab/mobile-kit/auth/use-permissions'),
   usePermissions: () => ({}),

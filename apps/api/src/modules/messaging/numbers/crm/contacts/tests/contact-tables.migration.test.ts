@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { migration } from './contact-migrations.test-util';
+import { migration } from '@/common/db/migration-text.test-util';
 
 // Migrations 20261229000100 and 110 read as text; the rows and policies run on a real database in
 // e2e/tests/messaging/crm-contacts*.sql.spec.ts.

@@ -732,7 +732,7 @@
   },
   "src/core/auth/route-permissions.ts": {
     "stylistic/max-len": {
-      "count": 3
+      "count": 2
     }
   },
   "src/core/auth/use-tab-open.ts": {

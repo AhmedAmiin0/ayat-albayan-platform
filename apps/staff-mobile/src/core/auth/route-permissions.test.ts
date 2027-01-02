@@ -1,5 +1,11 @@
 import { PERMISSIONS } from '@ab/catalog';
-import { allowedRows, canOpen, ROUTE_PERMISSION, type RouteKey, tabOpen } from './route-permissions';
+import {
+  allowedRows,
+  canOpen,
+  ROUTE_PERMISSION,
+  type RouteKey,
+  tabOpen,
+} from './route-permissions';
 
 test('every route needs a permission that exists in the catalog', () => {
   for (const permission of Object.values(ROUTE_PERMISSION))
@@ -52,4 +58,11 @@ test('the Inbox tab stays for leads.read alone (it hosts the leads list); other 
   expect(tabOpen((p) => p === 'payments.read', 'inbox')).toBe(false);
   expect(tabOpen((p) => p === 'leads.read', 'students')).toBe(false);
   expect(tabOpen((p) => p === 'students.read', 'students')).toBe(true);
+});
+
+test('the Inbox tab also opens for the pipeline alone; a message push passes no pipeline', () => {
+  const none = () => false;
+  expect(tabOpen(none, 'inbox', true)).toBe(true);
+  expect(tabOpen(none, 'inbox')).toBe(false);
+  expect(tabOpen(none, 'students', true)).toBe(false);
 });

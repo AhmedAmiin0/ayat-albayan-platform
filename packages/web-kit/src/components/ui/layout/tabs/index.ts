@@ -1,1 +1,1 @@
-export { tabIds, type TabOption, Tabs } from './Tabs';
+export { tabIds, Tabs, type TabOption, type TabsProps } from './Tabs';

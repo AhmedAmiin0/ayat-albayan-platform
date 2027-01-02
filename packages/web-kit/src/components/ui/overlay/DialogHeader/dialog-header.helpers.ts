@@ -10,7 +10,7 @@ export const headerClasses = (hasGlyph: boolean) => ({
     hasGlyph && 'sm:grid-cols-[auto_minmax(0,1fr)_auto]',
   ),
   title: cn(
-    'font-display text-[22px] font-bold leading-normal sm:text-[27px]',
+    'font-display text-[22px] font-bold leading-normal wrap-anywhere sm:text-[27px]',
     hasGlyph && 'max-sm:col-span-full max-sm:row-start-2',
   ),
   close: cn(

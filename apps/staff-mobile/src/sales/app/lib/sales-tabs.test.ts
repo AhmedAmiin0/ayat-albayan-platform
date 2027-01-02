@@ -12,7 +12,10 @@ const shown = (can: (p: Permission) => boolean) =>
     .map((tab) => tab.name);
 
 test('the full sales role: «اليوم» first (her landing), then chats, students, schedule, more', () => {
-  const tabs = salesTabItems(holds('inbox.read', 'self.sales', 'self.sales_academy', 'self.sales_earnings'), '3');
+  const tabs = salesTabItems(
+    holds('inbox.read', 'self.sales', 'self.sales_academy', 'self.sales_earnings'),
+    '3',
+  );
   expect(tabs.map((tab) => tab.title)).toEqual([
     t.mobile.today,
     t.sales.nav.chats,
@@ -32,4 +35,11 @@ test('without self.sales_academy: no «اليوم», students or schedule tab; s
 test('without inbox.read: «اليوم» still leads; «المزيد» always stays', () => {
   expect(shown(holds('self.sales_academy'))).toEqual(['today', 'students', 'schedule', 'more']);
   expect(shown(() => false)).toEqual(['more']);
+});
+
+test('pipeline.read alone (its switch on) opens the chats tab for its pipeline view; off, not', () => {
+  const tabs = (pipeline: boolean) =>
+    salesTabItems(holds('self.sales'), undefined, pipeline).filter((tab) => !tab.hidden);
+  expect(tabs(true).map((tab) => tab.name)).toEqual(['inbox', 'more']);
+  expect(tabs(false).map((tab) => tab.name)).toEqual(['more']);
 });

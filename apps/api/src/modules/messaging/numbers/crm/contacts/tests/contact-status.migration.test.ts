@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { functionBody, migration } from './contact-migrations.test-util';
+import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
 const status = migration('20261229000140_contact_status_follow.sql');
 const phase2 = migration('20261227000110_inbox_status.sql');

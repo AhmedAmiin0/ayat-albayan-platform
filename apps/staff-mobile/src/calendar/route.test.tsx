@@ -5,7 +5,10 @@ import { TabStack } from '@/core/nav/TabStack';
 import TabsLayout from '../../app/(tabs)/_layout';
 
 // The routing test allows every permission and no badge because those reads need the API.
-jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({ usePermissions: () => () => true }));
+jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({
+  usePermissions: () => () => true,
+  useMeActor: () => null,
+}));
 jest.mock('@/core/nav/use-inbox-badge', () => ({ useInboxBadge: () => undefined }));
 jest.mock('@/core/push/usePushRegistration/usePushRegistration', () => ({ usePushRegistration: () => undefined }));
 

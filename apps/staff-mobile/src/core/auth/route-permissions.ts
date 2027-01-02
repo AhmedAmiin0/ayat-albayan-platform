@@ -49,9 +49,15 @@ export function canOpen(can: Can, route: RouteKey): boolean {
 
 export type TabRoute = 'today' | 'schedule' | 'inbox' | 'students';
 
-/** Is this bottom tab in the bar? The Inbox tab also hosts the leads list, so leads.read keeps it. */
-export function tabOpen(can: Can, tab: TabRoute): boolean {
-  return tab === 'inbox' ? canOpen(can, 'inbox') || can('leads.read') : canOpen(can, tab);
+/**
+ * Is this bottom tab in the bar? The Inbox tab also hosts the leads list and the pipeline, so
+ * leads.read keeps it, and so does `pipeline` (usePipelineAccess().read: the switch, the base
+ * role and the key). A message push passes no third argument: it never opens a chat for a
+ * pipeline-only viewer.
+ */
+export function tabOpen(can: Can, tab: TabRoute, pipeline = false): boolean {
+  if (tab !== 'inbox') return canOpen(can, tab);
+  return canOpen(can, 'inbox') || can('leads.read') || pipeline;
 }
 
 /** The rows `can` allows; a section whose list comes back empty is not drawn at all. */

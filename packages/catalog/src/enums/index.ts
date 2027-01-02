@@ -97,7 +97,8 @@ export const DURATIONS = [30, 45, 60, 90] as const;
 /** 0 = Sunday to 6 = Saturday (docs/06; same as JS Date#getDay). */
 export const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 
-export type LeadStatus = (typeof LEAD_STATUSES)[number];
+export const leadStatusSchema = z.enum(LEAD_STATUSES);
+export type LeadStatus = z.infer<typeof leadStatusSchema>;
 export type LeadSource = (typeof LEAD_SOURCES)[number];
 export const lessonStatusSchema = z.enum(LESSON_STATUSES);
 export type LessonStatus = z.infer<typeof lessonStatusSchema>;

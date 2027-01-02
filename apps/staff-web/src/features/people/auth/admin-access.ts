@@ -32,11 +32,12 @@ export const ADMIN_PAGES: readonly (readonly [prefix: string, permission: Permis
   ['/admin/activity', 'activity.read'],
   ['/admin/roles', 'roles.manage'],
   ['/admin/users', 'users.read'],
-  // Last: these answer «not found» while the contacts switch is off, so they never are the landing.
+  // Last: these answer «not found» while their switch is off, so they never are the landing.
   ['/admin/contacts', 'contacts.read'],
   ['/admin/contacts/tags', 'tags.manage'],
   ['/admin/contacts/fields', 'fields.manage'],
   ['/admin/contacts/import', 'contacts.import'],
+  ['/admin/pipeline', 'pipeline.read'],
 ];
 
 /** The /admin home is the dashboard. */
@@ -55,10 +56,14 @@ export function pagePermission(pathname: string): Permission | null {
   return best ? best[1] : null;
 }
 
+/** docs/77-crm-pipeline-plan «The screens»: no landing page picks the pipeline. */
+const NEVER_LANDING = '/admin/pipeline';
+
 /** The first page this user may open: the dashboard, else the first page in ADMIN_PAGES. */
 export function firstAllowedPage(me: Me | null): string | null {
   if (canDo(me, HOME)) return '/admin';
-  return ADMIN_PAGES.find(([, p]) => canDo(me, p))?.[0] ?? null;
+  const open = ADMIN_PAGES.filter(([path]) => path !== NEVER_LANDING);
+  return open.find(([, p]) => canDo(me, p))?.[0] ?? null;
 }
 
 /**

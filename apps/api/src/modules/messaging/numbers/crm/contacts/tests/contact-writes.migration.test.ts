@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { functionBody, migration } from './contact-migrations.test-util';
+import { functionBody, migration } from '@/common/db/migration-text.test-util';
 
 const writes = migration('20261229000160_contact_writes.sql');
 const merge = migration('20261229000165_contact_merge.sql');

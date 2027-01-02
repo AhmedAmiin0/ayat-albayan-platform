@@ -4,6 +4,7 @@ import { fakePolicy, type FakePolicyInput } from '@/modules/messaging/notificati
 import type { QueuedMessage } from '@/modules/messaging/reminders/queued-row';
 import type { FollowUpSlots } from './follow-up-slots';
 import { sampleLead } from './follow-ups.fakes';
+import { FollowUpTiming } from './follow-up-timing';
 import { FollowUpsJob } from './follow-ups.job';
 import type { FollowUpLeadRow, StageRow } from './follow-ups.plan';
 import type { AdvanceInput, FollowUpsRepo } from './follow-ups.repo';
@@ -51,8 +52,7 @@ export function setup(opts: JobSetup = {}) {
   const job = new FollowUpsJob(
     queries as unknown as FollowUpsRepo,
     slots as unknown as FollowUpSlots,
-    settings,
-    fakePolicy(opts.rules),
+    new FollowUpTiming(settings, fakePolicy(opts.rules)),
   );
   return { job, queries, slots, queued, advanced, keys };
 }

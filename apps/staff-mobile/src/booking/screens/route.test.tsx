@@ -10,7 +10,10 @@ import { lesson, yusuf } from '@/today/testing/fixtures';
 // The makeup wizard is a screen of the Students tab's stack, so the root stack's admin gate
 // (Stack.Protected on (tabs)) covers it: a teacher never reaches it.
 // The tabs' permission and badge reads need the API: allow everything, no badge, in this routing test.
-jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({ usePermissions: () => () => true }));
+jest.mock('@ab/mobile-kit/auth/use-permissions', () => ({
+  usePermissions: () => () => true,
+  useMeActor: () => null,
+}));
 jest.mock('@/core/nav/use-inbox-badge', () => ({ useInboxBadge: () => undefined }));
 jest.mock('@/core/push/usePushRegistration/usePushRegistration', () => ({ usePushRegistration: () => undefined }));
 jest.mock('@/booking/makeup/MakeupWizard', () => ({

@@ -56,6 +56,7 @@ import { RolesModule } from './modules/people/roles/roles.module';
 import { SalesModule } from './modules/sales/sales/sales.module';
 import { SalesRegistrationModule } from './modules/sales/sales-registration/sales-registration.module';
 import { SalesStudentsModule } from './modules/sales/sales-students';
+import { PipelineModule } from './modules/sales/pipeline';
 import { PeopleEditModule } from './modules/people/people-edit';
 import { SignInModule } from './modules/people/sign-in';
 import { SchedulingModule } from './modules/teaching/scheduling/scheduling.module';
@@ -77,8 +78,7 @@ import { ScriptRelayModule } from './modules/messaging/whatsapp';
     CacheModule,
     ProcessRoleModule,
     IntegrationConfigModule,
-    AuditModule,
-    AuthModule,
+    ...[AuditModule, AuthModule],
     ClientUsageModule,
     ActivityModule,
     ConfigStoreModule,
@@ -96,7 +96,7 @@ import { ScriptRelayModule } from './modules/messaging/whatsapp';
     PeopleEditModule,
     TeachersModule,
     TeacherStudentsModule,
-    LeadsModule,
+    ...[LeadsModule, PipelineModule],
     SalesModule,
     SalesRegistrationModule,
     JobApplicantsModule,

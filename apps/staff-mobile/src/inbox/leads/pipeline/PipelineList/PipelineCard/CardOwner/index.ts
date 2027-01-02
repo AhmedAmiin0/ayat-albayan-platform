@@ -1,0 +1,1 @@
+export { CardOwner } from './CardOwner';

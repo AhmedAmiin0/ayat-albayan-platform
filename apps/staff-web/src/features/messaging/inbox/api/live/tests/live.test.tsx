@@ -48,8 +48,11 @@ async function mount(enabled = true) {
   await act(async () => undefined);
   const keys = () => refetch.mock.calls.map(([f]) => f?.queryKey?.slice(1).join(' '));
   const calls = () => refetch.mock.calls;
-  const badges = () => invalidate.mock.calls.length;
-  return { hook, keys, calls, badges, deltas: () => deltas.mock.calls.length };
+  const badges = () =>
+    invalidate.mock.calls.filter(([f]) => f?.queryKey === threadKeys.navCount).length;
+  const pipelines = () =>
+    invalidate.mock.calls.filter(([f]) => f?.queryKey?.[1] === 'pipeline').length;
+  return { hook, keys, calls, badges, pipelines, deltas: () => deltas.mock.calls.length };
 }
 const send = (phone: string) => act(async () => rt.hooks.event?.({ payload: { phone } }));
 
@@ -80,6 +83,7 @@ describe('useInboxRealtime (web)', () => {
     await send(OPEN);
     expect([m.keys(), m.deltas()]).toEqual([['list'], 1]);
     expect(m.badges()).toBe(1);
+    expect(m.pipelines()).toBe(1);
     await act(() => vi.advanceTimersByTimeAsync(5_000));
     await send(OTHER);
     expect([m.keys(), m.deltas()]).toEqual([['list', 'list'], 1]);

@@ -22,6 +22,11 @@ vi.mock('@/features/messaging/contacts', () => ({
   contactsNavCan: (can: unknown) => can,
   useContactsOn: () => true,
 }));
+// The pipeline switch reads the public settings too; its own tests cover the nav filter.
+vi.mock('@/features/sales/pipeline', () => ({
+  pipelineNavCan: (can: unknown) => can,
+  usePipelineOn: () => true,
+}));
 
 // R-ACC-01: /account opens inside the shell each base role normally gets.
 describe('SHELL_OF', () => {

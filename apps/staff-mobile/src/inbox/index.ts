@@ -20,6 +20,8 @@ export { chatMaySend } from './thread/hooks/chat-window';
 export { TemplateCreateScreen, TemplateEditScreen, TemplatesScreen } from './composer/templates';
 export { useSendGate } from './shared/use-send-gate';
 export { CrmListGate } from './leads/crm';
+// docs/77 §8 «Pipeline»: hidden while crm_pipeline_enabled is off.
+export { usePipelineAccess } from './leads/pipeline';
 // docs/77 §8 «Contacts»: hidden while crm_contacts_enabled is off.
 export {
   ContactForm,

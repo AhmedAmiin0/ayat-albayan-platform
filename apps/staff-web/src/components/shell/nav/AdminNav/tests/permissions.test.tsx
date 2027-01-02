@@ -27,7 +27,7 @@ describe('AdminNav — dynamic roles', () => {
   });
 
   it('shows everything to the system admin (default)', () => {
-    expect(visibleGroups(() => true).flat()).toHaveLength(26);
+    expect(visibleGroups(() => true).flat()).toHaveLength(27);
   });
 
   it('«الأسعار» (price versions) is for pricing.manage; sales keep only the calculator', () => {

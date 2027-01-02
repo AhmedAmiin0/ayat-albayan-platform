@@ -4,6 +4,7 @@ import { ADMIN_NAV_ITEMS } from '@/components/shell/nav/admin-nav-items';
 import { AdminNav } from '@/components/shell/nav/AdminNav';
 import { AppShell } from '@/components/shell/layout/AppShell';
 import { contactsNavCan, useContactsOn } from '@/features/messaging/contacts';
+import { pipelineNavCan, usePipelineOn } from '@/features/sales/pipeline';
 import { CallProvider, useInboxRealtime } from '@/features/messaging/inbox';
 import { usePermissions, t } from '@ab/web-kit';
 import { PortalHome } from '@/features/people/portal';
@@ -31,7 +32,7 @@ const SALES_TITLES = [...SALES_NAV_ITEMS, ACCOUNT_TITLE];
 export function AdminShell() {
   const { can, loaded } = usePermissions();
   const counts = useNavCounts(can);
-  const navCan = contactsNavCan(can, useContactsOn());
+  const navCan = pipelineNavCan(contactsNavCan(can, useContactsOn()), usePipelineOn());
   useInboxRealtime(can('inbox.read'));
   const nav = loaded ? <AdminNav counts={counts} can={navCan} /> : <NavSkeleton />;
   return (
@@ -56,7 +57,7 @@ export function TeacherShell() {
 export function SalesShell() {
   const { can, loaded } = usePermissions();
   const unread = useSalesUnread(can);
-  const navCan = contactsNavCan(can, useContactsOn());
+  const navCan = pipelineNavCan(contactsNavCan(can, useContactsOn()), usePipelineOn());
   useInboxRealtime(can('inbox.read'));
   const nav = loaded ? <SalesNav can={navCan} unread={unread} /> : <NavSkeleton layout="row" />;
   return (

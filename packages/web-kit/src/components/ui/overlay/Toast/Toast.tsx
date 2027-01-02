@@ -16,12 +16,18 @@ export function Toast({
   duration = 5000,
   className,
 }: ToastProps) {
-  const { error, onMouseEnter, onMouseLeave } = useToast({ onDismiss, tone, duration });
+  const { error, onMouseEnter, onMouseLeave, onFocus, onBlur } = useToast({
+    onDismiss,
+    tone,
+    duration,
+  });
   return (
     <div
       role="status"
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onFocus={onFocus}
+      onBlur={onBlur}
       className={cn(
         'fixed bottom-4 end-4 z-50 flex max-w-[min(460px,calc(100vw-2rem))] animate-toast-in items-center gap-3 rounded-lg py-2.5 ps-3.5 pe-2.5 text-sm',
         error
@@ -31,13 +37,13 @@ export function Toast({
       )}
     >
       <NuqtaGlyph shape={error ? 'struck' : 'fill'} className={cn('size-[13px]', error ? 'text-danger' : 'text-inverse-gold')} />
-      <span>{message}</span>
+      <span className="min-w-0 wrap-anywhere">{message}</span>
       {action && (
         <button
           type="button"
           onClick={action.onClick}
           className={cn(
-            'ms-auto min-h-9 rounded-sm px-2 font-bold underline underline-offset-4',
+            'ms-auto min-h-11 sm:min-h-9 rounded-sm px-2 font-bold underline underline-offset-4',
             error ? 'text-lapis' : 'text-on-inverse',
           )}
         >

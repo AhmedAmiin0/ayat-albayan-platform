@@ -84,6 +84,7 @@ import { Route as AdminContactsContactIdRouteImport } from './routes/admin/conta
 import { Route as AdminContactsFieldsRouteImport } from './routes/admin/contacts/fields'
 import { Route as AdminContactsImportRouteImport } from './routes/admin/contacts/import'
 import { Route as AdminContactsTagsRouteImport } from './routes/admin/contacts/tags'
+import { Route as AdminPipelineIndexRouteImport } from './routes/admin/pipeline/index'
 import { Route as AdminSettingsAppearanceRouteImport } from './routes/admin/settings.appearance'
 import { Route as AdminSettingsCommunicationsRouteImport } from './routes/admin/settings.communications'
 import { Route as AdminSettingsCrmSectionsRouteImport } from './routes/admin/settings.crm-sections'
@@ -96,6 +97,7 @@ import { Route as AdminStudentsStudentIdRouteImport } from './routes/admin/stude
 import { Route as AdminTeachersTeacherIdRouteImport } from './routes/admin/teachers/$teacherId'
 import { Route as SalesContactsIndexRouteImport } from './routes/sales/contacts/index'
 import { Route as SalesContactsContactIdRouteImport } from './routes/sales/contacts/$contactId'
+import { Route as SalesPipelineIndexRouteImport } from './routes/sales/pipeline/index'
 import { Route as SalesShortLinksIndexRouteImport } from './routes/sales/short-links/index'
 import { Route as SalesShortLinksCodeRouteImport } from './routes/sales/short-links/$code'
 import { Route as SalesTemplatesIndexRouteImport } from './routes/sales/templates/index'
@@ -489,6 +491,11 @@ const AdminContactsTagsRoute = AdminContactsTagsRouteImport.update({
   path: '/contacts/tags',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminPipelineIndexRoute = AdminPipelineIndexRouteImport.update({
+  id: '/pipeline/',
+  path: '/pipeline/',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminSettingsAppearanceRoute = AdminSettingsAppearanceRouteImport.update({
   id: '/appearance',
   path: '/appearance',
@@ -550,6 +557,11 @@ const SalesContactsIndexRoute = SalesContactsIndexRouteImport.update({
 const SalesContactsContactIdRoute = SalesContactsContactIdRouteImport.update({
   id: '/contacts/$contactId',
   path: '/contacts/$contactId',
+  getParentRoute: () => SalesRoute,
+} as any)
+const SalesPipelineIndexRoute = SalesPipelineIndexRouteImport.update({
+  id: '/pipeline/',
+  path: '/pipeline/',
   getParentRoute: () => SalesRoute,
 } as any)
 const SalesShortLinksIndexRoute = SalesShortLinksIndexRouteImport.update({
@@ -714,8 +726,10 @@ export interface FileRoutesByFullPath {
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
   '/admin/contacts/': typeof AdminContactsIndexRoute
+  '/admin/pipeline/': typeof AdminPipelineIndexRoute
   '/admin/short-links/': typeof AdminShortLinksIndexRoute
   '/sales/contacts/': typeof SalesContactsIndexRoute
+  '/sales/pipeline/': typeof SalesPipelineIndexRoute
   '/sales/short-links/': typeof SalesShortLinksIndexRoute
   '/sales/templates/': typeof SalesTemplatesIndexRoute
   '/teacher/availability/': typeof TeacherAvailabilityIndexRoute
@@ -810,8 +824,10 @@ export interface FileRoutesByTo {
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
   '/admin/contacts': typeof AdminContactsIndexRoute
+  '/admin/pipeline': typeof AdminPipelineIndexRoute
   '/admin/short-links': typeof AdminShortLinksIndexRoute
   '/sales/contacts': typeof SalesContactsIndexRoute
+  '/sales/pipeline': typeof SalesPipelineIndexRoute
   '/sales/short-links': typeof SalesShortLinksIndexRoute
   '/sales/templates': typeof SalesTemplatesIndexRoute
   '/teacher/availability': typeof TeacherAvailabilityIndexRoute
@@ -913,8 +929,10 @@ export interface FileRoutesById {
   '/teacher/reports/$studentId': typeof TeacherReportsStudentIdRoute
   '/teacher/students/$studentId': typeof TeacherStudentsStudentIdRoute
   '/admin/contacts/': typeof AdminContactsIndexRoute
+  '/admin/pipeline/': typeof AdminPipelineIndexRoute
   '/admin/short-links/': typeof AdminShortLinksIndexRoute
   '/sales/contacts/': typeof SalesContactsIndexRoute
+  '/sales/pipeline/': typeof SalesPipelineIndexRoute
   '/sales/short-links/': typeof SalesShortLinksIndexRoute
   '/sales/templates/': typeof SalesTemplatesIndexRoute
   '/teacher/availability/': typeof TeacherAvailabilityIndexRoute
@@ -1017,8 +1035,10 @@ export interface FileRouteTypes {
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
     | '/admin/contacts/'
+    | '/admin/pipeline/'
     | '/admin/short-links/'
     | '/sales/contacts/'
+    | '/sales/pipeline/'
     | '/sales/short-links/'
     | '/sales/templates/'
     | '/teacher/availability/'
@@ -1113,8 +1133,10 @@ export interface FileRouteTypes {
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
     | '/admin/contacts'
+    | '/admin/pipeline'
     | '/admin/short-links'
     | '/sales/contacts'
+    | '/sales/pipeline'
     | '/sales/short-links'
     | '/sales/templates'
     | '/teacher/availability'
@@ -1215,8 +1237,10 @@ export interface FileRouteTypes {
     | '/teacher/reports/$studentId'
     | '/teacher/students/$studentId'
     | '/admin/contacts/'
+    | '/admin/pipeline/'
     | '/admin/short-links/'
     | '/sales/contacts/'
+    | '/sales/pipeline/'
     | '/sales/short-links/'
     | '/sales/templates/'
     | '/teacher/availability/'
@@ -1777,6 +1801,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContactsTagsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/pipeline/': {
+      id: '/admin/pipeline/'
+      path: '/pipeline'
+      fullPath: '/admin/pipeline/'
+      preLoaderRoute: typeof AdminPipelineIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/settings/appearance': {
       id: '/admin/settings/appearance'
       path: '/appearance'
@@ -1859,6 +1890,13 @@ declare module '@tanstack/react-router' {
       path: '/contacts/$contactId'
       fullPath: '/sales/contacts/$contactId'
       preLoaderRoute: typeof SalesContactsContactIdRouteImport
+      parentRoute: typeof SalesRoute
+    }
+    '/sales/pipeline/': {
+      id: '/sales/pipeline/'
+      path: '/pipeline'
+      fullPath: '/sales/pipeline/'
+      preLoaderRoute: typeof SalesPipelineIndexRouteImport
       parentRoute: typeof SalesRoute
     }
     '/sales/short-links/': {
@@ -2075,6 +2113,7 @@ interface AdminRouteChildren {
   AdminContactsTagsRoute: typeof AdminContactsTagsRoute
   AdminShortLinksCodeRoute: typeof AdminShortLinksCodeRoute
   AdminContactsIndexRoute: typeof AdminContactsIndexRoute
+  AdminPipelineIndexRoute: typeof AdminPipelineIndexRoute
   AdminShortLinksIndexRoute: typeof AdminShortLinksIndexRoute
 }
 
@@ -2112,6 +2151,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminContactsTagsRoute: AdminContactsTagsRoute,
   AdminShortLinksCodeRoute: AdminShortLinksCodeRoute,
   AdminContactsIndexRoute: AdminContactsIndexRoute,
+  AdminPipelineIndexRoute: AdminPipelineIndexRoute,
   AdminShortLinksIndexRoute: AdminShortLinksIndexRoute,
 }
 
@@ -2158,6 +2198,7 @@ interface SalesRouteChildren {
   SalesIndexRoute: typeof SalesIndexRoute
   SalesContactsContactIdRoute: typeof SalesContactsContactIdRoute
   SalesContactsIndexRoute: typeof SalesContactsIndexRoute
+  SalesPipelineIndexRoute: typeof SalesPipelineIndexRoute
   SalesTemplatesIndexRoute: typeof SalesTemplatesIndexRoute
 }
 
@@ -2177,6 +2218,7 @@ const SalesRouteChildren: SalesRouteChildren = {
   SalesIndexRoute: SalesIndexRoute,
   SalesContactsContactIdRoute: SalesContactsContactIdRoute,
   SalesContactsIndexRoute: SalesContactsIndexRoute,
+  SalesPipelineIndexRoute: SalesPipelineIndexRoute,
   SalesTemplatesIndexRoute: SalesTemplatesIndexRoute,
 }
 
