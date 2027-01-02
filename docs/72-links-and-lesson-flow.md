@@ -68,7 +68,8 @@ when it is installed, a staff link opens the staff app, a shared link always ope
   the field opens that page in a browser tab.
 - **A link screen acts once, and only in front.** Another screen of the app above it (an answered
   call's room, a chat, another link) uses it up: it opens nothing any more, and uncovered it is the
-  reader's landing. The phone's background and lock screen cover nothing: a waiting teacher is let in
+  reader's landing. Only a lesson not open yet goes on waiting, if no room was entered meanwhile.
+  The phone's background and lock screen cover nothing: a waiting teacher is let in
   on return. A reader who leaves while the join is on its way stays where they went. The link pressed
   again, or its reader back in the app, asks again about a room that did not open. No answer (no
   connection, a 5xx) says the lesson or the meeting could not be opened and offers to try again; only

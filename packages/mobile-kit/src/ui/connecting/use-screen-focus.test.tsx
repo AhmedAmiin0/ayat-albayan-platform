@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
 import type { ComponentProps, ReactNode } from 'react';
-import { useFocusCheck, useScreenCovered } from './use-screen-focus';
+import { useFocusCheck, useScreenCover } from './use-screen-focus';
 
 type Navigation = ComponentProps<typeof NavigationContext>['value'];
 
@@ -47,21 +47,40 @@ function aNavigator(focused = true) {
   return { wrapper, move };
 }
 
-test('covered: from the first screen above this one, and still once it is gone', async () => {
+const never = () => false;
+
+test('cover: a screen above this one, and for good once it is gone', async () => {
   const { wrapper, move } = aNavigator();
-  const { result } = await renderHook(() => useScreenCovered(), { wrapper });
-  expect(result.current).toBe(false);
+  const { result } = await renderHook(() => useScreenCover(never), { wrapper });
+  expect(result.current).toBe('none');
   await move(false);
-  expect(result.current).toBe(true);
+  expect(result.current).toBe('above');
   await move(true);
-  expect(result.current).toBe(true);
+  expect(result.current).toBe('gone');
 });
 
-test('covered: a screen that opened beneath another is, one outside a navigator never', async () => {
-  const { wrapper, move } = aNavigator(false);
-  const beneath = await renderHook(() => useScreenCovered(), { wrapper });
-  expect(beneath.result.current).toBe(true);
+test('cover: whether this one goes on is asked as the other goes, and at no other time', async () => {
+  const { wrapper, move } = aNavigator();
+  const may = { resume: false };
+  const resumes = jest.fn(() => may.resume);
+  const { result } = await renderHook(() => useScreenCover(resumes), { wrapper });
+  await move(false);
+  expect(resumes).not.toHaveBeenCalled();
+  may.resume = true;
   await move(true);
-  expect(beneath.result.current).toBe(true);
-  expect((await renderHook(() => useScreenCovered())).result.current).toBe(false);
+  expect(result.current).toBe('none');
+  await move(false);
+  may.resume = false;
+  await move(true);
+  expect(result.current).toBe('gone');
+  expect(resumes).toHaveBeenCalledTimes(2);
+});
+
+test('cover: a screen that opened beneath another has one, one outside a navigator never', async () => {
+  const { wrapper, move } = aNavigator(false);
+  const beneath = await renderHook(() => useScreenCover(never), { wrapper });
+  expect(beneath.result.current).toBe('above');
+  await move(true);
+  expect(beneath.result.current).toBe('gone');
+  expect((await renderHook(() => useScreenCover(never))).result.current).toBe('none');
 });

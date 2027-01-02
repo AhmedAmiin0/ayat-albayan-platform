@@ -1,10 +1,11 @@
 import { staffMeetingOf, teacherJoinTokenSchema } from '@ab/shared';
 import { useLocalSearchParams } from 'expo-router';
 import { z } from 'zod';
-import { useRootGate, useScreenCovered } from '@ab/mobile-kit';
+import { useRootGate } from '@ab/mobile-kit';
 import { goHomeFrom, homeOf } from '@/core/links/link-home';
 import { sentLink } from '@/core/links/staff-links';
 import type { TeacherJoinLinkView } from './TeacherJoinLink.types';
+import { useLinkCover } from './use-link-cover';
 
 /** The raw segment, kept for the browser fallback even when it is no token. */
 const paramsSchema = z.object({ token: z.string().catch('') });
@@ -16,7 +17,7 @@ export function useTeacherJoinLink(): TeacherJoinLinkView {
   return {
     home: homeOf(gate),
     goHome: goHomeFrom(gate),
-    covered: useScreenCovered(),
+    cover: useLinkCover(token),
     url: sentLink('teacherJoin', token),
     token: parsed.success ? parsed.data : null,
     meeting: staffMeetingOf(token),

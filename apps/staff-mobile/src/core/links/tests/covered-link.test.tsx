@@ -66,6 +66,20 @@ test.each([
   expect(joins()).toEqual([]);
 });
 
+test('a room that opened early, entered from a chat above it: leaving both is the landing', async () => {
+  const router = await waiting();
+  await act(async () => nav.push('/teacher/today/report/1'));
+  mockAnswers.join = () => classroom(LESSON);
+  await act(async () => nav.push(`/room/lesson/${LESSON}`));
+  expect(await screen.findByText(roomOf(LESSON))).toBeTruthy();
+  await back();
+  expect(router.pathname()).toBe('/teacher/today/report/1');
+  await back();
+  await pass(MINUTE);
+  expect(router.pathname()).toBe(LANDING);
+  expect([joinReads().length, joins()]).toEqual([1, []]);
+});
+
 test('the text’s link, then the button of the same message: the room opens once', async () => {
   const router = await waiting();
   await pressLink(BUTTON);

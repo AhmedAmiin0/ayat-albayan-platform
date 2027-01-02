@@ -55,7 +55,25 @@ test('waiting on the screen: told of it, and let in by itself once the room open
   expect(openBrowserAsync).not.toHaveBeenCalled();
 });
 
-test('another screen above it: nothing is taken from its reader, and back is the landing', async () => {
+test('a chat read and closed before the hour: still waiting, and let in then, by one join', async () => {
+  opensIn(10 * MINUTE);
+  const router = await openLink('teacher', LINK);
+  await notOpen();
+  await aboveIt();
+  await pass(MINUTE);
+  await pressAgain();
+  expect(joinReads()).toHaveLength(1);
+  await act(async () => nav.back());
+  expect(await notOpen()).toBeTruthy();
+  expect(screen.getByText(t.appLinks.lessonWait)).toBeTruthy();
+  expect(roomJoins()).toHaveLength(0);
+  await pass(10 * MINUTE);
+  expect(await screen.findByText(ROOM)).toBeTruthy();
+  expect(router.pathname()).toBe(`/room/lesson/${LESSON}`);
+  expect(roomJoins()).toHaveLength(1);
+});
+
+test('a screen above it past the hour: nothing is taken from its reader, and back is the landing', async () => {
   opensIn(MINUTE);
   const router = await openLink('teacher', LINK);
   await notOpen();

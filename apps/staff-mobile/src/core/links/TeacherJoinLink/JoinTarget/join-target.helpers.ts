@@ -3,14 +3,12 @@ import { t } from '@ab/mobile-kit';
 import type { TeacherJoinTarget } from '@ab/shared';
 import { whenIn, type ViewerClock } from '@/core/lib/clock';
 import type { LinkFailure } from '@/core/links/link-failure.types';
+import { opensAtOf } from '@/core/links/TeacherJoinLink/opens-at';
 
 type Target = TeacherJoinTarget | undefined;
 
 export const lessonIdOf = (target: Target): string | null =>
   target?.where === 'classroom' ? target.lesson_id : null;
-
-const opensAtOf = (target: Target): string | null =>
-  target?.where === 'external' ? (target.opens_at ?? null) : null;
 
 /** Our own room is waited for in the app, so its web page is no address to open. */
 export const externalOf = (target: Target): string | null =>

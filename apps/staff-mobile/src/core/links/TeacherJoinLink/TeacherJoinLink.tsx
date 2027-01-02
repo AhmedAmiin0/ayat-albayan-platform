@@ -11,11 +11,13 @@ import { useTeacherJoinLink } from './use-teacher-join-link';
  *
  * A link acts once. Another screen of the app above it (an answered call's room, a chat, another
  * link) uses it up: nothing of it stays to ask, join or open, and uncovered it is the reader's
- * landing, never the room they have just left.
+ * landing, never the room they have just left. Only a lesson that still waits for its room goes on
+ * waiting when that screen goes (use-link-cover.ts).
  */
 export function TeacherJoinLink() {
-  const { url, home, goHome, covered, token, meeting } = useTeacherJoinLink();
-  if (covered) return <Redirect href={home} />;
+  const { url, home, goHome, cover, token, meeting } = useTeacherJoinLink();
+  if (cover === 'above') return null;
+  if (cover === 'gone') return <Redirect href={home} />;
   if (meeting !== null) return <MeetingJoinLink key={url} link={meeting} />;
   if (token === null) return <InvalidLinkScreen url={url} onHome={goHome} />;
   return (

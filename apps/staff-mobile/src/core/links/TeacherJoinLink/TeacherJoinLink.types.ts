@@ -1,3 +1,4 @@
+import type { ScreenCover } from '@ab/mobile-kit';
 import type { StaffMeetingLink } from '@ab/shared';
 
 export interface TeacherJoinLinkView {
@@ -6,8 +7,8 @@ export interface TeacherJoinLinkView {
   /** The reader's landing. */
   home: string;
   goHome: () => void;
-  /** Another screen of the app is above this one, or has been. */
-  covered: boolean;
+  /** `gone`: another screen of the app was above this one and used it up. */
+  cover: ScreenCover;
   /** null when the segment cannot be a teacher join token. */
   token: string | null;
   /** The meeting a staff member's meeting link names; null for a lesson's link. */

@@ -1,5 +1,6 @@
 import { NavigationContext } from 'expo-router/build/react-navigation/core/NavigationContext';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useEffectEvent, useState } from 'react';
+import type { ScreenCover } from './use-screen-focus.types';
 
 /**
  * Whether this screen is the focused one (a tab or stack screen under it is not). Outside a navigator
@@ -24,14 +25,21 @@ export function useScreenFocused(): boolean {
 }
 
 /**
- * Whether another screen of the app is above this one, or has been since it opened. The phone's
- * background and its lock screen are no screens of the app: they cover nothing.
+ * Whether another screen of the app is above this one, or has been. The phone's background and its
+ * lock screen are no screens of the app: they cover nothing. `resumes` is asked as the other screen
+ * goes, never as this one is drawn, so it may read the clock: true lets this one go on as before.
  */
-export function useScreenCovered(): boolean {
+export function useScreenCover(resumes: () => boolean): ScreenCover {
+  const navigation = useContext(NavigationContext);
   const focused = useScreenFocused();
-  const [covered, setCovered] = useState(!focused);
-  if (!focused && !covered) setCovered(true);
-  return covered;
+  const [cover, setCover] = useState<ScreenCover>('none');
+  if (!focused && cover !== 'above') setCover('above');
+  // A screen just pushed hears «focus» too, with nothing above it yet.
+  const onFocus = useEffectEvent(() => {
+    if (cover === 'above') setCover(resumes() ? 'none' : 'gone');
+  });
+  useEffect(() => navigation?.addListener('focus', () => onFocus()), [navigation]);
+  return cover;
 }
 
 /**
