@@ -3,8 +3,6 @@ import { ApiError, callWith } from '../../../core/http';
 import { teacherStudentFileCalls } from '../teacher-student-api';
 
 const ID = '11111111-1111-4111-8111-111111111111';
-/** An api that is asked tells who stood in (docs/83 §5.7). */
-const WITH = 'with=given_to_stand_in';
 const totals = {
   held: 0,
   late: 0,

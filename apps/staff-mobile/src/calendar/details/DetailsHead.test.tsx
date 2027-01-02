@@ -48,7 +48,7 @@ describe('DetailsHead — «أكّد المعلم الحضور» (docs/46 C4)', 
 
 test('a lesson given to somebody else at its hour says so, never that it moved', async () => {
   const given = lesson({ id: 'l1', status: 'rescheduled', given_to_stand_in: true });
-  await renderWithQuery(<DetailsHead lesson={given} />);
+  await renderWithQuery(<DetailsHead lesson={given} role="teacher" />);
   expect(screen.getByText(t.lessons.givenAway.full)).toBeTruthy();
   expect(screen.queryByText(t.enums.lessonStatus.rescheduled)).toBeNull();
 });
