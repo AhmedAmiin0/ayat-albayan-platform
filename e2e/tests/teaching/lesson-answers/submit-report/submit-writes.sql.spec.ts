@@ -1,7 +1,12 @@
 import { expect, test } from '@playwright/test';
 import type { Attendance } from '@ab/catalog';
 import { rolledBack, type Tx } from '../../../../support/core/rls';
-import { childRow, ruleRow, teacherRow } from '../../../../support/teaching/lesson-rows';
+import {
+  childRow,
+  ruleRow,
+  siblingRow,
+  teacherRow,
+} from '../../../../support/teaching/lesson-rows';
 import {
   keepOld,
   type ReportedLesson,
@@ -14,11 +19,12 @@ import {
 // submit_report by itself: what every submit writes beside the outcome of the lesson. Asked of the
 // text before 20261229000870 and of the one of now, with the same answer.
 
-/** A lesson of a package with a draft report for each of its children. */
+/** A lesson of a package with a draft report for each of its children, brothers and sisters. */
 async function lessonOf(tx: Tx, howMany: number) {
   const teacher = await teacherRow(tx);
-  const children: string[] = [];
-  for (let i = 0; i < howMany; i += 1) children.push(await childRow(tx));
+  const first = await childRow(tx);
+  const children = [first];
+  while (children.length < howMany) children.push(await siblingRow(tx, first));
   const rule = await ruleRow(tx, { teacher, package: '8' });
   return reportedLesson(tx, { teacher, rule, children });
 }
