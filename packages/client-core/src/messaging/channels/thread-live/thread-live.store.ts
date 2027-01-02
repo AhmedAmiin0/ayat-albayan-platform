@@ -10,6 +10,9 @@ const threadOf = ({ audience, studentId }: ChannelRef): string => `${audience}:$
 export const joinedIn = (state: ThreadLiveState, ref: ChannelRef): number =>
   state.joined[threadOf(ref)] ?? 0;
 
+/** Asked outside React: a phone joins a thread only while its screen is in front (docs/31 §2). */
+export const isThreadLive = (ref: ChannelRef): boolean => joinedIn(threadLive.getState(), ref) > 0;
+
 /**
  * One socket's reporter: told each status, it counts the socket once while it is joined, and
  * answers whether that changed.

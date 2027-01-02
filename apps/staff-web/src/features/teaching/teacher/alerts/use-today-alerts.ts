@@ -1,4 +1,11 @@
-import { alertLine, alertParts, type AlertParts, type AlertWords, todayAlerts } from '@ab/client-core';
+import {
+  alertLine,
+  alertParts,
+  type AlertParts,
+  type AlertWords,
+  reportStudentId,
+  todayAlerts,
+} from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import { useQuery } from '@tanstack/react-query';
 import { usePermissions } from '@/features/people/auth';
@@ -13,6 +20,8 @@ export interface AlertRowView {
   parts: AlertParts;
   /** The lesson to open or report on; null for a bell row. */
   lessonId: string | null;
+  /** The student still without a report once another's is sent: the form opens there. */
+  studentId: string | undefined;
   /** The bell row to mark read; null for a lesson. */
   bellId: string | null;
 }
@@ -35,6 +44,7 @@ export function useTodayAlerts(o: { lessons: readonly LessonView[]; now: Date; t
       line: alertLine(parts, WORDS),
       parts,
       lessonId: bellRow ? null : alert.lesson.id,
+      studentId: bellRow ? undefined : reportStudentId(alert.lesson),
       bellId: bellRow ? alert.item.id : null,
     };
   });

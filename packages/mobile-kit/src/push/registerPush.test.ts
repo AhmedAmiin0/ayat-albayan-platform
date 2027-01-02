@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
-import { t } from '../lib/i18n/i18n';
 import { hasLiveSession } from './live-session';
 import { ensurePushPermission } from './permission';
 import { TOKEN_KEY } from './device-key';
 import { ANDROID_CHANNEL, easProjectId, registerPush, unregisterPush } from './registerPush';
+import { WORDS } from './push-words.fixture';
 import { bySend, mockCall } from '@ab/testing/mock-call';
 
 const mockIsDevice = jest.fn(() => true);
@@ -69,7 +69,7 @@ test('easProjectId reads extra.eas.projectId and nothing else', () => {
 });
 
 test('allowed device: its own device token to Expo and the API, PUT once, kept', async () => {
-  await registerPush();
+  await registerPush(WORDS);
   expect(getToken).toHaveBeenCalledWith({ projectId: 'proj-1', devicePushToken: mockDevice });
   const body = { token: TOKEN, devicePushToken: mockDevice.data };
   expect(mockApiSend).toHaveBeenCalledWith('PUT', '/me/push-tokens', body);
@@ -82,13 +82,13 @@ test.each([
   ['permission refused', () => allowed.mockResolvedValueOnce(false)],
 ])('%s: skips silently, nothing sent', async (_case, arrange) => {
   arrange();
-  await expect(registerPush()).resolves.toBeUndefined();
+  await expect(registerPush(WORDS)).resolves.toBeUndefined();
   expect(mockApiSend).not.toHaveBeenCalled();
 });
 
 test('no live session (a cold start on an expired one): no prompt, no token, no PUT', async () => {
   live.mockResolvedValueOnce(false);
-  await registerPush();
+  await registerPush(WORDS);
   expect(allowed).not.toHaveBeenCalled();
   expect(getToken).not.toHaveBeenCalled();
   expect(mockApiSend).not.toHaveBeenCalled();
@@ -96,17 +96,17 @@ test('no live session (a cold start on an expired one): no prompt, no token, no 
 
 test('no EAS project: does not even ask for permission', async () => {
   mockExtra.mockReturnValueOnce({});
-  await registerPush();
+  await registerPush(WORDS);
   expect(allowed).not.toHaveBeenCalled();
 });
 
 test('Expo Go / offline token failure never throws', async () => {
   getToken.mockRejectedValueOnce(new Error('offline'));
-  await expect(registerPush()).resolves.toBeUndefined();
+  await expect(registerPush(WORDS)).resolves.toBeUndefined();
   expect(mockApiSend).not.toHaveBeenCalled();
 });
 
-test('android: the channel exists (Arabic name) before the permission prompt', async () => {
+test('android: the channel, by the app’s own name, exists before the permission prompt', async () => {
   jest.replaceProperty(Platform, 'OS', 'android');
   const order: string[] = [];
   jest.mocked(Notifications.setNotificationChannelAsync).mockImplementationOnce(async () => {
@@ -117,12 +117,13 @@ test('android: the channel exists (Arabic name) before the permission prompt', a
     order.push('permission');
     return true;
   });
-  await registerPush();
+  await registerPush(WORDS);
   expect(Notifications.setNotificationChannelAsync).toHaveBeenCalledWith(ANDROID_CHANNEL, {
-    name: t.mobile.pushChannel,
+    name: WORDS.channel,
     importance: Notifications.AndroidImportance.HIGH,
   });
   expect(order).toEqual(['channel', 'permission']);
+  expect(allowed).toHaveBeenCalledWith(WORDS.rationale);
 });
 
 test('unregister: DELETE with the URL-encoded token, then forget it', async () => {

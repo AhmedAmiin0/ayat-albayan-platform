@@ -8,11 +8,11 @@ import { useTeacherReportLink } from './use-teacher-report-link';
  * links carry a signed token instead of the id, which only the web page reads.
  */
 export function TeacherReportLink() {
-  const { url, goHome, lessonId } = useTeacherReportLink();
-  if (lessonId === null) return <InvalidLinkScreen url={url} onHome={goHome} />;
+  const { url, goHome, formHref } = useTeacherReportLink();
+  if (formHref === null) return <InvalidLinkScreen url={url} onHome={goHome} />;
   return (
     <TeacherLinkGate url={url}>
-      <Redirect href={`/teacher/today/report/${lessonId}`} />
+      <Redirect href={formHref} />
     </TeacherLinkGate>
   );
 }

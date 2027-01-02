@@ -12,12 +12,20 @@ import { fireEvent, screen } from 'expo-router/testing-library';
 import { openBrowserAsync } from 'expo-web-browser';
 import { t } from '@ab/mobile-kit';
 
+const STUDENT = '30000000-0000-4000-8000-000000000008';
+
 beforeEach(resetLinks);
 
 test('a teacher report link opens the report form, replacing the link route', async () => {
   const router = await openLink('teacher', `/link/teacher-report/${LESSON}`);
   expect(await screen.findByText(`report-form ${LESSON}`)).toBeTruthy();
   expect(router.pathname()).toBe(`/teacher/today/report/${LESSON}`);
+});
+
+test('a link that names a student opens the form on that student', async () => {
+  const router = await openLink('teacher', `/link/teacher-report/${LESSON}?student=${STUDENT}`);
+  expect(await screen.findByText(`report-form ${LESSON}`)).toBeTruthy();
+  expect(router.search()).toEqual({ lessonId: LESSON, student: STUDENT });
 });
 
 test('an old signed-token report link shows the invalid-link screen, signed in or not', async () => {

@@ -247,8 +247,8 @@
         "student": "Student · code {code}",
         "children": "Children",
         "settings": "Settings",
-        "pushGuardian": "Lesson times, new reports and schedule changes",
-        "pushStudent": "Lesson times and new reports",
+        "pushGuardian": "Lesson times, the teacher's messages, new reports and schedule changes",
+        "pushStudent": "Lesson times, the teacher's messages and new reports",
         "version": "Version {v}",
         "roleGuardian": "Guardian",
         "roleStudent": "Student",
@@ -2628,6 +2628,22 @@
       "form_version_mismatch": "This report's form changed; refresh and try again"
     },
     "entryFor": "Report for {name}",
+    "group": {
+      "label": "The lesson's students and their reports",
+      "count": "{sent} of {total} sent",
+      "sent": "Sent",
+      "missing": "Not sent yet",
+      "sentLeft": "The report for {name} was sent. Still to send: {left}.",
+      "allSent": "The reports of all the lesson's students are sent.",
+      "left": "Report left: {names}",
+      "write": "Write the report for {name}",
+      "leave": {
+        "title": "A report is not sent yet",
+        "body": "Still to send: the report for {left}.",
+        "stay": "Write it now",
+        "leave": "Later"
+      }
+    },
     "submitting": "Sending…",
     "saveFailed": "The draft wasn't saved. We'll try again as soon as you keep typing",
     "uploading": "Uploading…",
@@ -5640,6 +5656,10 @@
   },
   "familyApp": {
     "wrongApp": "This app is for families and students. Academy staff sign in to the staff app.",
+    "push": {
+      "rationale": "We'll notify you when the teacher sends a message, when a new report arrives, and when a lesson is near or its time changes, so you don't miss anything.",
+      "channel": "Academy notifications"
+    },
     "signIn": {
       "wordmark": "Ayat Al-Bayan",
       "wordmarkArabic": "آيات البيان",
@@ -5666,7 +5686,9 @@
       "title": "Student page"
     },
     "settings": {
-      "notifications": "Notifications on this device"
+      "notifications": "Notifications on this device",
+      "notificationsBlocked": "Notifications are off in the phone's settings, so you won't be told of messages or lesson times. Turn them on there, then come back.",
+      "openPhoneSettings": "Open phone settings"
     }
   },
   "teacherNav": {

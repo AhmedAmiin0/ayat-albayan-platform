@@ -54,6 +54,28 @@ describe('readyMessages — which templates go after the PDF', () => {
     });
   });
 
+  it('two students of two families on one lesson: each message is its own child’s alone', () => {
+    const { report } = base.source;
+    const second = sampleSource({
+      report: { ...report, id: 'r2', student_id: 's2', public_id: 'f'.repeat(32) },
+      student: { ...base.source.student, name: 'آية', code: 'AB-0200' },
+      guardian: { id: 'g2', phone_e164: '+966557654321', tz: 'Asia/Riyadh' },
+    });
+    const approved = new Set(['report_ready_family']);
+    const [first] = readyMessages({ ...base, approved });
+    const [other] = readyMessages({ ...base, source: second, pdfPath: 's2/l1.pdf', approved });
+    expect(first).toMatchObject({ guardian_id: 'g1', lesson_id: 'l1' });
+    expect(other).toMatchObject({
+      guardian_id: 'g2',
+      phone_e164: '+966557654321',
+      lesson_id: 'l1',
+      template_params: { '1': 'آية', button: 'f'.repeat(32) },
+      dedup_key: 'report_ready:r2',
+    });
+    expect(JSON.stringify(other)).not.toContain(PUBLIC_ID);
+    expect(JSON.stringify(first)).not.toContain('آية');
+  });
+
   it("report_ready_teacher approved: the teacher's link too, in the teacher's zone, deduped per report", () => {
     const out = readyMessages({ ...base, approved: new Set(['report_ready_teacher']) });
     expect(out.map((m) => m.template_key)).toEqual(['report_ready', 'report_ready_teacher']);

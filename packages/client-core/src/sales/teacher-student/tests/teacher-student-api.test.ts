@@ -41,11 +41,12 @@ describe('teacher student file calls', () => {
   it('reads one month, or the current one without a month', async () => {
     const { client, request } = clientAnswering(TABLE);
     const calls = teacherStudentFileCalls(client);
+    const log = `/teachers/me/students/${ID}/attendance`;
     await expect(calls.attendance({ studentId: ID, month: '2026-11' })).resolves.toEqual(TABLE);
     await calls.attendance({ studentId: ID, month: undefined });
     expect(request.mock.calls).toEqual([
-      [expect.objectContaining({ path: `/teachers/me/students/${ID}/attendance?month=2026-11` })],
-      [expect.objectContaining({ path: `/teachers/me/students/${ID}/attendance` })],
+      [expect.objectContaining({ path: `${log}?month=2026-11&with=reports_left` })],
+      [expect.objectContaining({ path: `${log}?with=reports_left` })],
     ]);
   });
 

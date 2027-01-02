@@ -84,7 +84,7 @@ test('pending: «اكتب التقرير», or «أكمل التقرير» for a
   expect(await screen.findByText(t.reports.open)).toBeTruthy();
   expect(screen.getByText(t.reports.resume)).toBeTruthy();
   await fireEvent.press(screen.getByText('جنى وليد'));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/l-draft');
+  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/l-draft?student=s2');
 });
 
 test('sent: newest first from /teachers/me/reports, edit inside the window, else view', async () => {
@@ -101,7 +101,7 @@ test('sent: newest first from /teachers/me/reports, edit inside the window, else
   expect(screen.getByText(t.reports.view)).toBeTruthy();
   expect(screen.getAllByText(new RegExp(t.enums.grade.excellent))).toHaveLength(2);
   await fireEvent.press(screen.getByText('سلمى'));
-  expect(mockPush).toHaveBeenCalledWith('/teacher/reports/l-2');
+  expect(mockPush).toHaveBeenCalledWith(`/teacher/reports/l-2?student=${student.id}`);
 });
 
 test('my students: each opens their «سجل التقارير»', async () => {

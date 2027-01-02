@@ -1,9 +1,14 @@
-import type { PlanAction, WayIn } from '@ab/client-core';
+import { reportStudentId, type PlanAction, type WayIn } from '@ab/client-core';
 import type { LessonView } from '@ab/schedule';
 import type { ReactNode } from 'react';
 import { buttonVariants, t } from '@ab/web-kit';
 import { StaffJoinButton } from '@/features/teaching/classroom';
-import { REPORT_STAGE_LABEL, ReportLink, reportFormHref } from '@/features/reporting/reports';
+import {
+  missingReport,
+  REPORT_STAGE_LABEL,
+  ReportLink,
+  reportFormHref,
+} from '@/features/reporting/reports';
 import { TeacherConfirm } from '@/features/teaching/teacher/lessons/TeacherConfirm';
 import type { TeacherPlan } from './use-teacher-plan';
 
@@ -42,11 +47,15 @@ const LEAD: Record<PlanAction, View> = {
   ),
   report: (p) => (
     <ReportLink
-      href={reportFormHref({ role: 'teacher', lessonId: p.lesson.id, studentId: '' })}
+      href={reportFormHref({
+        role: 'teacher',
+        lessonId: p.lesson.id,
+        studentId: reportStudentId(p.lesson),
+      })}
       size={p.look.size}
       variant={variantOf(p)}
     >
-      {REPORT_STAGE_LABEL[p.plan.stage ?? 'write']}
+      {missingReport.write(p.lesson) ?? REPORT_STAGE_LABEL[p.plan.stage ?? 'write']}
     </ReportLink>
   ),
   // Cancelling is never a lead: the card draws it last, danger-quiet (TeacherLessonPeers).

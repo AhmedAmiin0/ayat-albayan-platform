@@ -64,6 +64,24 @@ describe('StudentAttendanceQueries (whitelisted selects)', () => {
     expect(none.calls).toEqual([]);
   });
 
+  it('reportsLeft: the other students of these lessons without a submitted report', async () => {
+    const left = { lesson_id: 'l1', student: { id: 's2', name: 'آية' } };
+    const f = fakeDb({ lesson_students: [{ data: [left] }] });
+    expect(await new StudentAttendanceRepo(f.db).reportsLeft('s1', ['l1'])).toEqual([left]);
+    const asked = f.calls.filter((c) => ['in', 'neq', 'eq', 'is'].includes(c.method));
+    expect(asked.map((c) => [c.method, ...c.args])).toEqual(
+      expect.arrayContaining([
+        ['in', 'lesson_id', ['l1']],
+        ['neq', 'student_id', 's1'],
+        ['eq', 'lesson_reports.status', 'submitted'],
+        ['is', 'lesson_reports', null],
+      ]),
+    );
+    const none = fakeDb({});
+    expect(await new StudentAttendanceRepo(none.db).reportsLeft('s1', [])).toEqual([]);
+    expect(none.calls).toEqual([]);
+  });
+
   it('exists: true for a student row, false without one; a database error becomes an error', async () => {
     expect(await new StudentAttendanceRepo(fakeDb({ students: [{ data: { id: 's1' } }] }).db).exists('s1')).toBe(true);
     expect(await new StudentAttendanceRepo(fakeDb({ students: [{ data: null }] }).db).exists('s1')).toBe(false);

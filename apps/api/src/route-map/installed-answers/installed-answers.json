@@ -960,5 +960,9 @@
       ".content.verseMarks[]": ["letter", "note"]
     }
   },
-  "asked": {}
+  "asked": {
+    "GET /teachers/me/students/:id/attendance": {
+      ".items[]": ["reports_left"]
+    }
+  }
 }

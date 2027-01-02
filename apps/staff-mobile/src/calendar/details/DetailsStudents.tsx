@@ -1,4 +1,5 @@
 import { reportStage, type ReportStage, type StaffTree as DetailsRole } from '@ab/client-core';
+import { missingReport, reportTarget, type FormTarget } from '@/core/lib/reports';
 import { pushInTab } from '@/core/nav/back-within';
 import { Fragment } from 'react';
 import { View } from 'react-native';
@@ -19,7 +20,7 @@ const TEACHER_LABEL: Record<ReportStage, string> = {
 const teacherStage = (lesson: DetailsLesson, now: Date): ReportStage | null =>
   lesson.students.length > 0 ? reportStage(lesson, now) : null;
 
-type OnReport = ((lessonId: string) => void) | undefined;
+type OnReport = ((target: FormTarget) => void) | undefined;
 
 interface DetailsStudentsProps {
   lesson: DetailsLesson;
@@ -33,8 +34,8 @@ interface DetailsStudentsProps {
 }
 
 /** The press: the caller's own target, else today's reportHref in the current tab. */
-const goReport = (p: { lessonId: string; href: string; onReport: OnReport }) =>
-  p.onReport ? p.onReport(p.lessonId) : pushInTab(p.href);
+const goReport = (p: { lesson: DetailsLesson; href: string; onReport: OnReport }) =>
+  p.onReport ? p.onReport(reportTarget(p.lesson)) : pushInTab(p.href);
 
 export function DetailsStudents(props: DetailsStudentsProps) {
   const { lesson, role, onLeave, hereStudentId, onReport } = props;
@@ -61,10 +62,10 @@ export function DetailsStudents(props: DetailsStudentsProps) {
         <View style={{ paddingTop: 4 }}>
           <Button
             variant="secondary"
-            label={TEACHER_LABEL[mine]}
+            label={missingReport.write(lesson) ?? TEACHER_LABEL[mine]}
             onPress={() => {
               onLeave();
-              goReport({ lessonId: lesson.id, href, onReport });
+              goReport({ lesson, href, onReport });
             }}
           />
         </View>

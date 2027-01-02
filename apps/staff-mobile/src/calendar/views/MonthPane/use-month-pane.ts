@@ -22,7 +22,7 @@ export function useMonthPane<L extends MonthLesson>(props: MonthPaneProps<L>) {
   return {
     note: emptyNoteOf(empty, props),
     weeks,
-    text: calendarText({ tz, cycle, status, teacher: props.teacher }),
+    text: calendarText({ tz, cycle, status, teacher: props.teacher, word: props.word }),
     day: (date: string) => dayHead(date, today),
     setRows,
   };

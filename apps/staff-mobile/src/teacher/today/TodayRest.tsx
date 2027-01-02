@@ -1,4 +1,5 @@
 import type { LessonView } from '@ab/schedule';
+import type { FormTarget } from '@/core/lib/reports';
 import { View } from 'react-native';
 import { t, AppText, InsetGroup, type, useTheme } from '@ab/mobile-kit';
 import { Note } from '@/core/ui/feedback/Note';
@@ -6,7 +7,7 @@ import { TeacherLessonRow } from '@/teacher/lessons/TeacherLessonRow';
 
 export interface RowHandlers {
   onOpen: (lesson: LessonView) => void;
-  onReport: (lessonId: string) => void;
+  onReport: (target: FormTarget) => void;
   onNotice: (text: string) => void;
   compact?: boolean;
 }

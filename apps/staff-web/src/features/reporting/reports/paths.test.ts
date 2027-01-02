@@ -7,7 +7,9 @@ import { isPlainClick } from './history/ReportLink';
 
 describe('report links (R-REP-01: opened from the lesson)', () => {
   it('teacher form per lesson; admin per student', () => {
-    expect(reportFormHref({ role: 'teacher', lessonId: 'l', studentId: 's' })).toBe('/teacher/report/l');
+    expect(reportFormHref({ role: 'teacher', lessonId: 'l' })).toBe('/teacher/report/l');
+    const pressed = reportFormHref({ role: 'teacher', lessonId: 'l', studentId: 's' });
+    expect(pressed).toBe('/teacher/report/l?student=s');
     expect(reportFormHref({ role: 'admin', lessonId: 'l', studentId: 's' })).toBe('/admin/students/s/reports/l');
     expect(reportHistoryHref('admin', 's')).toBe('/admin/students/s/reports');
     expect(reportHistoryHref('teacher', 's')).toBe('/teacher/students/s');
