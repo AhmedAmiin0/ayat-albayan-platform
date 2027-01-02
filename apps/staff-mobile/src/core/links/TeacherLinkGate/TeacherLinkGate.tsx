@@ -12,7 +12,7 @@ import { useTeacherLinkGate } from './use-teacher-link-gate';
  */
 export function TeacherLinkGate({ url, staffPage, children }: TeacherLinkGateProps) {
   const { gate, opening, goHome, signOut } = useTeacherLinkGate({ url, staffPage });
-  if (gate === 'out') return <StaffLogin />;
+  if (gate === 'out') return <StaffLogin linkPage={url} />;
   if (opening) return <OpeningLinkScreen text={t.appLinks.openingLesson} onHome={goHome} />;
   if (gate !== 'teacher') {
     return (

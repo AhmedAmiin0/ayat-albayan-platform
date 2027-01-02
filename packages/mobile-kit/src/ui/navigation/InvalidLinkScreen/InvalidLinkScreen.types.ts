@@ -20,10 +20,6 @@ export interface InvalidLinkScreenProps {
 export interface InvalidLinkScreenView {
   color: Palette;
   body: string;
-  /** Opens `url` in an in-app browser tab; a tab that fails to open is logged. */
-  openInBrowser: () => void;
-  /** The last press opened no browser, in words. */
-  problem: string | null;
   retry: (() => void) | undefined;
   signOut: (() => void) | undefined;
 }

@@ -14,6 +14,8 @@ export type LinkedMeeting = Omit<LinkedRoom, 'kind'> & RoomEntry;
 export type ClosedRoom = Pick<RoomNotOpenProps, 'text' | 'onRetry'>;
 
 export interface MeetingJoinLinkView {
+  /** The meeting's web page. */
+  page: string;
   /** Signed out, with a link that opens nothing without a sign-in. */
   signIn: boolean;
   /** Why the room is closed now (not open yet, over); null otherwise. */

@@ -1,0 +1,1 @@
+export { OpenInBrowser } from './OpenInBrowser';

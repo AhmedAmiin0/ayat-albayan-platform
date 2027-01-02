@@ -6,8 +6,8 @@ import { useMeetingJoinLink } from './use-meeting-join-link';
 
 /** A staff member's meeting link, on screen only until the room or the web page opens. */
 export function MeetingJoinLink(props: MeetingJoinLinkProps) {
-  const { signIn, closed, failure, goHome } = useMeetingJoinLink(props);
-  if (signIn) return <StaffLogin />;
+  const { page, signIn, closed, failure, goHome } = useMeetingJoinLink(props);
+  if (signIn) return <StaffLogin linkPage={page} />;
   if (closed !== null) return <RoomNotOpen {...closed} onHome={goHome} />;
   if (failure !== null) return <InvalidLinkScreen {...failure} onHome={goHome} />;
   return <OpeningLinkScreen text={t.appLinks.openingMeeting} onHome={goHome} />;

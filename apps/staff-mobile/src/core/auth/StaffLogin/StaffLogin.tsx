@@ -2,19 +2,22 @@ import {
   Button,
   ForgotPassword,
   LanguageRow,
+  OpenInBrowser,
   PasswordSignIn,
   SignInFrame,
   t,
 } from '@ab/mobile-kit';
 import { TeacherCodeSignIn } from '@/core/auth/code';
+import type { StaffLoginProps } from './StaffLogin.types';
 import { useStaffLogin } from './use-staff-login';
 
 /**
  * The staff sign-in: app/login.tsx, and in place of a claimed link's screen while signed out, so
- * the link opens once the gate moves. Under every mode the other language by its own name
- * (LoginStaff board); the error is the §10 inline alert (docs/07).
+ * the link opens once the gate moves; the link's web page is then offered too, for a reader who is
+ * signed in there alone. Under every mode the other language by its own name (LoginStaff board);
+ * the error is the §10 inline alert (docs/07).
  */
-export function StaffLogin() {
+export function StaffLogin({ linkPage }: StaffLoginProps) {
   const { mode, codes, toPassword, toCode, toForgot } = useStaffLogin();
   return (
     <SignInFrame title={t.auth.loginTitle}>
@@ -28,6 +31,7 @@ export function StaffLogin() {
           <Button variant="ghost" label={t.familyAuth.forgot} onPress={toForgot} />
         </PasswordSignIn>
       ) : null}
+      {linkPage ? <OpenInBrowser url={linkPage} variant="ghost" /> : null}
       <LanguageRow compact />
     </SignInFrame>
   );

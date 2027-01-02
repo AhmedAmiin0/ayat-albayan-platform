@@ -29,6 +29,7 @@ export function useMeetingJoinLink({ link }: MeetingJoinLinkProps): MeetingJoinL
   const onWeb = [guest, isRefused(last.error)].includes(true);
   const tabFailed = useOpenExternal(onWeb ? page : null, gate);
   return {
+    page,
     signIn,
     closed: closedOf(last, tz),
     failure: tabFailed ? { url: tabFailed, reason: 'notOpened' } : unansweredOf(last, page),
