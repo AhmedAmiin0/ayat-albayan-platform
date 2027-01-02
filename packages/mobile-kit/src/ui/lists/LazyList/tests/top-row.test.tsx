@@ -56,6 +56,13 @@ test.each([
   expect(screen.queryByText('chat0')).not.toBeNull();
 });
 
+test.each([230, 290])('at rest %i dp down: the row at the list’s top edge is drawn', async (y) => {
+  await render(list(chats));
+  await wait(500);
+  await drag(...Array.from({ length: 10 }, (_, i) => ((i + 1) * y) / 10));
+  expect(screen.queryByText(`chat${Math.floor(y / 61)}`)).not.toBeNull();
+});
+
 test('a short chip from further down, then all the chats: the first row is drawn', async () => {
   const view = await render(list(chats));
   await wait(500);
