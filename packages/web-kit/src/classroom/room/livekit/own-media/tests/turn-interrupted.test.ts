@@ -74,10 +74,11 @@ describe('a phone’s page is left while the camera turns', () => {
     expect(cam.own.isMuted).toBe(false);
   });
 
-  it('back before the turn has ended: the camera is on in the end', async () => {
+  it('back before the turn has ended: the camera is asked for after it, and is on in the end', async () => {
     const { cam, other, turned, lost } = await turning();
     await away();
     await back(500);
+    expect(cam.open).toHaveBeenCalledOnce();
     other.allow();
     await turned;
     await pass(60_000);
