@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comesBack, waitsForOwnReport } from './own-report';
+import { comesBack, notToldYet, waitsForOwnReport } from './own-report';
 
 const of = (...guardians: string[]) => guardians.map((g) => ({ student: { guardian_id: g } }));
 
@@ -16,6 +16,23 @@ describe('waitsForOwnReport: who is told of a lesson by their own report alone',
 
   it('a group course: yes, whoever is on it', () => {
     expect(waitsForOwnReport({ counted_on: 'seat' }, of('a'))).toBe(true);
+  });
+});
+
+describe('notToldYet: what the status of a past lesson says of a child without a report', () => {
+  const seen = (...rows: [guardian: string, attendance: 'late' | null][]) =>
+    rows.map(([guardian_id, attendance]) => ({ attendance, student: { guardian_id } }));
+  const nobody = seen(['a', null], ['b', null]);
+  const oneTold = seen(['a', null], ['b', 'late']);
+
+  it('two families on a package: nothing once the other child was told of, else the status', () => {
+    expect(notToldYet(null, oneTold)).toBe(true);
+    expect(notToldYet(null, nobody)).toBe(false);
+  });
+
+  it('siblings: always the status; a group course: never', () => {
+    expect(notToldYet(null, seen(['a', null], ['a', 'late']))).toBe(false);
+    expect(notToldYet({ counted_on: 'seat' }, nobody)).toBe(true);
   });
 });
 

@@ -23,8 +23,8 @@ export interface PortalPastRow {
   } | null;
   teacher: { display_name_ar: string; display_name_en: string | null } | null;
   own: { student_id: string; attendance: Attendance | null }[];
-  /** Everybody on the lesson, only to know whether another family is (waitsForOwnReport). */
-  everybody: { student: { guardian_id: string } | null }[];
+  /** Everybody on the lesson, only to know whether another family was told (notToldYet). */
+  everybody: { attendance: Attendance | null; student: { guardian_id: string } | null }[];
 }
 
 const PAST_SELECT =
@@ -32,7 +32,7 @@ const PAST_SELECT =
   'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz, counted_on), ' +
   'teacher:teachers(display_name_ar, display_name_en), ' +
   'own:lesson_students!inner(student_id, attendance), ' +
-  'everybody:lesson_students(student:students(guardian_id))';
+  'everybody:lesson_students(attendance, student:students(guardian_id))';
 interface BatchQuery {
   studentId: string;
   before: string;

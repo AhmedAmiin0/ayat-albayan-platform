@@ -18,6 +18,19 @@ export const waitsForOwnReport = (
   children: readonly Child[],
 ): boolean => !countsOnPackage(rule) || !ofOneFamily(children);
 
+interface ToldChild extends Child {
+  attendance: Attendance | null;
+}
+
+/**
+ * For a child without an attendance: the status of this past lesson is the word of somebody else's
+ * report. With no report at all a shared lesson on a package closed by itself, for every child.
+ */
+export function notToldYet(rule: Rule, children: readonly ToldChild[]): boolean {
+  if (!countsOnPackage(rule)) return true;
+  return !ofOneFamily(children) && children.some((c) => c.attendance);
+}
+
 /** What `comesBack` reads of everybody on a lesson. */
 export const EVERYBODY = 'student_id, attendance, student:students(guardian_id)' as const;
 interface HeldLesson {

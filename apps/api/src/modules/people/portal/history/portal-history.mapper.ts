@@ -9,7 +9,7 @@ import {
   type PortalOutcome,
 } from '@ab/shared';
 import { z } from 'zod';
-import { waitsForOwnReport } from '@/common/rules/own-report';
+import { notToldYet } from '@/common/rules/own-report';
 import { familyReason } from '@/modules/sales/sales-students';
 import type { PortalPastRow } from './portal-history.repo';
 
@@ -35,12 +35,12 @@ const LIST = z.record(portalOutcomeSchema, portalHistoryStatusSchema).readonly()
 });
 
 /** Where nobody speaks for another child, the lesson says nothing of one without a report yet. */
-const notToldYet = ({ rule, own, everybody }: PortalPastRow): boolean =>
-  waitsForOwnReport(rule, everybody) && !own[0]?.attendance;
+const isUntold = ({ rule, own, everybody }: PortalPastRow): boolean =>
+  !own[0]?.attendance && notToldYet(rule, everybody);
 
 /** The student's outcome of a lesson (attendanceKind on its own row), null when in no list. */
 export function outcomeOf(row: PortalPastRow): PortalOutcome | null {
-  if (notToldYet(row)) return null;
+  if (isUntold(row)) return null;
   const kind = attendanceKind(row.status, row.own[0]?.attendance ?? null);
   return kind === null ? null : OUTCOME[kind];
 }

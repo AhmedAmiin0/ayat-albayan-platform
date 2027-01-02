@@ -30,7 +30,7 @@ type LessonEmbed = Pick<Tables<'lessons'>, LessonTimes> & {
 };
 const AHEAD_SELECT =
   'id, status, starts_at, ends_at, room_opened_at, room_ended_at, ' +
-  `teacher:teachers(display_name_ar), ${RULE_MARK}, lesson_students!inner(student_id), ` +
+  `teacher:teachers(display_name_ar), ${RULE_MARK}, own:lesson_students!inner(student_id), ` +
   `everybody:lesson_students(${EVERYBODY})`;
 
 const toStudentLesson = (l: LessonEmbed): StudentLesson => ({
@@ -104,7 +104,7 @@ export class StudentLinkRepo {
     return rows(await this.db
       .from('lessons')
       .select(AHEAD_SELECT)
-      .eq('lesson_students.student_id', studentId)
+      .eq('own.student_id', studentId)
       .in('status', [...statuses])
       .gte('ends_at', since)
       .order('starts_at')

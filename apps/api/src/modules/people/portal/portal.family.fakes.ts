@@ -38,7 +38,7 @@ export const pastRow = (id: string, over: PastOver = {}): PortalPastRow => {
     status: 'completed', cancel_reason: null, rule: null,
     teacher: { display_name_ar: 'أبرار', display_name_en: 'Abrar' },
     own: [{ student_id: 's', attendance }],
-    everybody: [{ student: { guardian_id: 'g' } }],
+    everybody: [{ attendance, student: { guardian_id: 'g' } }],
     ...rest,
   };
 };

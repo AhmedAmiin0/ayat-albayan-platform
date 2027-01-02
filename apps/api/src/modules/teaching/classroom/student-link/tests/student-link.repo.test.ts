@@ -71,4 +71,13 @@ describe('StudentLinkRepo.lessonsToEnter: the open ones, and those the student c
     expect(found.map((l) => l.id)).toEqual(['open', 'back']);
     expect(Object.keys(found[0] ?? {})).not.toContain('everybody');
   });
+
+  it('asks by the own row, which has a name apart from the row of everybody', async () => {
+    const f = fakeDb({ lessons: [{ data: [] }] });
+    await repo(f.db).lessonsToEnter('s1', NOW);
+    expect(f.argsOf('lessons', 'eq')).toEqual(['own.student_id', 's1']);
+    const select = String(f.argsOf('lessons', 'select')?.[0]);
+    expect(select).toContain('own:lesson_students!inner(student_id)');
+    expect(select).not.toMatch(/(^|, )lesson_students/);
+  });
 });
