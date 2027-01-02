@@ -24,7 +24,6 @@ import { BUNDLES, t } from '@ab/web-kit';
 import { useReportApi } from '@/features/reporting/reports/report-api';
 import { useAttachmentList } from '@/features/reporting/reports/send/use-attachment-list';
 import { useFormCopy } from '@/features/reporting/reports/send/use-form-copy';
-import { useReadAgain, useServerCopy } from '@/features/reporting/reports/send/use-server-copy';
 import { refreshForm } from '@/features/reporting/reports/send/use-window-close';
 import { useReportMode } from '@/features/reporting/reports/send/use-report-mode';
 import { useKeptMarks } from './use-kept-marks';
@@ -62,24 +61,19 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   const mode = useReportMode(report, opened);
   const { name, sent: reportSent } = useStudentForm();
   const { onSaved } = useFormCopy(report);
-  const show = (view: ReportView) => {
-    setReport(view);
-    mode.sent();
-    const next = v2ValuesOf(view, studentProgram, storedWords());
-    setValues(next);
-    setSentText(JSON.stringify(v2DraftBody({ ...next, content: keep(next.content) })));
-  };
   const submit = useMutation({
     mutationFn: api.submitReportV2,
     onSuccess: async (view) => {
-      show(view);
+      setReport(view);
+      mode.sent();
+      const next = v2ValuesOf(view, studentProgram, storedWords());
+      setValues(next);
+      setSentText(JSON.stringify(v2DraftBody({ ...next, content: keep(next.content) })));
       reportSent(view);
       onSaved(view);
       await refreshForm(queryClient);
     },
-    onError: useReadAgain(),
   });
-  useServerCopy({ own, server: initial, refused: submit.isError }, show);
   const unsaved = mode.mode === 'editing' && bodyText !== sentText;
   useTellPhase(report.student_id, {
     sent: report.status === 'submitted',

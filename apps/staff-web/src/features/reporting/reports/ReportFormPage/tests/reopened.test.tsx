@@ -1,9 +1,10 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { emptyContent, type ReportView } from '@ab/shared';
+import { emptyContent, type ReportFormResponse, type ReportView } from '@ab/shared';
 import { withSibling } from '@ab/shared/testing';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 import { t } from '@ab/web-kit';
+import { createQueryClient } from '@/lib/query';
 import { formResponse, reportView } from '@/features/reporting/reports/report-fixture';
 import { openPage } from '@/features/reporting/reports/group/GroupReport/tests/group-page.testing';
 
@@ -19,8 +20,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 
 const V2: Partial<ReportView> = { form_version: 2, content: emptyContent(), attendance: 'absent' };
 const box = (label: string) => screen.getByRole<HTMLTextAreaElement>('textbox', { name: label });
-const type = (label: string, value: string) =>
-  fireEvent.change(box(label), { target: { value } });
+const type = (label: string, value: string) => fireEvent.change(box(label), { target: { value } });
 const drafts = () => apiSend.mock.calls.filter(([method]) => method === 'PUT');
 const savedDrafts = (n: number) =>
   waitFor(() => expect(drafts()).toHaveLength(n), { timeout: 3000 });
@@ -53,6 +53,35 @@ describe('a form that is opened again shows the draft the server has', () => {
     type(label, 'سورة الملك 5');
     await savedDrafts(2);
     expect(drafts()[1]?.[2]).toMatchObject({ [key]: 'سورة الملك 5' });
+  });
+
+  it('opened again within 30 seconds: the typed text at once, and the form is read again', async () => {
+    const path = '/lessons/l-1/report-form';
+    const reads = () => apiFetch.mock.calls.filter(([read]) => read === path);
+    const early = { submit_block: 'not_started' } as const;
+    apiFetch.mockImplementation((read: string) =>
+      Promise.resolve(read === path ? formResponse(early) : []),
+    );
+    apiSend.mockImplementation((_method: string, _path: string, body: object) =>
+      Promise.resolve(reportView(body)),
+    );
+    const page = await openPage(undefined, createQueryClient());
+    expect(screen.getByText(t.reports.error.not_started)).toBeTruthy();
+    type(t.reports.homework, 'سورة الملك');
+    await savedDrafts(1);
+    await screen.findByText(/حُفظت المسودة/);
+    await page.leave();
+    let started: (form: ReportFormResponse) => void = () => undefined;
+    apiFetch.mockImplementation((read: string) =>
+      read === path ? new Promise((done) => (started = done)) : Promise.resolve([]),
+    );
+    await page.go('/teacher/report/l-1');
+    await screen.findByRole('article');
+    expect(box(t.reports.homework).value).toBe('سورة الملك');
+    expect(reads()).toHaveLength(2);
+    started(formResponse({}, { homework: 'سورة الملك' }));
+    await waitFor(() => expect(screen.queryByText(t.reports.error.not_started)).toBeNull());
+    expect(box(t.reports.homework).value).toBe('سورة الملك');
   });
 
   it('the answer of a save never fills the open form anew, nor the other student’s', async () => {

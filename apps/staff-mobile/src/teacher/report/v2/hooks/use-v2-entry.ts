@@ -26,7 +26,6 @@ import arBundle from '@ab/shared/i18n/ar.json';
 import { t } from '@ab/mobile-kit';
 import { refreshAfterSubmit } from '@/teacher/report/hooks/api';
 import { useFormMode } from '@/teacher/report/hooks/use-form-mode';
-import { useReadAgain } from '@/teacher/report/hooks/use-read-again';
 import {
   dropStoredDraft,
   useDraftPorts,
@@ -87,7 +86,6 @@ export function useV2Entry(entry: ReportFormEntry) {
       reportSent(view);
       await refreshAfterSubmit(client);
     },
-    onError: useReadAgain(),
   });
   const body = v2DraftBody(values);
   useV2Kept({ report, editing: mode.mode === 'editing', body: JSON.stringify(body) }, (kept) =>

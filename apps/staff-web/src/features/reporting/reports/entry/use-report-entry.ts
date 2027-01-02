@@ -22,7 +22,6 @@ import { useState } from 'react';
 import { useReportApi } from '@/features/reporting/reports/report-api';
 import { useAttachmentList } from '@/features/reporting/reports/send/use-attachment-list';
 import { useFormCopy } from '@/features/reporting/reports/send/use-form-copy';
-import { useReadAgain, useServerCopy } from '@/features/reporting/reports/send/use-server-copy';
 import { refreshForm } from '@/features/reporting/reports/send/use-window-close';
 import { useReportMode } from '@/features/reporting/reports/send/use-report-mode';
 
@@ -57,7 +56,6 @@ function useSubmit(report: ReportView, onSent: (view: ReportView) => void) {
       // sent version (this entry keeps its own state: it is keyed by report id, seeded once).
       await refreshForm(queryClient);
     },
-    onError: useReadAgain(),
   });
 }
 
@@ -73,16 +71,12 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   const shown = report.can_edit ? values : entryValuesOf(saved, studentProgram);
   const mode = useReportMode(report);
   const { sent: reportSent } = useStudentForm();
-  const show = (view: ReportView) => {
+  const submit = useSubmit(report, (view) => {
     setReport(view);
     mode.sent();
     setValues(entryValuesOf(view, studentProgram));
-  };
-  const submit = useSubmit(report, (view) => {
-    show(view);
     reportSent(view);
   });
-  useServerCopy({ own, server: initial, refused: submit.isError }, show);
   useEntryPhase({ report, studentProgram, values, submit, mode });
   const saveState = useEntryDraft(report, values, submit.isPending);
 

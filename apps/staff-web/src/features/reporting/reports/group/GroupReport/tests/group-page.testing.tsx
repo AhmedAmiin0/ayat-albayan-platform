@@ -28,7 +28,10 @@ export function serveForm(read: Mock, send: Mock, form: ReportFormResponse) {
 
 const studentOf = z.object({ student: z.string().optional() });
 
-export async function openPage(student?: string) {
+const bareClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+/** `client`: the app's own (createQueryClient) where a test is about what is read again. */
+export async function openPage(student?: string, client = bareClient()) {
   const rootRoute = createRootRoute();
   const today = createRoute({
     getParentRoute: () => rootRoute,
@@ -55,7 +58,6 @@ export async function openPage(student?: string) {
   const first = `/teacher/report/l-1${student ? `?student=${student}` : ''}`;
   const history = createMemoryHistory({ initialEntries: [first] });
   const router = createRouter({ routeTree, history });
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />

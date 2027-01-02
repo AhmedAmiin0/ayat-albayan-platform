@@ -16,7 +16,7 @@ export { unsentEdit } from './form-phase';
 export { missingReports, missingReportWords, reportStudentId } from './words';
 export { namesLine } from './words';
 export { StudentFormContext, useStudentForm, useTellPhase } from './student-form-port';
-export { isOvertaken, readsAgain, sendPhase } from './send-outcome';
+export { sendPhase } from './send-outcome';
 export { STEP_LOOK } from './step-look';
 export { useEntryPhase } from './use-entry-phase';
 export { useLessonReports } from './use-lesson-reports';
