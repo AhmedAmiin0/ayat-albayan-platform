@@ -56,14 +56,22 @@ export type ReportRow = {
 
 /** The lesson a report belongs to: identity for the form (R-REP-01) and the outcome for a submit. */
 export const REPORT_LESSON_SELECT =
-  'id, teacher_id, starts_at, ends_at, status, meeting_link, rule:schedule_rules!lessons_rule_id_fkey(counted_on, series_id), teacher:teachers(id, display_name_ar, display_name_en, tz), lesson_students(student_id, attendance, chargeable, student:students(id, code, name, tz, program))' as const;
+  'id, teacher_id, starts_at, ends_at, status, meeting_link, rule:schedule_rules!lessons_rule_id_fkey(counted_on, series_id), teacher:teachers(id, display_name_ar, display_name_en, tz), lesson_students(student_id, attendance, chargeable, student:students(id, code, name, tz, program, guardian_id))' as const;
 
 export type ReportLessonStudent = {
   student_id: string;
   attendance: Attendance | null;
   chargeable: boolean;
   /** code is a generated column, typed nullable by the generator; never null in practice. */
-  student: { id: string; code: string | null; name: string; tz: string; program: Program } | null;
+  student: {
+    id: string;
+    code: string | null;
+    name: string;
+    tz: string;
+    program: Program;
+    /** Whose child (waitsForOwnReport); never in an answer. */
+    guardian_id: string;
+  } | null;
 };
 
 export type ReportLessonRow = {

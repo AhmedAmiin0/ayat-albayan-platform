@@ -23,13 +23,16 @@ export interface PortalPastRow {
   } | null;
   teacher: { display_name_ar: string; display_name_en: string | null } | null;
   own: { student_id: string; attendance: Attendance | null }[];
+  /** Everybody on the lesson, only to know whether another family is (waitsForOwnReport). */
+  everybody: { student: { guardian_id: string } | null }[];
 }
 
 const PAST_SELECT =
   'id, starts_at, ends_at, status, cancel_reason, ' +
   'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz, counted_on), ' +
   'teacher:teachers(display_name_ar, display_name_en), ' +
-  'own:lesson_students!inner(student_id, attendance)';
+  'own:lesson_students!inner(student_id, attendance), ' +
+  'everybody:lesson_students(student:students(guardian_id))';
 interface BatchQuery {
   studentId: string;
   before: string;

@@ -48,6 +48,20 @@ describe('portal history mapper (docs/50 §5)', () => {
     expect(outcomeOf(pastRow('l-13', { rule: own }))).toBe('attended');
   });
 
+  it('with another family on the lesson: nothing until the own report, in no list and no month', () => {
+    const of = (...families: string[]) => families.map((f) => ({ student: { guardian_id: f } }));
+    const two = (status: LessonStatus, attendance: Attendance | null = null) =>
+      pastRow('l-14', { status, attendance, everybody: of('g', 'h') });
+    const waiting = (['completed', 'late', 'no_show', 'excused'] as const).map((s) => two(s));
+    expect(waiting.map(outcomeOf)).toEqual([null, null, null, null]);
+    expect(monthCounts(waiting)).toEqual({ attended: 0, absent: 0 });
+    expect(waiting.flatMap(pickFor('attended'))).toEqual([]);
+    expect(waiting.flatMap(pickFor('absent'))).toEqual([]);
+    expect(outcomeOf(two('completed', 'absent'))).toBe('absent');
+    const siblings = pastRow('l-15', { everybody: of('g', 'g') });
+    expect(outcomeOf(siblings)).toBe('attended');
+  });
+
   it('«غاب عنها» holds the absent and excused lessons; «حضرها» the attended ones', () => {
     const rows = [pastRow('l-01'), pastRow('l-02', { status: 'no_show' }), pastRow('l-03', { status: 'excused' })];
     expect(rows.flatMap(pickFor('attended')).map((r) => r.id)).toEqual(['l-01']);

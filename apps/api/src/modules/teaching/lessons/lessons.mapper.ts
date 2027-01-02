@@ -1,19 +1,18 @@
 import {
   allowedLessonEvents,
   isClosedLesson,
-  isOpenLesson,
   meetingModeOf,
   usesPlatform,
   conflictSchema,
   type Conflict,
   type LessonEvent,
-  timeEditMode,
   type LessonStudentView,
   type LessonTimeEditView,
   type LessonView,
 } from '@ab/schedule';
 import { z } from 'zod';
 import type { Role } from '@/common/auth/verify-token';
+import { editModeOf, eventFits, isWholeOpen } from './status/told-children';
 import type { LessonRow } from './store/lesson-row';
 import { lessonReport, readerWindow } from './store/lesson-report';
 import type { SeqMap } from './lessons.repo';
@@ -42,8 +41,8 @@ interface ViewContext {
 }
 
 /** Event list for the caller's role (LessonView.allowed_events). */
-function eventsFor(row: Pick<LessonRow, 'status'>, role: Role | null): LessonEvent[] {
-  const all = allowedLessonEvents(row.status);
+function eventsFor(row: LessonRow, role: Role | null): LessonEvent[] {
+  const all = allowedLessonEvents(row.status).filter(eventFits(row));
   return role === 'admin' ? all : all.filter((e) => TEACHER_EVENTS.has(e));
 }
 
@@ -88,9 +87,9 @@ export function toLessonView(row: LessonRow, ctx: ViewContext): LessonView {
     allowed_events: eventsFor(row, ctx.role),
     conflicts: storedConflicts(row.conflicts),
     // A proposal on a lesson that was cancelled / held meanwhile is moot (approving would 409).
-    pending_proposal: isOpenLesson(row.status) ? pendingProposal(row.proposals) : null,
+    pending_proposal: isWholeOpen(row) ? pendingProposal(row.proposals) : null,
     // R-SCH-11: only an admin edits a time in place; a teacher proposes (R-SCH-08) or notes it in the report.
-    time_edit_mode: isAdmin(ctx) ? timeEditMode(row.status) : null,
+    time_edit_mode: isAdmin(ctx) ? editModeOf(row) : null,
     time_edit: timeEdit(row, ctx.role),
   };
 }

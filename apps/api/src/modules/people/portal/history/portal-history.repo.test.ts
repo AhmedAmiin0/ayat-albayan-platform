@@ -18,6 +18,7 @@ describe('portal history reads (service role, whitelisted selects)', () => {
     const select = String(f.argsOf('lessons', 'select')?.[0]);
     expect(select).toContain('own:lesson_students!inner(student_id, attendance)');
     expect(select).toContain('lessons_rule_id_fkey(package, ends_on, tz, counted_on)');
+    expect(select).toContain('everybody:lesson_students(student:students(guardian_id))');
     expect(select).not.toMatch(SECRET);
   });
 

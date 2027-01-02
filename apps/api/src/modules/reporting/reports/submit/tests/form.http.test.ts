@@ -1,5 +1,5 @@
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { AFTER, BEFORE, LESSON_ID, lessonRow, reportRow, STUDENT_ID, SIBLING_ID, TEACHER } from '@/modules/reporting/reports/tests/reports.fakes';
+import { AFTER, BEFORE, LESSON_ID, lessonRow, reportRow, STUDENT_ID, SIBLING_ID, TEACHER, FAMILY_ID } from '@/modules/reporting/reports/tests/reports.fakes';
 import { reportsApp } from '@/modules/reporting/reports/tests/test-app';
 
 const URL = `/lessons/${LESSON_ID}/report-form`;
@@ -71,6 +71,7 @@ describe('GET /lessons/:id/report-form (R1; R-REP-01, R-REP-04, issues A7, D1)',
         name: 'آية',
         tz: 'Asia/Riyadh',
         program: 'quran' as const,
+        guardian_id: FAMILY_ID,
       },
     };
     h.reports.lesson.mockResolvedValue(
