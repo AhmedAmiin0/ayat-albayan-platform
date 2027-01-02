@@ -6,6 +6,7 @@ import type { HttpFailure } from '@/common/infra/http/failure';
 import { createHttp } from '@/common/infra/http/http';
 import { encryptPayload } from './web-push.crypto';
 import { liveSessions } from '@/common/push/dispatch/push.sessions';
+import type { PushUrgency } from './web-push.urgency';
 import { vapidAuthorization, type VapidKeys } from './web-push.vapid';
 
 /** One POST to a push service; the status is all we read. Injectable: tests never reach the network. */
@@ -26,7 +27,7 @@ export interface WebPushPayload {
   url: string;
   tag: string;
   /** For the push service only (its Urgency header); the browser never reads it. */
-  urgency: 'high' | 'normal';
+  urgency: PushUrgency;
 }
 
 /** Push services keep an undelivered message this long (the browser was offline). */
