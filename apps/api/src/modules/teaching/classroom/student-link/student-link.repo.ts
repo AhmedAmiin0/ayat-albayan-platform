@@ -1,8 +1,15 @@
 import type { LessonStatus } from '@ab/catalog';
 import type { Tables } from '@ab/db';
-import { joinWindowConfig, OPEN_LESSON_STATUSES, type JoinWindowConfig } from '@ab/schedule';
+import {
+  isOpenLesson,
+  joinWindowConfig,
+  OPEN_LESSON_STATUSES,
+  type JoinWindowConfig,
+} from '@ab/schedule';
 import { Inject, Injectable } from '@nestjs/common';
 import { DB, type Db } from '@/common/db/db.module';
+import { RULE_MARK } from '@/common/db/on-package';
+import { comesBack, EVERYBODY } from '@/common/rules/own-report';
 import { ClassroomSettings } from '@/modules/teaching/classroom/classroom.settings';
 import { done, isUniqueViolation, maybe, pgError, rows } from '@/common/db/errors';
 import { hashLinkToken, linkExpiry, newLinkToken } from '@/modules/teaching/classroom/join/join-link.token';
@@ -16,8 +23,24 @@ export type StudentLesson = Pick<Tables<'lessons'>, LessonTimes> & {
 /** What the (lesson, student) row needs of its lesson: the id and the end (its expiry). */
 type LinkLesson = Pick<StudentLesson, 'id' | 'ends_at'>;
 type LessonEmbed = Pick<Tables<'lessons'>, LessonTimes> & {
+  status: LessonStatus;
   teacher: { display_name_ar: string } | null;
+  rule: { counted_on: string } | null;
+  everybody: Parameters<typeof comesBack>[0]['children'];
 };
+const AHEAD_SELECT =
+  'id, status, starts_at, ends_at, room_opened_at, room_ended_at, ' +
+  `teacher:teachers(display_name_ar), ${RULE_MARK}, own:lesson_students!inner(student_id), ` +
+  `everybody:lesson_students(${EVERYBODY})`;
+
+const toStudentLesson = (l: LessonEmbed): StudentLesson => ({
+  id: l.id,
+  starts_at: l.starts_at,
+  ends_at: l.ends_at,
+  room_opened_at: l.room_opened_at,
+  room_ended_at: l.room_ended_at,
+  teacher_name: l.teacher?.display_name_ar ?? '',
+});
 
 const AHEAD = 20;
 
@@ -60,27 +83,33 @@ export class StudentLinkRepo {
     now: Date,
     statuses: readonly LessonStatus[] = OPEN_LESSON_STATUSES,
   ): Promise<StudentLesson[]> {
+    return (await this.ahead(studentId, now, statuses)).map(toStudentLesson);
+  }
+
+  /** The lessons the student's own link opens: the open ones and those they come back to. */
+  async lessonsToEnter(studentId: string, now: Date): Promise<StudentLesson[]> {
+    const held = await this.ahead(studentId, now, [...OPEN_LESSON_STATUSES, 'completed']);
+    const enters = (l: LessonEmbed) =>
+      isOpenLesson(l.status) || comesBack({ ...l, children: l.everybody }, studentId);
+    return held.filter(enters).map(toStudentLesson);
+  }
+
+  private async ahead(
+    studentId: string,
+    now: Date,
+    statuses: readonly LessonStatus[],
+  ): Promise<LessonEmbed[]> {
     const { closesAfterMin } = await this.joinWindow();
     const since = new Date(now.getTime() - closesAfterMin * 60_000).toISOString();
-    const data = rows(await this.db
+    return rows(await this.db
       .from('lessons')
-      .select(
-        'id, starts_at, ends_at, room_opened_at, room_ended_at, teacher:teachers(display_name_ar), lesson_students!inner(student_id)',
-      )
-      .eq('lesson_students.student_id', studentId)
+      .select(AHEAD_SELECT)
+      .eq('own.student_id', studentId)
       .in('status', [...statuses])
       .gte('ends_at', since)
       .order('starts_at')
       .limit(AHEAD)
       .overrideTypes<LessonEmbed[], { merge: false }>());
-    return data.map((l) => ({
-      id: l.id,
-      starts_at: l.starts_at,
-      ends_at: l.ends_at,
-      room_opened_at: l.room_opened_at,
-      room_ended_at: l.room_ended_at,
-      teacher_name: l.teacher?.display_name_ar ?? '',
-    }));
   }
 
   /**

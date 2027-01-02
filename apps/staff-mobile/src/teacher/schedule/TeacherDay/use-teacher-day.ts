@@ -1,5 +1,6 @@
 import { agendaDays, availabilityLine } from '@/calendar';
 import { useClockCycle } from '@/core/lib/clock';
+import { heldReportChip } from '@/core/lib/reports';
 import { t, useTabBarInset } from '@ab/mobile-kit';
 import type { TeacherDayProps } from './TeacherDay.types';
 
@@ -19,6 +20,7 @@ export function useTeacherDay({ s }: TeacherDayProps) {
     day,
     inset: useTabBarInset(),
     noMove,
+    word: heldReportChip(s.now),
     available: day.lessons.length === 0 ? emptyLine(line) : line,
   };
 }

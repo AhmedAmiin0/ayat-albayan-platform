@@ -1,8 +1,7 @@
-import {
-  isOpenLesson,
-  type LessonProposalRequest,
-  type ProposalApprove,
-  type ProposalRequester,
+import type {
+  LessonProposalRequest,
+  ProposalApprove,
+  ProposalRequester,
 } from '@ab/schedule';
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
@@ -11,7 +10,7 @@ import { LessonAccess } from '@/modules/teaching/lessons/store/lesson-access';
 import { LessonProposalRepo, type ProposalRow } from './lesson-proposals.repo';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { RescheduleOneService } from '@/modules/teaching/lessons/reschedule/reschedule-one.service';
-import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
+import { assertWholeOpen } from '@/modules/teaching/lessons/status/transition';
 import { RequestDeclinePush } from './request-decline.push';
 import { isSales } from '@/common/auth/roles';
 
@@ -37,7 +36,7 @@ export class LessonProposeService {
   async propose({ lessonId, body, actor }: ProposeInput): Promise<string> {
     const lesson = await this.store.get(lessonId);
     await this.access.assertCanTouch(actor, lesson);
-    if (!isOpenLesson(lesson.status)) throw invalidTransition(lesson.status, 'reschedule');
+    assertWholeOpen(lesson, 'reschedule');
     if (Date.parse(body.startsAt) <= Date.now()) throw badRequest('date_in_past');
     await this.proposals.create({
       lesson_id: lesson.id,

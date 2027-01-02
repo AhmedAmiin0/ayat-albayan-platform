@@ -32,7 +32,7 @@ const held = answered(
   }),
 );
 const waiting = held.students[1]?.id ?? '';
-const LEFT = `بقي تقرير: ${jana.name}`;
+const LEFT = `بقي تقرير ${jana.name}`;
 const HELD = t.enums.lessonStatus.completed;
 
 test.each(['day', 'week'] as const)(
@@ -43,7 +43,7 @@ test.each(['day', 'week'] as const)(
       Promise.resolve(path.startsWith('/teachers/me/lessons') ? [none] : []),
     );
     await open(period);
-    const both = new RegExp(`بقي تقرير: ${yusuf.name}، ${jana.name}`);
+    const both = new RegExp(`بقي تقريرا ${yusuf.name} و${jana.name}`);
     const found = {
       day: () => screen.findByText(both),
       week: () => screen.findByRole('button', { name: both }),
@@ -79,4 +79,10 @@ test('her week: the block says who is left', async () => {
   await open('week');
   expect(await screen.findByRole('button', { name: new RegExp(LEFT) })).toBeTruthy();
   expect(screen.queryByRole('button', { name: new RegExp(HELD) })).toBeNull();
+});
+
+test('her day: a long word is capped, so it never squeezes the names', async () => {
+  await open('day');
+  await screen.findByText(LEFT);
+  expect(screen.getByTestId('word-chip')).toHaveStyle({ maxWidth: 140 });
 });

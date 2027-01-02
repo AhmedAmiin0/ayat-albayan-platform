@@ -27,7 +27,7 @@ export function LinkReportEntries({ token, form, openOn }: LinkReportEntriesProp
   );
   return (
     <ReportApiContext value={linkReportApi(token)}>
-      <LessonReports entries={entries} openOn={openOn}>
+      <LessonReports entries={entries} openOn={openOn} tz={lesson.teacher.tz}>
         {own}
       </LessonReports>
     </ReportApiContext>

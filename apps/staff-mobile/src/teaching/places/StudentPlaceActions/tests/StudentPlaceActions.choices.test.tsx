@@ -35,7 +35,11 @@ interface Api {
   students?: object[];
 }
 
-async function open(shown: LessonView, { preview = PREVIEW, students = [] }: Api = {}) {
+/** As the server answers: everybody on the lesson. An empty answer would clear the list. */
+const placed = ({ students }: LessonView) =>
+  students.map((s) => ({ ...s, counted: true, on_lesson: true }));
+
+async function open(shown: LessonView, { preview = PREVIEW, students = placed(shown) }: Api = {}) {
   mockApi.onRead(async ({ path }) => {
     if (path.endsWith('/students')) return { students };
     if (!path.includes('/student-places')) {
@@ -101,7 +105,7 @@ test('a student on the weekly rule alone has the button, and leaves the rest', a
 test('the student whose package the rule carries: the reason stands in for the choice', async () => {
   await open(TWO, { preview: { ...PREVIEW, remaining: null, owner: true, package: null } });
   await fireEvent.press(button(words.remove));
-  await fireEvent.press(radio(yusuf.name));
+  await fireEvent.press(await screen.findByRole('radio', { name: yusuf.name }));
   const reason = words.ownerStays.replaceAll('{name}', yusuf.name);
   expect(await screen.findByText(reason)).toBeTruthy();
   expect(screen.queryByRole('radio', { name: t.lessons.scope.rule })).toBeNull();

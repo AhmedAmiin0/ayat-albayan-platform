@@ -10,6 +10,7 @@ import {
 } from '@tanstack/react-router';
 import { act, render, screen } from '@testing-library/react';
 import type { Mock } from 'vitest';
+import { z } from 'zod';
 import { ReportFormPage } from '@/features/reporting/reports/ReportFormPage';
 
 // Test-only: the signed-in form of a lesson on its own route, so leaving it is a real move.
@@ -25,29 +26,53 @@ export function serveForm(read: Mock, send: Mock, form: ReportFormResponse) {
   );
 }
 
-export async function openPage(student?: string) {
+const studentOf = z.object({ student: z.string().optional() });
+
+const bareClient = () => new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+/** `client`: the app's own (createQueryClient) where a test is about what is read again. */
+export async function openPage(student?: string, client = bareClient()) {
   const rootRoute = createRootRoute();
-  const path = (at: string, component: () => React.ReactNode) =>
-    createRoute({ getParentRoute: () => rootRoute, path: at, component });
-  const page = () => <ReportFormPage lessonId="l-1" role="teacher" openOn={student} />;
-  const routeTree = rootRoute.addChildren([
-    path('/teacher/report/l-1', page),
-    path('/teacher', () => <p>today</p>),
-  ]);
-  const history = createMemoryHistory({ initialEntries: ['/teacher/report/l-1'] });
+  const today = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/teacher',
+    component: () => <p>today</p>,
+  });
+  const form = createRoute({
+    getParentRoute: () => rootRoute,
+    path: '/teacher/report/$lessonId',
+    validateSearch: studentOf,
+    component: FormRoute,
+  });
+  function FormRoute() {
+    const { lessonId } = form.useParams();
+    return (
+      <ReportFormPage
+        lessonId={lessonId}
+        role="teacher"
+        openOn={form.useSearch().student}
+      />
+    );
+  }
+  const routeTree = rootRoute.addChildren([form, today]);
+  const first = `/teacher/report/l-1${student ? `?student=${student}` : ''}`;
+  const history = createMemoryHistory({ initialEntries: [first] });
   const router = createRouter({ routeTree, history });
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
   await screen.findAllByRole('article');
+  const go = (to: string) =>
+    act(async () => {
+      router.history.push(to);
+      await Promise.resolve();
+    });
   return {
-    leave: () =>
-      act(async () => {
-        router.history.push('/teacher');
-        await Promise.resolve();
-      }),
+    go,
+    leave: () => go('/teacher'),
+    address: () => router.state.location.href,
+    readAgain: () => act(() => client.invalidateQueries()),
   };
 }
