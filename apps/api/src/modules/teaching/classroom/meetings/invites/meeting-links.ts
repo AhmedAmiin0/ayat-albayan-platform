@@ -28,7 +28,8 @@ export class MeetingLinks {
 
   /** An invitee's personal link, new or resent: the one their app opens, else the shared shape. */
   async personal(invitee: LinkOwner, token: string): Promise<string> {
-    const own = invitee.kind === 'student' ? this.family(invitee, token) : this.staff(invitee, token);
+    const own =
+      invitee.kind === 'student' ? this.family(invitee, token) : this.staff(invitee, token);
     return (await own) ?? this.shared(token);
   }
 

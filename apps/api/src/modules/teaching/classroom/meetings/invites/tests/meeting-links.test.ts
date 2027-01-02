@@ -11,7 +11,13 @@ const M = '33333333-3333-4333-8333-333333333333';
 const S = '11111111-1111-4111-8111-111111111111';
 const TOKEN = newMeetingToken();
 const FAMILY = 'https://family.ayatalbayan.com';
-const student = { kind: 'student', meeting_id: M, student_id: S, profile_id: null, phone_e164: null };
+const student = {
+  kind: 'student',
+  meeting_id: M,
+  student_id: S,
+  profile_id: null,
+  phone_e164: null,
+};
 const isTeacher = vi.fn().mockResolvedValue(false);
 const links = (on: boolean, family: string | null = FAMILY) =>
   new MeetingLinks(
