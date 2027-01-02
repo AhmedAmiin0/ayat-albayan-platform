@@ -86,17 +86,18 @@ interface AlertParts {
   names: readonly string[];
 }
 
-/** teacher_lesson_v3 when it is approved and the lesson's values are complete. */
+/** teacher_lesson_v3 once approved and complete; our classroom as the link the staff app opens. */
 function v3Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | null {
   const v3 = input.v3?.get(lesson.id);
-  return v3 ? teacherLessonV3({ teacher, lesson, students: input.students, ...v3 }) : null;
+  if (!v3) return null;
+  const room = v3.stored ?? v3.links.joinUrl ?? v3.room;
+  return teacherLessonV3({ teacher, lesson, students: input.students, ...v3, room });
 }
 
 /** teacher_lesson_v4 when approved, complete and the lesson has a usable stored link. */
 function v4Template({ teacher, lesson, input }: AlertParts): OutboundTemplate | null {
   const v4 = input.v4?.get(lesson.id);
-  const { students } = input;
-  return v4 ? teacherLessonV4({ teacher, lesson, students, ...v4 }) : null;
+  return v4 ? teacherLessonV4({ teacher, lesson, students: input.students, ...v4 }) : null;
 }
 
 /**

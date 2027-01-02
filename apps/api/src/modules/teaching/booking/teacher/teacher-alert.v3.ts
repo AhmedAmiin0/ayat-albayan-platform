@@ -68,9 +68,7 @@ const signable = (
 async function one(lesson: AlertLessonRow, deps: AlertV3Deps): Promise<AlertV3 | null> {
   const links = signable(lesson) ? await signed(lesson, deps) : null;
   const room = roomLesson(lesson);
-  const stored = meetLink(room, deps.auto);
-  const named = stored ?? links?.joinUrl ?? lessonRoom(room, deps);
-  return links ? { links, room: named, stored } : null;
+  return links ? { links, room: lessonRoom(room, deps), stored: meetLink(room, deps.auto) } : null;
 }
 
 /** Per lesson id; a lesson without its links is absent (the alert then keeps its own template). */
