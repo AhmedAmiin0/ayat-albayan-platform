@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useFreshForm } from '@ab/client-core';
 import { LanguageSwitch, Cartouche, Logo, ListSkeleton, t } from '@ab/web-kit';
 import { linkProblem, linkReportFormQuery } from '@/features/reporting/reports/link/link-api';
 import { LinkProblemAlert } from '@/features/reporting/reports/link/LinkProblemAlert';
@@ -7,7 +7,7 @@ import { LinkReportEntries } from '@/features/reporting/reports/link/LinkReportE
 
 /** The signed link (no login) uses the same entries and checks as the signed-in page. */
 export function TeacherReportLinkPage({ token, openOn }: TeacherReportLinkPageProps) {
-  const query = useQuery(linkReportFormQuery(token));
+  const query = useFreshForm(linkReportFormQuery(token));
   return (
     <main className="min-h-screen bg-page px-4 py-6 sm:py-10">
       <div className="mx-auto grid w-full max-w-3xl gap-5">
@@ -17,12 +17,9 @@ export function TeacherReportLinkPage({ token, openOn }: TeacherReportLinkPagePr
         </div>
         <Cartouche>{t.reports.formTitle}</Cartouche>
         <p className="text-sm text-ink-2">{t.reports.teacherLink.subtitle}</p>
-        {query.isPending && <ListSkeleton />}
-        {query.isError && (
-          <LinkProblemAlert
-            problem={linkProblem(query.error)}
-            onRetry={() => void query.refetch()}
-          />
+        {!query.data && !query.failed && <ListSkeleton />}
+        {query.failed && (
+          <LinkProblemAlert problem={linkProblem(query.error)} onRetry={query.retry} />
         )}
         {query.data && <LinkReportEntries token={token} form={query.data} openOn={openOn} />}
       </div>

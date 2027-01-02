@@ -15,5 +15,8 @@ export const subscribeOnline: SubscribeResume = (listener) =>
 
 const settled = (): Promise<void> => Promise.resolve();
 
+/** Every draft save under way, whichever form began it. */
+export const DRAFT_SAVES = ['report-draft-save'] as const;
+
 /** No device copy: the web keeps the body in the open form only. */
 export const NO_STORE: DraftStore = { keep: settled, drop: settled, dropIfRefused: settled };

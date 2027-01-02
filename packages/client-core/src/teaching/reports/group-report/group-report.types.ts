@@ -8,10 +8,26 @@ export interface StepEntry {
 }
 
 /**
- * What a form is busy with. A first send: on its way, or refused. A sent report: its correction
- * typed and not sent, on its way, or refused.
+ * What a form is busy with. A first send: on its way, or failed (also with words no save brought to
+ * the server). `refused` and `unsaved` offer no second send: the form alone has the words. A sent
+ * report: its correction typed and not sent, on its way, failed, or refused for good.
  */
-export type FormPhase = 'sending' | 'failed' | 'edited' | 'resending' | 'editFailed';
+export type FormPhase =
+  | 'sending'
+  | 'failed'
+  | 'failedUnsaved'
+  | 'refused'
+  | 'unsaved'
+  | 'edited'
+  | 'resending'
+  | 'editFailed'
+  | 'editRefused';
+
+/**
+ * Words still in the form: `unsent`, the server has them as a draft; `unsaved`, it does not;
+ * `refused`, it does not and never takes them from this form.
+ */
+export type FormText = 'unsent' | 'unsaved' | 'refused';
 
 /** What an entry knows of its own form (formPhase). */
 export interface FormSends {
@@ -19,8 +35,10 @@ export interface FormSends {
   sent: boolean;
   pending: boolean;
   failed: boolean;
-  /** A correction typed and not sent. */
+  /** The form holds words the server does not have. */
   unsaved: boolean;
+  /** Sending them again meets the same refusal. */
+  refused?: boolean | undefined;
 }
 
 export type ReportStepState = 'sent' | 'missing' | 'sending' | 'failed' | 'edited';
@@ -33,6 +51,8 @@ export interface ReportStep {
   /** The server has the report. */
   sent: boolean;
   state: ReportStepState;
+  /** What of it would be forgotten; undefined while nothing is. */
+  text?: FormText | undefined;
 }
 
 /** What the forms told the row since it was opened. */
@@ -63,6 +83,8 @@ export interface Leaving {
   missing: ReportStep[];
   /** With a correction the server does not have yet, also one on its way. */
   edited: ReportStep[];
+  /** Whose words are in the open form alone. */
+  lost: ReportStep[];
 }
 
 export interface StudentSteps {

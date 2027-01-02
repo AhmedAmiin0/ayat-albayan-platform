@@ -92,6 +92,12 @@ describe('stepLines: the question on leaving', () => {
     expect(lines({ sent: 'a', phases: { b: 'failed' } }).leave.stay).toBe('2 write');
   });
 
+  it('a send refused for good: nothing says to send again, staying goes back to the text', () => {
+    const row = lines({ sent: '', of: 'ab', phases: { a: 'refused' } });
+    expect(row.failed).toBeNull();
+    expect(row.leave).toMatchObject({ body: 'waiting A', stay: 'back to the report' });
+  });
+
   it('a correction not sent: names its student, and staying means that form', () => {
     expect(lines({ sent: 'abc', phases: { b: 'edited' } }).leave).toEqual({
       title: 'correction',

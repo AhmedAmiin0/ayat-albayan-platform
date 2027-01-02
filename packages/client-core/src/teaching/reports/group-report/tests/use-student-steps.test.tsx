@@ -92,6 +92,14 @@ describe('useStudentSteps', () => {
     expect(result.current.asks).toBe(false);
   });
 
+  it('a first send refused for good asks, and staying opens that form', () => {
+    const { result } = open([entry('a'), entry('b')], 'b');
+    act(() => result.current.tell('a', 'refused'));
+    expect(result.current.asks).toBe(true);
+    act(() => result.current.stay());
+    expect(result.current.current?.id).toBe('a');
+  });
+
   it('the open student taken off the lesson: another form shows, never an empty page', () => {
     const { result, rerender } = open([entry('a'), entry('b'), entry('c')], 'b');
     expect(result.current.current?.id).toBe('b');

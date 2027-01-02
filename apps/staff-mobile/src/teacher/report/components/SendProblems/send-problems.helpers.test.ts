@@ -31,3 +31,18 @@ describe('problemLines: why a report cannot be sent', () => {
     ]);
   });
 });
+
+test('words typed over a newer report: that is said instead of «send it again»', () => {
+  const lost = new TypeError('Network request failed');
+  const held = { overtaken: true, late: false };
+  expect(problemLines({ problem: null, error: lost, block: null, held })).toEqual([
+    t.reports.overtaken,
+  ]);
+});
+
+test('the time to edit ended over typed words: that alone is said', () => {
+  const held = { overtaken: true, late: true };
+  expect(problemLines({ problem: null, error: null, block: null, held })).toEqual([
+    t.reports.editLate,
+  ]);
+});

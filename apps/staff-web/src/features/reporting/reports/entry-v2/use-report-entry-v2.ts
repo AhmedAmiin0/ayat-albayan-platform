@@ -1,14 +1,15 @@
 import {
   fieldSetter,
+  sameBody,
   sendChecked,
-  sendPhase,
   useDraftSave,
+  useHeldText,
   useStudentForm,
-  useTellPhase,
   withServerWindow,
 } from '@ab/client-core';
 import {
   effective,
+  reportV2DraftSchema,
   v2DraftBody,
   v2Problem,
   v2SubmitBody,
@@ -34,8 +35,7 @@ const storedWords = () => [BUNDLES.ar.reports.v2.suggest, t.reports.v2.suggest];
 
 const AWAY = ['absent', 'excused'] as const;
 /** Absent or excused shows the one absence card instead of the content sections. */
-const awayOf = (attendance: V2Values['attendance']) =>
-  AWAY.find((a) => a === attendance) ?? null;
+const awayOf = (attendance: V2Values['attendance']) => AWAY.find((a) => a === attendance) ?? null;
 
 /**
  * One student's v2 report (docs/design/report-form): local values, debounced autosave to
@@ -59,7 +59,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   const [sentText, setSentText] = useState(bodyText);
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useReportMode(report, opened);
-  const { name, sent: reportSent } = useStudentForm();
+  const { sent: reportSent } = useStudentForm();
   const { onSaved } = useFormCopy(report);
   const submit = useMutation({
     mutationFn: api.submitReportV2,
@@ -74,18 +74,25 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
       await refreshForm(queryClient);
     },
   });
-  const unsaved = mode.mode === 'editing' && bodyText !== sentText;
-  useTellPhase(report.student_id, {
-    sent: report.status === 'submitted',
-    ...sendPhase(submit, mode.locked),
-    unsaved,
-  });
   const draft = useDraftSave({
     id: report.id,
     body: v2DraftBody(values),
     enabled: report.status === 'draft' && !submit.isPending,
     save: (body) => api.saveDraftV2({ id: report.id, body }),
     ports: { onSaved },
+  });
+  const readBody = () => {
+    const read = v2ValuesOf(initial, studentProgram, storedWords());
+    return v2DraftBody({ ...read, content: keep(read.content) });
+  };
+  useHeldText({
+    report,
+    read: initial,
+    submit,
+    mode,
+    draft,
+    same: () => sameBody(reportV2DraftSchema, v2DraftBody(values), readBody()),
+    edited: bodyText !== sentText,
   });
 
   const set = fieldSetter<V2Values>(setValues, () => setProblem(null));
@@ -121,8 +128,6 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
     setAttachments,
     mode,
     away: awayOf(values.attendance),
-    /** Among several students the row asks, by the student's name. */
-    asksAlone: unsaved && name === null,
   };
 }
 

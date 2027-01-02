@@ -6,7 +6,7 @@ import {
   useEntryPhase,
   useStudentForm,
   withServerWindow,
-  type SaveState,
+  type DraftSave,
 } from '@ab/client-core';
 import {
   draftBody,
@@ -29,7 +29,7 @@ import { useReportMode } from '@/features/reporting/reports/send/use-report-mode
 const entryValuesOf = reportEntryValues;
 
 /** Debounced draft save of the whole v1 form while it is a draft (R-REP-02). */
-function useEntryDraft(report: ReportView, values: FormValues, sending: boolean): SaveState {
+function useEntryDraft(report: ReportView, values: FormValues, sending: boolean): DraftSave {
   const { id } = report;
   const { onSaved } = useFormCopy(report);
   const { saveDraft } = useReportApi();
@@ -39,7 +39,7 @@ function useEntryDraft(report: ReportView, values: FormValues, sending: boolean)
     enabled: report.status === 'draft' && !sending,
     save: (body) => saveDraft({ id, body }),
     ports: { onSaved },
-  }).state;
+  });
 }
 
 /** The send; then every read that shows this report or its lesson refetches. */
@@ -77,8 +77,8 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
     setValues(entryValuesOf(view, studentProgram));
     reportSent(view);
   });
-  useEntryPhase({ report, studentProgram, values, submit, mode });
-  const saveState = useEntryDraft(report, values, submit.isPending);
+  const draft = useEntryDraft(report, values, submit.isPending);
+  useEntryPhase({ report, read: initial, studentProgram, values, submit, mode, draft });
 
   const set = fieldSetter<FormValues>(setValues, () => setProblem(null));
   const setGrade = (rubric: Rubric, grade: Grade) =>
@@ -103,7 +103,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
     send,
     problem,
     submit,
-    saveState,
+    saveState: draft.state,
     setAttachments,
     mode,
   };

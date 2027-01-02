@@ -2583,6 +2583,13 @@
     "submitted": "Report submitted",
     "editUntil": "You can edit the report until {when}",
     "editClosed": "The editing window has closed. Contact the admin team if you need a change",
+    "editLate": "The editing window closed before your edit was sent, so it was not saved. Contact the admin team if the change is still needed.",
+    "overtaken": "A newer version of this report exists, and what you wrote here was not sent. Copy what you need, then open the report again.",
+    "signOut": {
+      "title": "An open report has text that is not sent",
+      "body": "Send it before you sign out so it is not lost.",
+      "stay": "Go back"
+    },
     "sentOk": "The report was received ({time})",
     "editSavedOk": "Your edit was saved successfully ({time})",
     "editHint": "To change the report, press “Edit report”. An edit updates the same report and never counts an extra lesson.",
@@ -2690,7 +2697,8 @@
         },
         "editStay": "Back to the edit",
         "failedStay": "Back to the report",
-        "editLost": "The edit will be lost if you leave now."
+        "editLost": "The edit will be lost if you leave now.",
+        "textLost": "What you wrote and is not saved will be lost if you leave now."
       }
     },
     "submitting": "Sending…",

@@ -14,7 +14,7 @@ import { useGroupReport } from './use-group-report';
  * form also outlives a second one who joins.
  */
 export function GroupReport(props: GroupReportProps) {
-  const { steps, lines, title, heading, portOf } = useGroupReport(props);
+  const { steps, lines, title, heading, portOf, question } = useGroupReport(props);
   return (
     <>
       <ScreenHeader
@@ -41,7 +41,7 @@ export function GroupReport(props: GroupReportProps) {
           ))}
         </ScrollView>
       </KeyboardFrame>
-      {lines ? <LaterAsk asks={steps.asks} words={lines.leave} onStay={steps.stay} /> : null}
+      {question ? <LaterAsk {...question} /> : null}
     </>
   );
 }

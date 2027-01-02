@@ -6,7 +6,7 @@ import {
   useEntryPhase,
   useStudentForm,
   withServerWindow,
-  type SaveState,
+  type DraftSave,
 } from '@ab/client-core';
 import {
   draftBody,
@@ -23,12 +23,14 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type Dispatch, type SetStateAction } from 'react';
 import {
   dropStoredDraft,
+  keptDraft,
   useDraftPorts,
   useKeptEdit,
   useStoredDraft,
   viewWithDraft,
 } from '@/teacher/report/drafts';
 import { refreshAfterSubmit, saveDraft, submitReport } from '@/teacher/report/hooks/api';
+import { useStartAgain } from '@/teacher/report/hooks/use-start-again';
 import { useFormMode } from '@/teacher/report/hooks/use-form-mode';
 
 /** The program is the report's own, else the student's prefill. */
@@ -60,7 +62,7 @@ function useRestoredDraft(input: Restore, setValues: Dispatch<SetStateAction<For
 }
 
 /** Debounced draft save of the whole v1 form while it is a draft (R-REP-02). */
-function useEntryDraft(report: ReportView, values: FormValues, sending: boolean): SaveState {
+function useEntryDraft(report: ReportView, values: FormValues, sending: boolean): DraftSave {
   const { id } = report;
   return useDraftSave({
     id,
@@ -68,7 +70,7 @@ function useEntryDraft(report: ReportView, values: FormValues, sending: boolean)
     enabled: report.status === 'draft' && !sending,
     save: (body) => saveDraft(id, body),
     ports: useDraftPorts(),
-  }).state;
+  });
 }
 
 /** Nothing shows as sent until the API says so; offline the submit fails and says so (R-REP-02). */
@@ -94,8 +96,10 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   });
   const editing = mode.mode === 'editing';
   useRestoredDraft({ report, studentProgram, values, editing }, setValues);
-  useEntryPhase({ report, studentProgram, values, submit, mode });
-  const saveState = useEntryDraft(report, values, submit.isPending);
+  const draft = useEntryDraft(report, values, submit.isPending);
+  const form = { report, read: initial, studentProgram, values, submit, mode };
+  const held = useEntryPhase({ ...form, draft: keptDraft(draft), showsClosed: true });
+  useStartAgain(held.settled, initial);
 
   const set = fieldSetter<FormValues>(setValues, () => setProblem(null));
   const program = values.program ?? studentProgram;
@@ -118,7 +122,8 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
     send,
     problem,
     submit,
-    saveState,
+    saveState: draft.state,
+    held,
     setAttachments,
     mode,
   };

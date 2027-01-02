@@ -1,4 +1,4 @@
-import { changeReport } from '@ab/client-core';
+import { changeReport, readAgainIfReading } from '@ab/client-core';
 import type { ReportFormResponse, ReportView } from '@ab/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useReportApi } from '@/features/reporting/reports/report-api';
@@ -23,5 +23,9 @@ export function useFormCopy({ id, lesson_id }: Pick<ReportView, 'id' | 'lesson_i
       (form) => changeReport(form, { id, change: next }),
       { updatedAt: 0 },
     );
-  return { change, onSaved: (view) => change(() => view) };
+  const onSaved: FormCopy['onSaved'] = (view) => {
+    change(() => view);
+    readAgainIfReading(client, formKey(lesson_id));
+  };
+  return { change, onSaved };
 }

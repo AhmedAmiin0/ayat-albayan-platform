@@ -22,14 +22,7 @@ export function ReportFormScreen(props: ReportFormScreenProps) {
         tz={tz}
       >
         {(entry) => (
-          // Seeded once per server version: one sent elsewhere reseeds the card.
-          <EntryForm
-            key={`${entry.report.id}:${entry.report.version}`}
-            form={data}
-            entry={entry}
-            tz={tz}
-            scroll={scroll}
-          />
+          <EntryForm key={entry.report.id} form={data} entry={entry} tz={tz} scroll={scroll} />
         )}
       </LessonReports>
     </Screen>

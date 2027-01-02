@@ -1,10 +1,37 @@
-import type { FormPhase, Leaving, ReportStep, StepEntry, ReportStepState, Told } from './group-report.types';
+import type {
+  FormPhase,
+  Leaving,
+  ReportStep,
+  ReportStepState,
+  StepEntry,
+  FormText,
+  Told,
+} from './group-report.types';
 
-const FIRST: Partial<Record<FormPhase, ReportStepState>> = { sending: 'sending', failed: 'failed' };
+const FIRST: Partial<Record<FormPhase, ReportStepState>> = {
+  sending: 'sending',
+  failed: 'failed',
+  failedUnsaved: 'failed',
+};
+/** Words a first send did not bring are a correction once the server has the report. */
 const AGAIN: Partial<Record<FormPhase, ReportStepState>> = {
+  failedUnsaved: 'edited',
+  refused: 'edited',
+  unsaved: 'edited',
   edited: 'edited',
   resending: 'sending',
   editFailed: 'failed',
+  editRefused: 'edited',
+};
+const TEXT: Partial<Record<FormPhase, FormText>> = {
+  failed: 'unsent',
+  failedUnsaved: 'unsaved',
+  refused: 'refused',
+  unsaved: 'unsaved',
+  edited: 'unsaved',
+  resending: 'unsaved',
+  editFailed: 'unsaved',
+  editRefused: 'refused',
 };
 
 /** A report the server has says nothing more of its first send, whatever the form still shows. */
@@ -23,7 +50,9 @@ export const reportSteps = (entries: readonly StepEntry[], told: Told): ReportSt
   entries.map((entry) => {
     const { id } = entry.student;
     const sent = entry.report.status === 'submitted' || told.justSent.has(id);
-    return { id, name: nameOf(entry, entries), sent, state: stateOf(sent, told.phases.get(id)) };
+    const phase = told.phases.get(id);
+    const text = phase && TEXT[phase];
+    return { id, name: nameOf(entry, entries), sent, state: stateOf(sent, phase), text };
   });
 
 export const missingSteps = (steps: readonly ReportStep[]): ReportStep[] =>
@@ -42,18 +71,20 @@ export function nextMissing(steps: readonly ReportStep[], after: string): Report
   return missingSteps([...steps.slice(at), ...steps.slice(0, at)]).find((s) => s.id !== after);
 }
 
-const isFailed = (s: ReportStep): boolean => s.state === 'failed';
+const holdsText = (s: ReportStep): boolean => s.text !== undefined;
+const isLost = (s: ReportStep): boolean => holdsText(s) && s.text !== 'unsent';
 
 /**
  * Before any send nobody is forgotten, as in a lesson with one student; from the first one on,
- * also while it is still on its way, everybody missing is. A send that failed always counts, and a
- * correction until the server has it: its text lives in the open form alone.
+ * also while it is still on its way, everybody missing is. Words a form still holds always count,
+ * and a correction until the server has it.
  */
 export function leavingSteps(steps: readonly ReportStep[]): Leaving {
   const missing = missingSteps(steps);
   const started = missing.length < steps.length;
   return {
-    missing: started ? missing : missing.filter(isFailed),
+    missing: started ? missing : missing.filter(holdsText),
     edited: steps.filter((s) => s.sent && s.state !== 'sent'),
+    lost: steps.filter(isLost),
   };
 }

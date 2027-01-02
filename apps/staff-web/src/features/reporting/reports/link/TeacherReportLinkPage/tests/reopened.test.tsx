@@ -25,9 +25,10 @@ beforeEach(() => vi.stubGlobal('fetch', fetchMock));
 afterEach(() => vi.unstubAllGlobals());
 
 it('the report link opened again shows the draft that was saved through it', async () => {
-  fetchMock.mockImplementation((_url, init) =>
-    json(init?.method === 'PUT' ? reportView({ homework: 'سورة الملك' }) : formResponse()),
-  );
+  fetchMock.mockImplementation((_url, init) => {
+    const saved = drafts().length > 0 ? { homework: 'سورة الملك' } : {};
+    return json(init?.method === 'PUT' ? reportView(saved) : formResponse({}, saved));
+  });
   const page = await open();
   fireEvent.change(homework(), { target: { value: 'سورة الملك' } });
   await waitFor(() => expect(drafts()).toHaveLength(1), { timeout: 3000 });

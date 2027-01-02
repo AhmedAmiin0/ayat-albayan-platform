@@ -1,10 +1,10 @@
 import {
+  sameBody,
   sendChecked,
-  sendPhase,
   unsentEdit,
   useDraftSave,
+  useHeldText,
   useStudentForm,
-  useTellPhase,
   withServerWindow,
 } from '@ab/client-core';
 import {
@@ -16,7 +16,6 @@ import {
   type ReportAttachmentView,
   type ReportContent,
   type ReportFormEntry,
-  type ReportV2Draft,
   type ReportView,
   type V2Values,
 } from '@ab/shared';
@@ -26,41 +25,15 @@ import arBundle from '@ab/shared/i18n/ar.json';
 import { t } from '@ab/mobile-kit';
 import { refreshAfterSubmit } from '@/teacher/report/hooks/api';
 import { useFormMode } from '@/teacher/report/hooks/use-form-mode';
-import {
-  dropStoredDraft,
-  useDraftPorts,
-  useKeptEdit,
-  useStoredDraft,
-  viewWithDraft,
-} from '@/teacher/report/drafts';
+import { dropStoredDraft, keptDraft, useDraftPorts, viewWithDraft } from '@/teacher/report/drafts';
+import { useStartAgain } from '@/teacher/report/hooks/use-start-again';
 import { saveDraftV2, submitReportV2 } from './api';
+import { useV2Kept } from './use-v2-kept';
 
 /** The suggestion templates, read per call (t can be overridden after boot). */
 const words = () => t.reports.v2.suggest;
 // A sent report stores untouched suggestions in Arabic (the bundle, or its overrides).
 const storedWords = () => [arBundle.reports.v2.suggest, t.reports.v2.suggest];
-
-interface V2Kept {
-  report: ReportView;
-  /** Edit is open on a sent report. */
-  editing: boolean;
-  body: string;
-}
-
-/**
- * The body this phone kept goes back into the form: a draft's on open, a sent report's
- * corrections when edit is opened again (kept meanwhile, as they are saved only when sent).
- */
-function useV2Kept({ report, editing, body }: V2Kept, restore: (kept: ReportV2Draft) => void) {
-  useKeptEdit({ id: report.id, enabled: editing, body });
-  useStoredDraft({
-    id: report.id,
-    enabled: report.status === 'draft' || editing,
-    schema: reportV2DraftSchema,
-    body,
-    restore,
-  });
-}
 
 /** Nothing shows as sent until the API says so (form_version 2). */
 export function useV2Entry(entry: ReportFormEntry) {
@@ -91,12 +64,6 @@ export function useV2Entry(entry: ReportFormEntry) {
   useV2Kept({ report, editing: mode.mode === 'editing', body: JSON.stringify(body) }, (kept) =>
     setValues(v2ValuesOf(viewWithDraft(report, kept), studentProgram, storedWords())),
   );
-  const kept = v2DraftBody(v2ValuesOf(report, studentProgram, storedWords()));
-  useTellPhase(report.student_id, {
-    sent: report.status === 'submitted',
-    ...sendPhase(submit, mode.locked),
-    unsaved: unsentEdit(mode.mode === 'editing', body, kept),
-  });
   const draft = useDraftSave({
     id: report.id,
     body,
@@ -104,6 +71,18 @@ export function useV2Entry(entry: ReportFormEntry) {
     save: (next) => saveDraftV2(report.id, next),
     ports: useDraftPorts(),
   });
+  const bodyOf = (copy: ReportView) => v2DraftBody(v2ValuesOf(copy, studentProgram, storedWords()));
+  const held = useHeldText({
+    report,
+    read: entry.report,
+    submit,
+    mode,
+    draft: keptDraft(draft),
+    showsClosed: true,
+    same: () => sameBody(reportV2DraftSchema, body, bodyOf(entry.report)),
+    edited: unsentEdit(true, body, bodyOf(report)),
+  });
+  useStartAgain(held.settled, entry.report);
   const update = (patch: Partial<V2Values>) => {
     setProblem(null);
     setValues((v) => ({ ...v, ...patch }));
@@ -134,6 +113,7 @@ export function useV2Entry(entry: ReportFormEntry) {
     submit,
     saveState: draft.state,
     saveDraft: draft.saveNow,
+    held,
     setAttachments,
   };
 }
