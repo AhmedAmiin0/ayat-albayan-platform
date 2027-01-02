@@ -1,8 +1,10 @@
 import { defineRoute, id } from '@ab/core';
 import { z } from 'zod';
-import { attendanceMonthQuery } from '../student/student-attendance';
-import { studentAttendanceTableSchema } from './attendance.schemas';
-import { teacherStudentHeadSchema } from './teacher-student.schemas';
+import {
+  teacherAttendanceQuery,
+  teacherAttendanceTableSchema,
+  teacherStudentHeadSchema,
+} from './teacher-student.schemas';
 
 const ACCESS = { permissions: ['self.teacher'], tags: ['teachers'] } as const;
 const params = z.object({ id: id() });
@@ -22,7 +24,7 @@ export const teacherStudentFileRoutes = {
     method: 'GET',
     path: '/teachers/me/students/:id/attendance',
     params,
-    query: attendanceMonthQuery,
-    response: studentAttendanceTableSchema,
+    query: teacherAttendanceQuery,
+    response: teacherAttendanceTableSchema,
   }),
 };

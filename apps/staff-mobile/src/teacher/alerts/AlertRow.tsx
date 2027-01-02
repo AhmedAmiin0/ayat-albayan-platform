@@ -1,11 +1,12 @@
 import { type AlertAction, fillSlots } from '@ab/client-core';
+import { reportTarget, type FormTarget } from '@/core/lib/reports';
 import type { LessonView } from '@ab/schedule';
 import { t, ListRow, AppText, type, useTheme } from '@ab/mobile-kit';
 import type { AlertRowView } from './use-today-alerts';
 
 export interface AlertHandlers {
   onOpen: (lesson: LessonView) => void;
-  onReport: (lessonId: string) => void;
+  onReport: (target: FormTarget) => void;
   onRead: (id: string) => void;
 }
 
@@ -35,7 +36,7 @@ const RUN: Record<AlertAction, Run> = {
   },
   report: (row, h) => {
     withLesson(row, (lesson) => {
-      h.onReport(lesson.id);
+      h.onReport(reportTarget(lesson));
     });
   },
   read: (row, h) => {

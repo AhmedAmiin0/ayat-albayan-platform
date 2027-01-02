@@ -54,6 +54,13 @@ export class ReceiptsService {
     if (owners.some((o) => o.paymentId !== input.paymentId)) throw conflict('attachment_in_use', { path });
   }
 
+  /** A receipt for a payment booked without one. */
+  async addTo(payment: { id: string; subscription_id: string }, path: string): Promise<void> {
+    const { id: paymentId, subscription_id: subscriptionId } = payment;
+    await this.check({ subscriptionId, path, paymentId });
+    await this.payments.update(paymentId, { receipt_path: path });
+  }
+
   async subscription(id: string): Promise<PaymentSubscription> {
     const sub = await this.payments.subscription(id);
     if (!sub) throw notFound('subscription_not_found');

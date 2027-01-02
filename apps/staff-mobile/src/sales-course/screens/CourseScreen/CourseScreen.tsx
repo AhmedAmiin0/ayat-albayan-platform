@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { backWithin } from '@/core/nav/back-within';
 import { routeOwnerSchema, type RouteOwner } from '@ab/catalog';
-import { courseBlockSchema, type CourseBlock } from '@ab/shared';
+import { courseObstacleSchema, type CourseObstacle } from '@ab/shared';
 import { useState } from 'react';
 import { ScrollView } from 'react-native';
 import { z } from 'zod';
@@ -27,14 +27,13 @@ import { useCourseView, type CourseViewState } from '@/sales-course/hooks/use-co
 
 type Params = { studentId?: string; phone?: string; subscriptionId?: string };
 
+const TEXTS = { ...t.booking.courseBlocked, length_unknown: t.booking.courseLengthUnknown };
+
 /** Staff who book are told where to act instead of being sent to the admin. */
 const BLOCK_TEXTS = z
-  .record(routeOwnerSchema, z.record(courseBlockSchema, z.string()))
+  .record(routeOwnerSchema, z.record(courseObstacleSchema, z.string()))
   .readonly()
-  .decode({
-    sales: t.booking.courseBlocked,
-    admin: { ...t.booking.courseBlocked, ...t.booking.courseBlockedAdmin },
-  });
+  .decode({ sales: TEXTS, admin: { ...TEXTS, ...t.booking.courseBlockedAdmin } });
 
 /** The change flow runs on the assistant's routes; staff change a course from the course card. */
 const changesHere = (mode: RouteOwner): boolean => mode === 'sales';
@@ -93,7 +92,7 @@ export function CourseScreen() {
 
 interface CourseStatusProps {
   course: CourseViewState['course'];
-  block: CourseBlock | null;
+  block: CourseObstacle | null;
   /** A link without a student. */
   missing: boolean;
   mode: RouteOwner;

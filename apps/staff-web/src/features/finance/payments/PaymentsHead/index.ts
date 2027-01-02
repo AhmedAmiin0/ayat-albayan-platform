@@ -1,0 +1,1 @@
+export { PaymentsHead } from './PaymentsHead';

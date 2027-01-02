@@ -8,7 +8,9 @@ import { NotificationsScreen } from './NotificationsScreen';
 
 const mockApiFetch = jest.fn();
 const mockApiSend = jest.fn();
-jest.mock('expo-router', () => ({ router: { push: jest.fn(), back: jest.fn() } }));
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), navigate: jest.fn(), back: jest.fn() },
+}));
 const mockApi = mockCall();
 mockApi.onRead((request) => mockApiFetch(request.path));
 mockApi.onWrite((request) => mockApiSend(request.method, request.path, request.body));
@@ -70,9 +72,21 @@ test('tapping an unread row marks it read and opens its screen', async () => {
   const row = await screen.findByText('رسالة جديدة');
   serve(page([{ ...lead, read_at: at }, student], 0)); // what the refetch after the POST reads
   fireEvent.press(row);
-  expect(router.push).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
+  expect(router.navigate).toHaveBeenCalledWith('/inbox/thread/%2B966552147730');
   await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith('POST', '/me/notifications/read', { ids: ['n1'] }));
   await waitFor(() => expect(screen.queryByText(B.unread)).toBeNull());
+});
+
+test('a row of a kind this build does not know: a tap only marks it read', async () => {
+  const later = { ...lead, kind: null, title: 'اختبار جديد', body: 'سورة الملك' };
+  serve(page([later, student], 1));
+  const client = createTestQueryClient({ meFromApi: true });
+  await renderWithQuery(<NotificationsScreen tree="admin" />, client);
+  expect(await screen.findByText('سورة الملك')).toBeTruthy();
+  await fireEvent.press(screen.getByText('اختبار جديد'));
+  const read = ['POST', '/me/notifications/read', { ids: ['n1'] }];
+  await waitFor(() => expect(mockApiSend).toHaveBeenCalledWith(...read));
+  expect(router.push).not.toHaveBeenCalled();
 });
 
 test('a read row opens without asking the API again; the teacher tree routes to her calendar', async () => {

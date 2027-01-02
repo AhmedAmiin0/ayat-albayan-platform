@@ -155,6 +155,11 @@ below are updated accordingly (migrations `20261029000971`–`972`).
    assistant, none while the seat is free). Never an admin. Its catalogue row follows the notification
    settings (off → nothing, bell only → no device push). The bell row reads «رسالة في محادثة {student}» /
    «{name}: {text}» (up to 80 characters) and opens that chat (teacher, assistant, family app). No WhatsApp.
+   The phone push is urgent (FCM high priority, `expo-kinds.ts`) and so is the browser push (`Urgency: high`,
+   `web-push.urgency.ts`), so neither waits for a sleeping phone; it never starts the inbox sync of docs/43 §5.
+   With an app open the push shows and sounds too, over a lesson room as well, except while that very chat is
+   the screen in front (its socket is joined: `isOpenChatPush`, `@ab/mobile-kit`), and the chat, its unread
+   count, the teacher's list and the bell are read again as it arrives.
 8. **Trial students: no chat in the trial** (owner 2026-10-29, answers the open question). The channel opens
    only after the subscription and the assignment (decision 2), matching the WhatsApp rule (no teacher ↔
    family chat before the subscription, owner 2026-10-11).

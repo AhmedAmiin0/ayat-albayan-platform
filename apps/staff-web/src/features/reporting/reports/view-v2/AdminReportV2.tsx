@@ -7,14 +7,13 @@ import { ReportV2View } from './ReportV2View';
 interface AdminReportV2Props {
   form: ReportFormResponse;
   entry: ReportFormEntry;
-  titled: boolean;
   tz: string;
 }
 
 /** Admins correct any report; a draft opens straight in the form. */
-export function AdminReportV2({ form, entry, titled, tz }: AdminReportV2Props) {
+export function AdminReportV2({ form, entry, tz }: AdminReportV2Props) {
   const [editing, setEditing] = useState(entry.report.status === 'draft');
-  if (editing) return <ReportEntryV2 form={form} entry={entry} titled={titled} tz={tz} opened />;
+  if (editing) return <ReportEntryV2 form={form} entry={entry} tz={tz} opened />;
   return (
     <div className="grid gap-3">
       <ReportV2View lesson={form.lesson} entry={entry} tz={tz} />

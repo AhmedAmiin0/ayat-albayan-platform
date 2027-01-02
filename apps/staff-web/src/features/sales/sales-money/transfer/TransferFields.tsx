@@ -1,6 +1,6 @@
 import { Field, Input, t } from '@ab/web-kit';
-import { dateLabel } from '@/features/teaching/schedule';
-import type { TransferForm } from './use-sales-payment';
+import { DayAndNote } from '@/features/finance/payments';
+import type { TransferForm } from './transfer.types';
 
 type Props = {
   form: TransferForm;
@@ -9,29 +9,40 @@ type Props = {
   packageCurrency: string;
   today: string;
   amountError?: string | null;
+  dayError?: string | null;
 };
 
 /**
  * Amount, the package currency (fixed), transfer day (never in the future) and an
  * optional note; the method is always «bank».
  */
-export function TransferFields({ form, set, packageCurrency, today, amountError }: Props) {
+export function TransferFields(props: Props) {
+  const { form, set, packageCurrency, today, amountError, dayError } = props;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label={t.salesMoney.amount} error={amountError ?? undefined}>
         {(p) => (
-          <Input {...p} type="text" inputMode="decimal" dir="ltr" value={form.amount} onChange={(e) => set({ amount: e.target.value })} required />
+          <Input
+            {...p}
+            type="text"
+            inputMode="decimal"
+            dir="ltr"
+            value={form.amount}
+            onChange={(e) => set({ amount: e.target.value })}
+            required
+          />
         )}
       </Field>
       <Field label={t.salesMoney.currency}>
         {(p) => <Input {...p} dir="ltr" value={packageCurrency} readOnly />}
       </Field>
-      <Field label={t.salesMoney.paidOn} hint={dateLabel(form.day)}>
-        {(p) => <Input {...p} type="date" dir="ltr" max={today} value={form.day} onChange={(e) => set({ day: e.target.value })} />}
-      </Field>
-      <Field label={t.salesMoney.note}>
-        {(p) => <Input {...p} value={form.note} onChange={(e) => set({ note: e.target.value })} />}
-      </Field>
+      <DayAndNote
+        labels={{ day: t.salesMoney.paidOn, note: t.salesMoney.note }}
+        form={form}
+        set={set}
+        today={today}
+        dayError={dayError}
+      />
     </div>
   );
 }

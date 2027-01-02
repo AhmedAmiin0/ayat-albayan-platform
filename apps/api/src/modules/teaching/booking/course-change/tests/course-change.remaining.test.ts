@@ -1,7 +1,7 @@
 import { courseChangeCheckSchema, courseChangeSchema } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { badRequest, errorCode } from '@/common/http/errors';
-import { ADMIN, BODY, RULE_A, RULE_B, S1, SALES, setup, SUB } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { ADMIN, BODY, RULE_A, RULE_B, S1, SALES, setup, SUB } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 
 // REMAINING (review fix 2) and the change point's guards (review fix 4, 7) of CourseChange.
 

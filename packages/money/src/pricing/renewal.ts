@@ -6,7 +6,7 @@ import {
   DEFAULT_DURATION,
   PACKAGE_IDS,
 } from './catalog';
-import { defaultDurationOf, durationsOf } from './durations';
+import { durationsOf, openingDuration } from './durations';
 import { SITE_COUNTRIES } from './currency';
 import type { RenewalPricing } from './renewal-pricing.schemas';
 
@@ -39,18 +39,16 @@ const lessonsOf = (v: unknown, fallback: number): number => (typeof v === 'numbe
 const soldQuote = (source: unknown): unknown =>
   field(field(source, 'converted_from'), 'quote') ?? source;
 
-/** The last package's tier (or count), duration, discount and country. */
+/** The last package's tier (or count), duration (openingDuration), discount and country. */
 export function renewalPricing(last: LastPackage | null | undefined): RenewalPricing {
   if (!last) return DEFAULT_RENEWAL_PRICING;
   const quote = soldQuote(last.price_source);
   const tier = among(PACKAGE_IDS, field(quote, 'package'));
-  const sold = durationsOf(tier);
-  const duration =
-    among(sold, field(quote, 'duration')) ?? among(sold, last.duration) ?? defaultDurationOf(tier);
   return {
     pkg: tier ?? 'custom',
     count: tier ? CUSTOM_COUNT_DEFAULT : clampCount(lessonsOf(field(quote, 'lessons'), last.lessons_total)),
-    duration,
+    duration:
+      among(durationsOf(tier), field(quote, 'duration')) ?? openingDuration(tier, last.duration),
     discount: discountOf(field(quote, 'discount')),
     country: among(SITE_COUNTRIES, field(quote, 'country')) ?? '',
   };

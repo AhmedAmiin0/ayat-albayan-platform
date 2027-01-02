@@ -1,6 +1,6 @@
 import { courseChangeSchema } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BODY, SALES, setup } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { BODY, SALES, setup } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 
 // Names the fixed link unless the teacher uses our classroom (migration 490).
 

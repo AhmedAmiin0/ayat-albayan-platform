@@ -80,6 +80,12 @@ export class EarningsRepo {
     return data;
   }
 
+  async addReceipt(id: string, path: string): Promise<void> {
+    const write = this.db.from('teacher_payments').update({ receipt_path: path });
+    const { error } = await write.eq('id', id).is('receipt_path', null);
+    if (error) throw pgError(error);
+  }
+
   /** record_teacher_payment (migration 178): the payment, its items and the earnings in one transaction. */
   async record(payload: Json): Promise<RecordResult> {
     const { data, error } = await this.db.rpc('record_teacher_payment', { p: payload });

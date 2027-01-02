@@ -13,6 +13,7 @@ import {
   linkRow,
   OPEN,
   queries,
+  STUDENT_ID,
 } from '@/modules/teaching/classroom/classroom.fakes';
 import { resolverOf } from '@/modules/teaching/classroom/family-link/family-link.fakes';
 import { GuestJoinService } from '@/modules/teaching/classroom/join/guest-join.service';
@@ -37,6 +38,27 @@ const fail = async (p: Promise<unknown>) =>
 beforeEach(() => {
   q = queries();
   rec = recorder();
+});
+
+describe('a student who was taken off the lesson', () => {
+  it.each([{ student_id: STUDENT_ID }, { student_id: null, sent_for_student_id: STUDENT_ID }])(
+    'their link %o is 410 join_closed, and lets them in again once they are added again',
+    async (link) => {
+      q.linkByHash.mockResolvedValue(linkRow(link));
+      q.isOn.mockResolvedValueOnce(false);
+      const err = await fail(join());
+      expect([err.getStatus(), err.getResponse()]).toMatchObject([410, { code: 'join_closed' }]);
+      expect(rec.startFor).not.toHaveBeenCalled();
+      expect(q.isOn).toHaveBeenCalledWith(LESSON.id, STUDENT_ID);
+      await expect(join()).resolves.toMatchObject({ role: 'guest' });
+    },
+  );
+
+  it('a link staff copied by hand names nobody, so nothing is asked', async () => {
+    q.linkByHash.mockResolvedValue(linkRow({ student_id: null, sent_for_student_id: null }));
+    await expect(join()).resolves.toMatchObject({ role: 'guest' });
+    expect(q.isOn).not.toHaveBeenCalled();
+  });
 });
 
 describe('the /join door and the lesson behind the link', () => {

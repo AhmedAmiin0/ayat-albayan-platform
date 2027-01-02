@@ -12,8 +12,10 @@ import { TodayLoad } from '@/teacher/today/TodayLoad';
 import { TodayRest } from '@/teacher/today/TodayRest';
 import { useTeacherToday } from '@/teacher/today/use-teacher-today';
 import { TodayHeader } from '@/today';
+import { reportFormHref, type FormTarget } from '@/core/lib/reports';
 
-const toReport = (lessonId: string) => router.push(`/teacher/today/report/${lessonId}`);
+const formHref = reportFormHref('/teacher/today/report');
+const toReport = (target: FormTarget) => router.push(formHref(target));
 
 /** Today (R-TCH-03, R-MOB-02, docs/48): one lead per lesson; offline the day stays (R-MOB-03). */
 export function TeacherTodayScreen() {

@@ -1,45 +1,66 @@
 import { uploadOnce } from '@ab/client-core';
-import type { TeacherPaymentCreate } from '@ab/money';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { type MoneySaveOptions, useMoneySave } from '@ab/client-core/money-save';
+import type { TeacherPaymentCreate, TeacherPaymentResult } from '@ab/money';
+import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import {
   earningsKey,
   payTeacher,
   uploadTeacherReceipt,
-  type Scope,
 } from '@/features/finance/teacher-earnings/api';
+import { staleAfterWrite } from '@/lib/query';
+import type { PayValues } from './PayDialog/PayDialog.types';
 
 /** The ticked session ids go unparsed, as the API checks them against the teacher's sessions. */
 export interface PayInput {
-  body: TeacherPaymentCreate;
-  file: File | null;
+  body: Omit<TeacherPaymentCreate, 'clientRequestId'>;
+  /** The form as it was sent, its receipt included. */
+  values: PayValues;
   earningIds: string[] | undefined;
 }
 
-/** One clientRequestId per dialog and one upload per file, so a lost reply never pays twice. */
-export function usePayTeacher(teacherId: string, onSaved: (replayed: boolean) => void) {
+interface PayTarget {
+  teacherId: string;
+  /** All that the teacher was ever paid, as the page read it. */
+  paid: number;
+}
+
+export const payTarget = (teacherId: string): string => `teacher-pay ${teacherId}`;
+
+/** One stored receipt per file and payment: a stored file belongs to one payment. */
+function useReceiptOnce(teacherId: string) {
+  const [stored] = useState(() => new Map<string, ReturnType<typeof uploadOnce<File>>>());
+  return async (file: File | null, requestId: string): Promise<string | null> => {
+    if (!file) return null;
+    const once = stored.get(requestId) ?? uploadOnce<File>();
+    stored.set(requestId, once);
+    return once(file, () => uploadTeacherReceipt({ teacherId, file }));
+  };
+}
+
+/** Records what the teacher is paid, once per filled form (rule 8). */
+export function usePayTeacher(
+  { teacherId, paid }: PayTarget,
+  told: Pick<MoneySaveOptions<PayInput, TeacherPaymentResult>, 'fits' | 'mayBeThis' | 'onAnswer'>,
+) {
   const queryClient = useQueryClient();
-  const scope: Scope = { kind: 'admin', teacherId };
-  const [requestId] = useState(() => crypto.randomUUID());
-  const [receiptOnce] = useState(() => uploadOnce<File>());
-
-  const receiptPath = (file: File | null): Promise<string | null> =>
-    file
-      ? receiptOnce(file, () => uploadTeacherReceipt({ teacherId, file }))
-      : Promise.resolve(null);
-
-  const save = useMutation({
-    mutationFn: async ({ body, file, earningIds }: PayInput) =>
+  const receiptPath = useReceiptOnce(teacherId);
+  const readAgain = () =>
+    void staleAfterWrite(queryClient, earningsKey({ kind: 'admin', teacherId }));
+  return useMoneySave<PayInput, TeacherPaymentResult>({
+    target: payTarget(teacherId),
+    standing: paid,
+    makeId: () => crypto.randomUUID(),
+    save: async ({ body, values, earningIds }, clientRequestId, inDoubt) =>
       payTeacher(teacherId, {
         ...body,
+        clientRequestId,
         ...(earningIds ? { earningIds } : {}),
-        receiptPath: await receiptPath(file),
+        ...(inDoubt ? { inDoubt } : {}),
+        receiptPath: await receiptPath(values.file, clientRequestId),
       }),
-    onSuccess: async (result) => {
-      await queryClient.invalidateQueries({ queryKey: earningsKey(scope) });
-      onSaved(result.replayed);
-    },
-    onError: () => void queryClient.invalidateQueries({ queryKey: earningsKey(scope) }),
+    effects: { onSuccess: readAgain, onError: readAgain },
+    replayed: ({ replayed }) => replayed,
+    ...told,
   });
-  return { save, requestId };
 }

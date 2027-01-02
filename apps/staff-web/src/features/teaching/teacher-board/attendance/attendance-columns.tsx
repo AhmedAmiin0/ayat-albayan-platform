@@ -1,4 +1,4 @@
-import { lessonWhenAt, type AttendanceTableRow } from '@ab/shared';
+import { lessonWhenAt, type TeacherLogRow } from '@ab/shared';
 import { createColumnHelper } from '@tanstack/react-table';
 import type { DataTableFeatures } from '@/components/data-table/DataTable';
 import { t } from '@ab/web-kit';
@@ -6,7 +6,7 @@ import { rowNote, type NoteClock } from './attendance-text';
 import { AttendanceStatus } from './AttendanceStatus';
 import { LogReportCell } from './LogReportCell';
 
-const col = createColumnHelper<DataTableFeatures, AttendanceTableRow>();
+const col = createColumnHelper<DataTableFeatures, TeacherLogRow>();
 const w = t.sales.student.log;
 
 export interface AttendanceColumnsOptions {

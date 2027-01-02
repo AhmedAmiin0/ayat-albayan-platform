@@ -48,12 +48,14 @@ export const lessonStudentViewSchema = z.object({
   code: z.string(),
   name: z.string(),
   tz: z.string(),
-  attendance: attendanceSchema.nullable(),
+  attendance: attendanceSchema.nullable().catch(null),
   chargeable: z.boolean(),
   /** Lesson number for this student (v_lesson_sequence), null until the lesson is completed. */
   seq: z.number().int().nullable(),
   /** R-SUB-02: true on a future open lesson when the newest package is unpaid with nothing left. */
   unpaid: z.boolean().optional(),
+  /** R-SCH-13, for the office only: true while the place does not use the student's package. */
+  free: z.boolean().optional(),
   /** The active makeup booked for this student's miss; others in a group may have none. */
   makeup: z.object({ lesson_id: id(), starts_at: z.string() }).nullish(),
   report: studentReportSchema.nullish(),

@@ -89,7 +89,7 @@ test.describe('teacher pages — today, «جدولي», pending reports, history
       await teacher.goto(`/teacher/students/${s.waiting.id}`);
       const pending = teacher.getByRole('region', { name: ar.reports.pending });
       await pending.getByRole('listitem').filter({ hasText: s.waiting.name }).getByRole('link', { name: ar.reports.open }).click();
-      await expect(teacher).toHaveURL(new RegExp(`/teacher/report/${s.missing}$`));
+      await expect(teacher).toHaveURL(`/teacher/report/${s.missing}?student=${s.waiting.id}`);
       await expect(teacher.getByRole('region', { name: ar.reports.identity })).toContainText(s.waiting.name);
 
       // docs/48, docs/49: reports live inside the lessons.

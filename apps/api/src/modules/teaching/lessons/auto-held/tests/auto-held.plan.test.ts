@@ -23,11 +23,38 @@ const lesson = (
   id: `l-${ends_at}`,
   status: 'scheduled',
   ends_at,
-  lesson_students: students.map((student_id) => ({ student_id, student: { tz: 'Asia/Riyadh' } })),
+  lesson_students: students.map((student_id) => ({
+    ...{ student_id, counted: true },
+    student: { tz: 'Asia/Riyadh' },
+  })),
   ...over,
 });
 
+const stopped = (student_id: string) =>
+  pkg('2026-10-20', { student_id, status: 'cancelled', cancel_kind: 'stopped' });
+
 const NONE: ReadonlySet<string> = new Set();
+
+describe('a lesson two students share (R-SCH-13)', () => {
+  const due = (shared: OpenEndedLesson, packages: PackageRow[]) =>
+    dueLessons({ lessons: [shared], packages, heldSeats: NONE, now: NOW }).length;
+  const shared = lesson('2026-10-31T10:00:00Z', ['s1', 's2']);
+  const later = pkg('2026-11-01', { student_id: 's2' });
+
+  it("a stopped package of one never holds up the other's lesson", () => {
+    expect(due(shared, [pkg('2026-09-01'), stopped('s2')])).toBe(1);
+    expect(due(shared, [stopped('s1'), stopped('s2')])).toBe(0);
+  });
+
+  it('a free place asks nothing of a package, and its package is not read', () => {
+    expect(due(shared, [pkg('2026-09-01'), later])).toBe(0);
+    const [first, second] = shared.lesson_students;
+    const places = [first, second && { ...second, counted: false }].filter((p) => p !== undefined);
+    const free = { ...shared, lesson_students: places };
+    expect(due(free, [pkg('2026-09-01'), later])).toBe(1);
+    expect(packageStudentIds([free])).toEqual(['s1']);
+  });
+});
 
 describe('currentPackageStart', () => {
   const who = { studentId: 's1', tz: 'Asia/Riyadh', at: NOW };

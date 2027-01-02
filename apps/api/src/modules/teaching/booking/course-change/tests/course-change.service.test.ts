@@ -1,7 +1,7 @@
 import { courseChangeCheckSchema, courseChangeSchema } from '@ab/schedule';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { errorCode } from '@/common/http/errors';
-import { ADMIN, BODY, CLASH, REQUEST_ID, RULE_A, SALES, setup, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/course-change.fakes';
+import { ADMIN, BODY, CLASH, REQUEST_ID, RULE_A, SALES, setup, SUB, SUB_ID } from '@/modules/teaching/booking/course-change/tests/course-change.fakes';
 
 const body = (o: object = {}) => courseChangeSchema.parse({ ...BODY, ...o });
 const failed = (p: Promise<unknown>) => p.then(() => undefined, (e: unknown) => errorCode(e));

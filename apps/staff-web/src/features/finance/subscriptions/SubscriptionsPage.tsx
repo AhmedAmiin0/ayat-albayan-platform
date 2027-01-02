@@ -1,3 +1,4 @@
+import type { PaymentKind } from '@ab/catalog';
 import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { DataTable } from '@/components/data-table/DataTable';
@@ -14,7 +15,7 @@ import {
   ListSkeleton,
   t,
 } from '@ab/web-kit';
-import { RecordPaymentDialog } from '@/features/finance/payments/record/RecordPaymentDialog';
+import { RecordPaymentDialog, recordedText } from '@/features/finance/payments';
 import { usePermissions } from '@/features/people/auth';
 import { CoursePauseDialogs, type CoursePauseTarget } from '@/features/teaching/course-pause';
 import { toFilterSearch, toSortSearch } from '@/lib/list/list-search';
@@ -23,6 +24,8 @@ import { CancelPackageDialog } from './cancel/CancelPackageDialog';
 import { CreateSubscriptionDialog } from './create/CreateSubscriptionDialog';
 import { OpenTasks } from './balance/OpenTasks';
 import { packageName, studentLabel } from './format';
+import { isCurrent, whyOld } from './old-read';
+import { CanPayContext } from './PackageActions';
 import { subscriptionsTable, type SubscriptionsUrlSearch } from './search';
 import { subscriptionColumns } from './subscription-columns';
 import { useSubscriptionFilters } from './use-subscription-filters';
@@ -35,21 +38,18 @@ type Props = {
 };
 /** /admin/subscriptions (R-SUB-01/02): packages by status, sort + filters (URL), new, pay, tasks. */
 export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
-  const { can } = usePermissions();
-  const canPause = can('courses.pause');
+  const canPause = usePermissions().can('courses.pause');
   const { status, page = 1 } = search;
   const table = subscriptionsTable(search);
   const list = useQuery(subscriptionsQuery({ status, page, ...table }));
+  const problem = whyOld(list);
   const reset = (patch: Record<string, unknown>) => onSearch({ ...patch, page: undefined });
   const filterValues = { student: search.f_student ?? '', package: search.f_package ?? '' };
   const extra = useSubscriptionFilters({ status, onChange: reset });
   // A filter that matches nothing keeps the table (its toolbar and chips) on screen.
   const bare = list.data?.total === 0 && !status && Object.keys(table.filters).length === 0;
   const [creating, setCreating] = useState(false);
-  const [paying, setPaying] = useState<{
-    sub: SubscriptionView;
-    kind: 'payment' | 'refund';
-  } | null>(null);
+  const [paying, setPaying] = useState<{ sub: SubscriptionView; kind: PaymentKind } | null>(null);
   const [cancelling, setCancelling] = useState<SubscriptionView | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [course, setCourse] = useState<CoursePauseTarget>(null);
@@ -83,7 +83,7 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
           </Button>
         </div>
       </PageHead>
-      {list.isError && <FormAlert>{t.common.error}</FormAlert>}
+      {problem && <FormAlert>{problem}</FormAlert>}
       {list.isPending && <ListSkeleton />}
       {bare && (
         <TableBox center>
@@ -91,7 +91,7 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
         </TableBox>
       )}
       {list.data && !bare && (
-        <>
+        <CanPayContext value={isCurrent(list)}>
           <DataTable
             fill
             stacked
@@ -113,7 +113,7 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
             pageSize={list.data.pageSize}
             onPage={(p) => onSearch({ page: p > 1 ? p : undefined })}
           />
-        </>
+        </CanPayContext>
       )}
       <OpenTasks />
       {creating && (
@@ -127,7 +127,7 @@ export function SubscriptionsPage({ search, onSearch, onOpenStudent }: Props) {
           subscription={paying.sub}
           kind={paying.kind}
           onClose={() => setPaying(null)}
-          onSaved={saved(t.payments.saved)}
+          onSaved={saved(recordedText(paying.kind))}
         />
       )}
       {cancelling && (

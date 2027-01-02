@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 /** The held role as the account page names it (the custom role's names, else the system role's). */
 export const accountRoleSchema = z.object({
-  base: userRoleSchema.nullable(),
+  base: userRoleSchema.nullable().catch(null),
   key: z.string().nullable(),
   name_ar: z.string().nullable(),
   name_en: z.string().nullable(),

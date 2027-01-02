@@ -48,11 +48,6 @@
       "count": 2
     }
   },
-  "src/finance/payments/request-id.ts": {
-    "stylistic/max-len": {
-      "count": 2
-    }
-  },
   "src/finance/payments/upload-once.ts": {
     "stylistic/max-len": {
       "count": 2

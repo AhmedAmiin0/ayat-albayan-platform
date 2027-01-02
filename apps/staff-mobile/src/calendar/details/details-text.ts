@@ -3,6 +3,7 @@ import { reportBlock } from '@ab/shared';
 import type { LessonStudentView, LessonView } from '@ab/schedule';
 import { otherZoneClock, RIYADH_TZ, type ClockCycle } from '@ab/time';
 import { clockIn, whenIn } from '@/core/lib/clock';
+import { reportFormHref, reportTarget } from '@/core/lib/reports';
 import { t, locale, ltr } from '@ab/mobile-kit';
 import type { TreeBase } from '@/core/nav/tree-base';
 import type { StaffTree as DetailsRole } from '@ab/client-core';
@@ -12,6 +13,8 @@ import type { StaffTree as DetailsRole } from '@ab/client-core';
 // report state and where a tap may go for the viewer's role. Pure, unit-tested.
 
 export interface DetailsStudent {
+  /** R-SCH-13: the place does not use the package (the office's views alone). */
+  free?: boolean | undefined;
   id: string;
   code: string;
   name: string;
@@ -129,9 +132,15 @@ export function studentHref(role: DetailsRole, student: Pick<DetailsStudent, 'id
   return `/students/${student.id}`;
 }
 
+const teacherFormHref = reportFormHref('/teacher/reports');
+
 /** The teacher's report form, the admin's sent report; none for sales. */
-export function reportHref(role: DetailsRole, lesson: Pick<DetailsLesson, 'id'>, student: DetailsStudent): string | null {
-  if (role === 'teacher') return `/teacher/reports/${lesson.id}`;
+export function reportHref(
+  role: DetailsRole,
+  lesson: Pick<DetailsLesson, 'id' | 'status' | 'students'>,
+  student: DetailsStudent,
+): string | null {
+  if (role === 'teacher') return teacherFormHref(reportTarget(lesson));
   if (role === 'admin' && student.report?.status === 'submitted') return `/students/reports/view/${student.report.id}`;
   return null;
 }

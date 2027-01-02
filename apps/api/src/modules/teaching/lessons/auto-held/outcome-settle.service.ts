@@ -11,7 +11,7 @@ import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import type { OpenEndedLesson } from './auto-held.plan';
 import { AutoHeldRepo } from './auto-held.repo';
 import { writeAuto, type AutoTo } from './auto-outcome';
-import { heldSeats, type HeldSeats, seatIdsOf } from './seat';
+import { heldSeats, type HeldSeats, visitedLessons } from './seat';
 
 /** Lessons per verdict this pass; lost = changed meanwhile (the compare-and-set lost). */
 export interface SettleSummary {
@@ -64,8 +64,9 @@ const verdictOf = (lesson: OpenEndedLesson, seen: Seen, clock: OutcomeClock): Ou
 const latest = (a: Date, b: Date): Date => (a.getTime() >= b.getTime() ? a : b);
 
 /**
- * Confirmed becomes completed, reminded without a yes becomes no_show; compare-and-set. A lesson of
- * a group course is settled by its room alone (decideSeatOutcome).
+ * Confirmed becomes completed, reminded without a yes becomes no_show; compare-and-set. A lesson
+ * whose family got only the classroom link stays open for staff once somebody came into its room.
+ * A lesson of a group course is settled by its room alone (decideSeatOutcome).
  */
 @Injectable()
 export class OutcomeSettleService {
@@ -80,10 +81,11 @@ export class OutcomeSettleService {
     const since = await this.repo.outcomesSince();
     const from = latest(since, new Date(now.getTime() - AUTO_HELD_MAX_AGE_MS));
     const open = await this.repo.openEnded({ from, until: new Date(now.getTime() - graceMs) });
-    const reminded = await this.repo.reminded(open.map((l) => l.id));
+    const ids = open.map((l) => l.id);
+    const visits = await this.repo.seatVisits(ids);
     const seen = {
-      reminded,
-      heldSeats: heldSeats(open, await this.repo.seatVisits(seatIdsOf(open))),
+      reminded: await this.repo.reminded(ids, visitedLessons(open, visits)),
+      heldSeats: heldSeats(open, visits),
     };
     const summary = { ...EMPTY };
     for (const lesson of open) {

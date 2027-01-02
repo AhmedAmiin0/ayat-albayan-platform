@@ -1,25 +1,19 @@
-import type { LessonView } from '@ab/schedule';
 import { View } from 'react-native';
 import { t, type, useTheme, AppText, InsetGroup } from '@ab/mobile-kit';
 import type { AgendaDay } from './agenda';
-import { AgendaLessonRow } from './AgendaLessonRow';
+import { DayLesson, type DayLessonProps } from './DayLesson';
 import { dayLabel } from '@/calendar/lib/week';
 
-interface AgendaDayViewProps {
+interface AgendaDayViewProps extends Omit<DayLessonProps, 'lesson'> {
   day: AgendaDay;
   /** Today on the Riyadh calendar. */
   today: boolean;
   /** The day's faint availability line (agenda.availabilityLine), or null. */
   available: string | null;
-  onReschedule: (lesson: LessonView) => void;
-  /** Absent for a teacher's own calendar. */
-  onEditTime?: (lesson: LessonView) => void;
-  /** A tap on a lesson row opens its details sheet. */
-  onOpen?: (lesson: LessonView) => void;
 }
 
 /** A day without lessons stays, light, so the week reads whole. */
-export function AgendaDayView({ day, today, available, onReschedule, onEditTime, onOpen }: AgendaDayViewProps) {
+export function AgendaDayView({ day, today, available, ...row }: AgendaDayViewProps) {
   const { color } = useTheme();
   const empty = day.lessons.length === 0;
   const faint = { fontFamily: type.ui[400], fontSize: type.size.xs, lineHeight: type.lineHeight(type.size.xs), color: color.ink3 };
@@ -56,7 +50,7 @@ export function AgendaDayView({ day, today, available, onReschedule, onEditTime,
       {empty ? <AppText style={faint}>{t.schedule.noLessons}</AppText> : null}
       <InsetGroup>
         {day.lessons.map((lesson) => (
-          <AgendaLessonRow key={lesson.id} lesson={lesson} onReschedule={onReschedule} onEditTime={onEditTime} onOpen={onOpen} />
+          <DayLesson key={lesson.id} lesson={lesson} {...row} />
         ))}
       </InsetGroup>
     </View>

@@ -1,7 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { t } from '@ab/web-kit';
+import { signedIn } from '@/test/signed-in';
 import { PayoutsPage } from '@/features/finance/payouts/list/PayoutsPage';
 import { mockApi } from './payouts-page.fixtures';
 
@@ -18,7 +19,7 @@ const MISSING = [{ teacher_id: 't1', display_name_ar: 'أبرار', durations: [
 describe('PayoutsPage: switching month', () => {
   it('a missing-rate alert from one month never stays above another month’s table', async () => {
     mockApi.onRead(() => []);
-    const client = new QueryClient();
+    const client = signedIn('payouts.write');
     const page = (month: string) => (
       <QueryClientProvider client={client}>
         <PayoutsPage month={month} onMonth={vi.fn()} tab="month" onTab={vi.fn()} />

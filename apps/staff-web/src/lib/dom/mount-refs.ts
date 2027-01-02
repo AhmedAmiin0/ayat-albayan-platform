@@ -13,6 +13,11 @@ export function focusOnMount(node: HTMLElement | null): void {
 const canScroll = (node: HTMLElement | null): node is HTMLElement =>
   node !== null && 'scrollIntoView' in node;
 
+/** Puts the node at the top of the page, at once: the next thing to read starts there. */
+export function revealTop(node: HTMLElement | null): void {
+  if (canScroll(node)) node.scrollIntoView({ block: 'start' });
+}
+
 /** Scrolls the node into view as it appears (a notice under a tall grid, drawers, phones). */
 export function revealOnMount(node: HTMLElement | null): void {
   if (canScroll(node)) node.scrollIntoView({ block: 'nearest', behavior: 'smooth' });

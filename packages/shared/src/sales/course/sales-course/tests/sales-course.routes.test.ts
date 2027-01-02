@@ -53,12 +53,31 @@ describe('salesCourseRoutes (R-ASST-01)', () => {
     expect(salesCourseRoutes.view.response.parse(none)).toEqual(none);
   });
 
-  it('refuses a block reason, program or lesson length the wizard does not know', () => {
+  it('answers a package and a booked course of 40 minutes', () => {
+    const current = {
+      subscriptionId: SUB,
+      teacherId: STUDENT_ID,
+      teacherTz: 'Africa/Cairo',
+      durationMin: 40,
+      tz: 'Europe/London',
+      startsOn: '2026-12-01',
+      endsOn: '2026-12-28',
+      running: true,
+      opensOn: '2026-12-01',
+      days: [{ weekday: 1, startTimeLocal: '18:00' }],
+      lessonsTotal: 8,
+      perWeek: 2,
+    };
+    const later = { ...VIEW, subscription: { ...SUBSCRIPTION, duration: 40 }, current };
+    expect(salesCourseRoutes.view.response.parse(later)).toEqual(later);
+  });
+
+  it('refuses a block reason or program the wizard does not know, and a lesson of no length', () => {
     const { response } = salesCourseRoutes.view;
     expect(response.safeParse({ ...VIEW, blocked: 'unpaid' }).success).toBe(false);
     const program = { ...VIEW, student: { ...STUDENT, program: 'math' } };
     expect(response.safeParse(program).success).toBe(false);
-    const length = { ...VIEW, subscription: { ...SUBSCRIPTION, duration: 50 } };
+    const length = { ...VIEW, subscription: { ...SUBSCRIPTION, duration: 0 } };
     expect(response.safeParse(length).success).toBe(false);
   });
 

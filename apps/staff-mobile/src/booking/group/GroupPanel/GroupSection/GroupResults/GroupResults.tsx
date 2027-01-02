@@ -27,6 +27,14 @@ export function GroupResults(props: GroupResultsProps) {
           }
         />
       ))}
+      {r.added.map((row) => (
+        <ListRow
+          key={row.id}
+          title={row.name}
+          meta={row.code ?? undefined}
+          subtitle={props.already}
+        />
+      ))}
     </View>
   );
 }

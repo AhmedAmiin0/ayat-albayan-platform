@@ -5,6 +5,7 @@ export {
   courseExtendErrorCode,
   courseAwaited,
   extendOffered,
+  hasCardLessons,
   readLessonAt,
   statusRoute,
   type StatusRoute,
@@ -30,4 +31,5 @@ export {
   type PackageLines,
   type PackageWords,
 } from './course-card-package';
+export { sharedCardLines, type SharedCardLines, type SharedCardWords } from './shared-card-lines';
 export { type StopDone, stopDoneLines, type StopDoneWords } from './course-stop-done';

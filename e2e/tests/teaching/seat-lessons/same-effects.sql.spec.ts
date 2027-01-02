@@ -9,7 +9,8 @@ import { IN_A_GROUP, keepOld, plainWorld, withBoth } from '../../../support/teac
 
 /** Marks written through this trigger function: each private lesson, asked for and not. */
 async function marksBy(tx: Tx, fn: string) {
-  await tx.unsafe(`create temp table marks (lesson_id uuid, student_id uuid, chargeable boolean);
+  await tx.unsafe(`create temp table marks (lesson_id uuid, student_id uuid, chargeable boolean,
+      counted boolean not null default true);
     create trigger mark before insert on marks for each row execute function ${fn}()`);
   await tx.unsafe(`insert into marks select ls.lesson_id, ls.student_id, w.wanted
     from public.lesson_students ls cross join (values (true), (false)) w(wanted)

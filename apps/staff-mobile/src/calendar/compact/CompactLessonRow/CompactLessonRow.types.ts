@@ -1,4 +1,5 @@
 import type { Tone } from '@ab/money';
+import type { OwnWord } from '@/calendar/views/calendar-text.types';
 import type { rowSubtitle } from '@/today';
 
 /** A lesson as a compact row reads it: the admin's LessonView and the assistant's lesson. */
@@ -12,6 +13,7 @@ export interface CompactLessonRowProps<L extends CompactLesson> {
   dated?: boolean;
   /** A status filter is picked so every row shares it; only the running state still shows. */
   hideStatus?: boolean;
+  word?: OwnWord<L> | undefined;
 }
 
 /** One status word at the row's end with its tone. */

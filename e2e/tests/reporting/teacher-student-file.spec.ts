@@ -99,7 +99,7 @@ test.describe('teacher student file (docs/47 PR 1)', () => {
     await expect(month).toContainText(log.cancelReason.replace('{reason}', EXCUSE));
     await expect(month).toContainText(ar.sales.student.kind.excused);
 
-    const reportLink = month.locator(`a[href="/teacher/report/${s.todayLessonId}"]`);
+    const reportLink = month.locator(`a[href="/teacher/report/${s.todayLessonId}?student=${s.studentId}"]`);
     await expect(reportLink).toHaveText(ar.teacherBoard.writeReport);
     await reportLink.click();
     await expect(teacher.getByRole('region', { name: ar.reports.identity })).toBeVisible();
@@ -109,11 +109,11 @@ test.describe('teacher student file (docs/47 PR 1)', () => {
 
     await teacher.goto(`/teacher/students/${s.studentId}`);
     const after = teacher.getByRole('table', { name: ar.teacherBoard.attendanceLog });
-    const edit = after.locator(`a[href="/teacher/report/${s.todayLessonId}"]`);
+    const edit = after.locator(`a[href="/teacher/report/${s.todayLessonId}?student=${s.studentId}"]`);
     await expect(edit).toHaveText(ar.reports.edit, { timeout: 30_000 });
 
     // docs/49: the sent report reads inside its own row, still with no money.
-    const editHref = teacher.locator(`a[href="/teacher/report/${s.todayLessonId}"]`);
+    const editHref = teacher.locator(`a[href="/teacher/report/${s.todayLessonId}?student=${s.studentId}"]`);
     const today = after.getByRole('row').filter({ has: editHref });
     await today.locator('summary', { hasText: ar.reports.view }).click();
     await expect(teacher.getByRole('article', { name: ar.reportPage.title })).toBeVisible();

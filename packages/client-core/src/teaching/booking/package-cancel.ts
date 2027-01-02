@@ -5,6 +5,11 @@ export const salesPackageCancelKey = (
   subscriptionId: string,
 ): readonly ['sales', 'package-cancel', string] => ['sales', 'package-cancel', subscriptionId];
 
-/** Shown only when the server allows the cancel (same check as the POST); hidden while unknown. */
+const OFFERED: readonly unknown[] = [null, 'course_unattributed'];
+
+/**
+ * Shown when the server allows the cancel (same check as the POST), or would once the student who
+ * shares the course is taken off, which the dialog says; hidden while unknown.
+ */
 export const packageCancelOffered = (check: SalesPackageCancelCheck | undefined): boolean =>
-  check?.block === null;
+  OFFERED.includes(check?.block);

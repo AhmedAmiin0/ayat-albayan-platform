@@ -2,7 +2,15 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { t } from '@ab/mobile-kit';
 import { courseView } from '@/sales-course/testing/fixtures';
 import { renderWithQuery } from '@/test/query';
-import { familyOf, KID, kid, openSub, PHONE, salesQuote } from '@/sales-subscribe/testing/fixtures';
+import {
+  familyOf,
+  KID,
+  kid,
+  openSub,
+  PHONE,
+  salesQuote,
+  soldSub,
+} from '@/sales-subscribe/testing/fixtures';
 import { SalesSubscribeScreen } from '@/sales-subscribe/screens/SalesSubscribeScreen/SalesSubscribeScreen';
 import { byPath, bySend, mockCall } from '@ab/testing/mock-call';
 
@@ -37,7 +45,9 @@ beforeEach(() => {
   mockApiFetch.mockImplementation(async (path: string) =>
     path.startsWith('/sales/booking/course') ? courseView() : family,
   );
-  mockApiSend.mockImplementation(async (_m: string, path: string) => (path === '/sales/subscriptions/quote' ? salesQuote : openSub()));
+  mockApiSend.mockImplementation(async (_m: string, path: string, body: unknown) =>
+    path === '/sales/subscriptions/quote' ? salesQuote : soldSub(body),
+  );
 });
 
 test('the quote and the package carry the chat phone; «أيام الحلقات»; saved → its weekly days', async () => {

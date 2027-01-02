@@ -42,7 +42,7 @@ export function NotificationsScreen({ tree }: NotificationsScreenProps) {
   const { mutate } = markRead;
   const open = (item: NotificationItem) => {
     if (!item.read_at) mutate([item.id]);
-    const href = routeIn(tree, { ...item.data, kind: item.kind }, can);
+    const href = routeIn(tree, { ...item.data, kind: item.kind ?? '' }, can);
     if (href) openPushed(href);
   };
   const items = list.data?.items ?? [];

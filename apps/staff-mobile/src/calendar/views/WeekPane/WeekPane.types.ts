@@ -1,6 +1,6 @@
 import type { TimedItem } from '@ab/schedule';
 import type { CompactLesson } from '@/calendar/compact/CompactLessonRow';
-import type { CalendarLesson } from '@/calendar/views/calendar-text.types';
+import type { CalendarLesson, OwnWord } from '@/calendar/views/calendar-text.types';
 
 export type WeekLesson = CalendarLesson & CompactLesson & TimedItem;
 
@@ -14,6 +14,7 @@ export interface WeekPaneProps<L extends WeekLesson> {
   /** Working windows (instants) that widen the hours shown. */
   windows?: readonly { starts_at: string; ends_at: string }[];
   teacher: (lesson: L) => string;
+  word?: OwnWord<L> | undefined;
   onOpen: (lesson: L) => void;
   onDay: (date: string) => void;
   refreshing: boolean;

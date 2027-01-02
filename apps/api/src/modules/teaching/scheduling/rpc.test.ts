@@ -2,6 +2,8 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
 import type { PostgrestError } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import type { Db } from '@/common/db/db.module';
+import { answerOfRejection } from '@/common/db/testing/db-answer';
+import { fakeDb } from '@/common/db/testing/fake-db';
 import { errorCode } from '@/common/http/errors';
 import { callRpc, rpcError } from './rpc';
 
@@ -51,6 +53,22 @@ describe('callRpc', () => {
     expect(await callRpc(db, 'generate_rule_lessons', { p: 1 })).toEqual([1]);
     expect(calls).toEqual([['generate_rule_lessons', { p: 1 }]]);
     await expect(callRpc(db, 'apply_lesson_changes', {})).rejects.toBeInstanceOf(ConflictException);
+  });
+});
+
+describe('a course another student shares (raise_course_tie)', () => {
+  it('a refused write names the student to take off first', async () => {
+    const at = '2027-02-01T14:00:00+00:00';
+    const refused = { code: 'P0001', message: 'course_unattributed', hint: '' };
+    const error = { ...refused, details: `s-guest|${at}` };
+    const { db } = fakeDb({
+      'rpc:apply_lesson_changes': [{ error }],
+      students: [{ data: { name: 'ليان' } }],
+    });
+    expect(await answerOfRejection(callRpc(db, 'apply_lesson_changes', {}))).toMatchObject({
+      status: 409,
+      body: { code: 'course_unattributed', student: 'ليان', startsAt: new Date(at).toISOString() },
+    });
   });
 });
 

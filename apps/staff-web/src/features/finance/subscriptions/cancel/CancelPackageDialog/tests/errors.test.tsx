@@ -1,3 +1,4 @@
+import { counted } from '@ab/core';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -14,8 +15,8 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 afterEach(() => mockApi.reset('read'));
 const words = t.subscriptions.cancel;
 
-function renderDialog(cancel: () => Promise<number>) {
-  mockApi.onRead(() => ({ subscriptionId: 'sub-1', block: null, lessons: 0 }));
+function renderDialog(cancel: () => Promise<number>, check: object = { block: null }) {
+  mockApi.onRead(() => ({ subscriptionId: 'sub-1', lessons: 8, ...check }));
   render(
     <QueryClientProvider client={new QueryClient()}>
       <CancelPackageDialog
@@ -50,4 +51,22 @@ it('shows a refusal on the form line', async () => {
   renderDialog(() => Promise.reject(new ApiError(409, { code: 'already_cancelled' })));
   await confirm();
   expect((await screen.findByRole('alert')).textContent).toBe(words.errors.already_cancelled);
+});
+
+it('a course another student shares: says who to take off first, before the confirm', async () => {
+  const shared = { student: 'ليان', startsAt: '2026-11-04T14:00:00.000Z' };
+  renderDialog(vi.fn(), { block: 'course_unattributed', shared });
+  expect((await screen.findByRole('alert')).textContent).toContain(shared.student);
+  expect(screen.queryByText(counted(words.lessons, 8))).toBeNull();
+  const button = screen.getByRole<HTMLButtonElement>('button', { name: words.confirm });
+  expect(button.disabled).toBe(true);
+});
+
+it('a shared course whose student has no name: the plain reason, before the confirm', async () => {
+  renderDialog(vi.fn(), {
+    block: 'course_unattributed',
+    shared: { student: '', startsAt: null },
+  });
+  const line = t.subscriptions.cancel.errors.course_unattributed;
+  expect((await screen.findByRole('alert')).textContent).toBe(line);
 });

@@ -77,6 +77,32 @@ export function workLanesContract(name: string, make: WorkHarnessFactory): void 
       expect(h.row(second)).toMatchObject({ state: 'open', tries: 0 });
     });
 
+    it('a lane that stops with an item in hand frees what its takers keep open, once', async () => {
+      const h = make();
+      const { opened, open } = gate();
+      const entered = gate();
+      const taker = probeTaker(() => (entered.open(), opened.then(() => DONE)));
+      await h.ask({});
+      const process = h.process();
+      process.start([taker]);
+      const looking = process.look('paper');
+      await entered.opened;
+      const stopping = process.stop(5_000);
+      expect(taker.idle).not.toHaveBeenCalled();
+      open();
+      await Promise.all([stopping, looking]);
+      expect(taker.idle).toHaveBeenCalledTimes(1);
+    });
+
+    it('a lane that took nothing has nothing to free when it stops', async () => {
+      const h = make();
+      const taker = probeTaker();
+      const process = h.process();
+      process.start([taker]);
+      await process.stop(1_000);
+      expect(taker.idle).not.toHaveBeenCalled();
+    });
+
     it('nothing is taken before start or after stop, and a new start takes again', async () => {
       const h = make();
       const taker = probeTaker();

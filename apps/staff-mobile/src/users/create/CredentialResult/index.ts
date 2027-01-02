@@ -1,0 +1,1 @@
+export { CredentialResult } from './CredentialResult';

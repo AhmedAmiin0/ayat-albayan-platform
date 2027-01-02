@@ -26,11 +26,17 @@ test('default: the oldest owed package, else the current one; no package → nul
   expect(defaultPackage(balanceOf())).toBeNull();
 });
 
-test('chosen: the picked payable package, else the default', () => {
+test('chosen: the held package, also once nothing is owed on it; an unknown one → the default', () => {
   const balance = balanceOf(owedOld, current);
   expect(chosenPackage(balance, SUB_ID)?.id).toBe(SUB_ID);
   expect(chosenPackage(balance, undefined)?.id).toBe(OLD_SUB_ID);
-  expect(chosenPackage(balanceOf(paidOld, current), OLD_SUB_ID)?.id).toBe(SUB_ID);
+  expect(chosenPackage(balanceOf(paidOld, current), OLD_SUB_ID)?.id).toBe(OLD_SUB_ID);
+  expect(chosenPackage(balanceOf(paidOld, current), 'gone')?.id).toBe(SUB_ID);
+});
+
+test('payable: the held package stays in the list once it is paid, in its own place', () => {
+  const ids = payablePackages(balanceOf(paidOld, current), OLD_SUB_ID).map((p) => p.id);
+  expect(ids).toEqual([OLD_SUB_ID, SUB_ID]);
 });
 
 test('empty form: amount and method are required, nothing to send', () => {
@@ -78,7 +84,12 @@ test('a cancelled package (owner 2026-10-28) is never payable nor the default, e
   const cancelled = subscription({ id: OLD_SUB_ID, starts_on: '2026-08-27', paid: 0, status: 'cancelled' });
   expect(payablePackages(balanceOf(cancelled, current)).map((p) => p.id)).toEqual([SUB_ID]);
   expect(defaultPackage(balanceOf(cancelled, current))?.id).toBe(SUB_ID);
-  expect(chosenPackage(balanceOf(cancelled, current), OLD_SUB_ID)?.id).toBe(SUB_ID);
+});
+
+test('a held package that is cancelled meanwhile stays the form\'s, in its own place', () => {
+  const balance = balanceOf(subscription({ id: OLD_SUB_ID, status: 'cancelled' }), current);
+  expect(chosenPackage(balance, OLD_SUB_ID)?.id).toBe(OLD_SUB_ID);
+  expect(payablePackages(balance, OLD_SUB_ID).map((p) => p.id)).toEqual([OLD_SUB_ID, SUB_ID]);
 });
 
 test('a stopped package (migration 991) still owes: payable and the default', () => {

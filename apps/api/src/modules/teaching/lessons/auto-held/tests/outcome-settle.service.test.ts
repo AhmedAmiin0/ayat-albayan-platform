@@ -16,7 +16,7 @@ const open = (id: string, over: Partial<OpenEndedLesson> = {}): OpenEndedLesson 
   id,
   status: 'scheduled',
   ends_at: '2026-11-04T10:00:00Z',
-  lesson_students: [{ student_id: 's1', student: { tz: 'Africa/Cairo' } }],
+  lesson_students: [{ student_id: 's1', counted: true, student: { tz: 'Africa/Cairo' } }],
   ...over,
 });
 
@@ -37,7 +37,7 @@ describe('OutcomeSettleService (owner 2026-11-03, confirmation required)', () =>
     const { service, repo } = setup([open('a')]);
     await service.runOnce({ now: NOW, graceMs: GRACE });
     expect(repo.openEnded).toHaveBeenCalledWith({ from: SINCE, until: new Date('2026-11-04T11:30:00Z') });
-    expect(repo.reminded).toHaveBeenCalledWith(['a']);
+    expect(repo.reminded).toHaveBeenCalledWith(['a'], new Set());
   });
 
   it('confirmed → completed (auto_held); reminded scheduled → no_show (auto_no_show); else left', async () => {

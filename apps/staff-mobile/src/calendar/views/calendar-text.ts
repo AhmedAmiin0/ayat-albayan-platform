@@ -24,8 +24,8 @@ export function calendarText<L extends CalendarLesson>(w: CalendarWords<L>): Cal
         .replace('{teacher}', w.teacher(l))
         .replace('{day}', dayLabel(localDateIn(new Date(l.starts_at), w.tz)))
         .replace('{time}', time(l))
-        .replace('{status}', w.status.label(l.status)),
-    look: (l) => w.status.look(l.status),
+        .replace('{status}', w.word?.(l)?.label ?? w.status.label(l.status)),
+    look: (l) => w.word?.(l) ?? w.status.look(l.status),
   };
 }
 

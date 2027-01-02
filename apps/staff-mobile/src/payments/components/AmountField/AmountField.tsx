@@ -10,6 +10,8 @@ interface AmountFieldProps {
   currency: string;
   error?: string;
   label?: string;
+  /** Shown, and not to be changed while it is being saved. */
+  locked?: boolean;
 }
 
 /** 16pt avoids iOS zoom (docs/07 §12); numeric pad with LTR digits. */
@@ -19,6 +21,7 @@ export function AmountField({
   currency,
   error,
   label = t.payments.amount,
+  locked = false,
 }: AmountFieldProps) {
   const { color } = useTheme();
   const [focused, setFocused] = useState(false);
@@ -28,6 +31,8 @@ export function AmountField({
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <TextInput
           accessibilityLabel={label}
+          accessibilityState={{ disabled: locked }}
+          editable={!locked}
           keyboardType="decimal-pad"
           value={value}
           onChangeText={onChange}
@@ -44,7 +49,7 @@ export function AmountField({
             outlineColor: color.lapis,
             borderRadius: shape.radius.md,
             backgroundColor: color.raised,
-            color: color.ink,
+            color: locked ? color.ink2 : color.ink,
             fontFamily: type.ui[600],
             fontSize: type.size.base,
             fontVariant: ['tabular-nums'],

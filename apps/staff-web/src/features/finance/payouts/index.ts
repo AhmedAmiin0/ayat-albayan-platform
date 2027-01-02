@@ -13,9 +13,5 @@ export {
   reopenPayout,
   unpayPayout,
 } from './api';
-export {
-  breakdownLines,
-  type PayoutAction,
-  payoutColumns,
-  payoutStatusOptions,
-} from './list/payout-columns';
+export type { PayoutAction } from './list/payout-action.schemas';
+export { breakdownLines, payoutColumns, payoutStatusOptions } from './list/payout-columns';

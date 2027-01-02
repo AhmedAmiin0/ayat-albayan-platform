@@ -64,7 +64,7 @@ export function MyPayoutsScreen() {
         onRefresh={() => void payouts.refetch()}
         ListEmptyComponent={
           payouts.data ? (
-            <EmptyState title={t.payouts.empty} />
+            <EmptyState title={t.payouts.mineEmpty} />
           ) : payouts.isError ? (
             <ErrorState onRetry={() => void payouts.refetch()} />
           ) : (

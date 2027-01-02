@@ -33,6 +33,15 @@ describe('pendingList (R-RPT-01 pending reports)', () => {
     expect(l.items[1]).toMatchObject({ student: { code: '' }, teacher: ABRAR, status: 'completed' });
   });
 
+  it('counts per student: two of one lesson are two rows, and one once the other is sent', () => {
+    const at = '2026-10-02T10:00:00Z';
+    const second = pending(at, { id: 's2', code: 'AB-0190', name: 'مريم' });
+    const both = pendingList([pending(at), second]);
+    expect(both.total).toBe(2);
+    expect(new Set(both.items.map((r) => r.lesson_id)).size).toBe(1);
+    expect(pendingList([second]).items.map((r) => r.student.id)).toEqual(['s2']);
+  });
+
   it('keeps at most WORK_ITEMS items and drops rows without a student or teacher', () => {
     const rows = Array.from({ length: WORK_ITEMS + 5 }, (_, i) => pending(`2026-09-${String(i + 1).padStart(2, '0')}T10:00:00Z`));
     expect(pendingList(rows)).toMatchObject({ total: WORK_ITEMS + 5 });

@@ -247,8 +247,8 @@
         "student": "Student · code {code}",
         "children": "Children",
         "settings": "Settings",
-        "pushGuardian": "Lesson times, new reports and schedule changes",
-        "pushStudent": "Lesson times and new reports",
+        "pushGuardian": "Lesson times, the teacher's messages, new reports and schedule changes",
+        "pushStudent": "Lesson times, the teacher's messages and new reports",
         "version": "Version {v}",
         "roleGuardian": "Guardian",
         "roleStudent": "Student",
@@ -1285,6 +1285,7 @@
       "course_exists": "This student already has weekly lessons in this period; ask the admin to change them",
       "custom_count_admin": "This subscription's lesson count does not split into weeks; the admin will book it"
     },
+    "courseLengthUnknown": "This version does not know the lesson length of this subscription. Update the app or reload the page, then book the lesson days",
     "courseBlockedAdmin": {
       "subscription_required": "This student has no active package. Record the package payment first, then book the lesson days",
       "course_exists": "This student already has weekly lessons in this period; change them from the lessons card on the student page"
@@ -1366,6 +1367,89 @@
     "subscribeFor": "Make {name}'s subscription"
   },
   "lessons": {
+    "place": {
+      "add": "Add a student to this lesson",
+      "remove": "Take a student off this lesson",
+      "pick": "Pick the student",
+      "pickOther": "Pick another student",
+      "whoLeaves": "Which student leaves the lesson?",
+      "already": "On the lesson",
+      "scopeAdd": "Add them to",
+      "scopeRemove": "Take them off",
+      "total": {
+        "one": "This covers 1 lesson",
+        "two": "This covers 2 lessons",
+        "few": "This covers {n} lessons",
+        "other": "This covers {n} lessons"
+      },
+      "later": ", and every lesson the weekly schedule adds later.",
+      "oneOnly": "This lesson has no running weekly schedule, so the choice is for it alone.",
+      "money": "How the lessons count",
+      "counted": "On the student's own package",
+      "free": "Not on their package",
+      "packageLeft": "Left on the package: {left}. Booked ahead: {booked}.",
+      "packageShort": "Left on the package: {left}. Booked ahead: {booked}. Not enough for the lessons picked.",
+      "packageNone": "This student has no running package.",
+      "firstKept": "The time, the first student's package and the teacher's pay stay as they are.",
+      "told": "Only this student's family gets the booking confirmation on WhatsApp.",
+      "notTold": "The booking confirmation is switched off in the settings, so the family gets no message.",
+      "removeNotTold": "The family gets no message, so tell them yourself.",
+      "previewFailed": "We couldn't load the student's package. Try again.",
+      "addSubmit": "Add the student",
+      "removeSubmit": "Take the student off",
+      "added": "Student added to the lesson",
+      "removed": "Student taken off the lesson",
+      "clashAt": "The student has another lesson on {when}. Move that other lesson first.",
+      "packageEarly": "The student's package starts on {date}, so lessons before that day will not count on it. Move the package's start day back first.",
+      "ownerStays": "The weekly schedule is on {name}'s package, so this student cannot leave the remaining lessons. Take the other student off first, or take {name} off this lesson only, and then change or stop the course as usual.",
+      "ownerOnRule": "The weekly schedule is on {name}'s package, so {name} cannot leave it. Take the other student off first, and then change or stop the course as usual.",
+      "sharedLimits": "On a shared lesson neither family can confirm, move or cancel it in the app, and its recording is not shown to them.",
+      "filesSeen": "The lessons picked have files or voice notes, and the added student's family will see them.",
+      "freeMark": "Not on the package",
+      "onRuleOnly": "On the weekly schedule only",
+      "clashRest": "The student has another lesson on {when}. Pick this lesson only, or move that other lesson.",
+      "aloneAt": "The student is the only one on the lesson of {when}. Cancel that lesson alone first, then try again.",
+      "teacher": {
+        "one": {
+          "title": "A student left the lesson",
+          "body": "{student} was taken off the lesson of {when}. It goes on for the other students."
+        },
+        "remaining": {
+          "title": "A student left the lessons",
+          "body": "{student} was taken off the lesson of {when} and those after it. They go on for the other students."
+        }
+      },
+      "error": {
+        "lesson_changed": "The lesson changed since you opened it. Close it, open it again and choose again.",
+        "lesson_not_found": "We couldn't find this lesson. Open the schedule again.",
+        "lesson_not_open": "This lesson has an outcome or was cancelled, so its students don't change.",
+        "lesson_past": "This lesson has started or passed, so its students don't change.",
+        "instant_lesson": "This is an instant lesson; its students don't change here.",
+        "trial_lesson": "This is a trial lesson. Book the other student their own trial.",
+        "makeup_one_student": "A make-up lesson is for one student only.",
+        "series_rule": "This lesson belongs to a group course; its students are on the group's page.",
+        "no_rule": "This lesson has no weekly schedule. Pick this lesson only.",
+        "rule_not_active": "The weekly schedule of this lesson stopped or ended. Pick this lesson only.",
+        "course_paused": "The lessons of one of the two students are paused. Resume them from the student's file first.",
+        "lesson_has_report": "One of these lessons has a report, so its students don't change.",
+        "lesson_has_outcome": "Attendance was recorded on one of these lessons, so its students don't change.",
+        "already_on_lesson": "This student is already on the lesson.",
+        "lesson_full": "One of these lessons already has the most students allowed, 10.",
+        "student_clash": "The student has another lesson at one of these times. Move that other lesson first.",
+        "not_on_lesson": "This student is not on this lesson.",
+        "last_student": "This is the last student on one of these lessons. Cancel that lesson alone first, then try again.",
+        "request_reused": "An earlier choice was already saved. Close the lesson and open it again.",
+        "gender_rule": "Not saved: girls are taught by women only.",
+        "not_your_student": "This student isn't one of yours.",
+        "student_not_found": "This student doesn't exist.",
+        "last_of_rule": "This is the last student of the weekly schedule. Take off whoever was added to its lessons first, then cancel “This lesson and all after it”.",
+        "course_owner": "The weekly schedule is on this student's package. Take the other student off first, or take this student off this lesson only, and then change or stop the course as usual."
+      }
+    },
+    "shared": {
+      "named": "{student} has a place on lessons shared with another student. Open the lesson of {when} from the schedule, take {student} off it with “This lesson and all after it”, then try again. If the lesson shows you no button for it, ask the office.",
+      "paused": "{student} has a place on a weekly schedule that is paused. Resume the paused course first, take {student} off its lessons, then try again. If the lesson shows you no button for it, ask the office."
+    },
     "title": "Lessons",
     "actions": "Lesson actions",
     "event": {
@@ -1382,6 +1466,7 @@
     "statusSaved": "Status updated",
     "invalidTransition": "You can't change this lesson's status from its current one",
     "error": {
+      "course_unattributed": "The student has weekly lessons shared with other students or running into the next package; they cannot be attributed to this package. Change them from the schedule first.",
       "invalid_transition": "You can't change this lesson's status from its current one",
       "not_started": "The lesson hasn't started yet. Record attendance after its start time.",
       "slot_taken": "This schedule already has a lesson at the same time. Pick another time.",
@@ -2025,12 +2110,14 @@
       "USD": "USD"
     },
     "durationLabel": "Pick the lesson duration",
+    "durationOpen": "The lesson length of the last package is not offered here; pick another one to see the price",
     "durations": {
       "30": "30 minutes",
       "45": "45 minutes",
       "60": "60 minutes",
       "90": "90 minutes"
     },
+    "durationOther": "{n} minutes",
     "frequencies": {
       "weekly": "Once",
       "starter": "Twice",
@@ -2541,6 +2628,22 @@
       "form_version_mismatch": "This report's form changed; refresh and try again"
     },
     "entryFor": "Report for {name}",
+    "group": {
+      "label": "The lesson's students and their reports",
+      "count": "{sent} of {total} sent",
+      "sent": "Sent",
+      "missing": "Not sent yet",
+      "sentLeft": "The report for {name} was sent. Still to send: {left}.",
+      "allSent": "The reports of all the lesson's students are sent.",
+      "left": "Report left: {names}",
+      "write": "Write the report for {name}",
+      "leave": {
+        "title": "A report is not sent yet",
+        "body": "Still to send: the report for {left}.",
+        "stay": "Write it now",
+        "leave": "Later"
+      }
+    },
     "submitting": "Sending…",
     "saveFailed": "The draft wasn't saved. We'll try again as soon as you keep typing",
     "uploading": "Uploading…",
@@ -2808,13 +2911,16 @@
         "has_payments": "A package with payments cannot be cancelled. Refund it first.",
         "has_lessons": "A package with held or counted lessons cannot be cancelled.",
         "has_commission": "This package cannot be cancelled: a later package of the same student already earned a commission.",
+        "course_unattributed": "A student of another family is on these lessons. Open the nearest lesson from the schedule, take the added student off it with “This lesson and all after it”, then try again. If the lesson shows you no button for it, ask the office.",
         "already_cancelled": "This package is already cancelled.",
         "subscription_not_found": "This package no longer exists.",
         "not_your_student": "This student is not one of yours."
       }
     },
     "saved": "Subscription saved",
+    "madeEarlier": "Your earlier try made a package: {package}, {duration}, {price}, starting {day}; the one you chose now was not made. Check the student's packages, then make a new one if needed.",
     "empty": "No subscriptions for this student yet",
+    "olderOwes": "No current package; money is still owed on an earlier one: {package}",
     "error": {
       "student_not_found": "This student doesn't exist",
       "subscription_not_found": "This subscription doesn't exist",
@@ -2854,6 +2960,14 @@
     "recordedBy": "Recorded by {name}",
     "paidOf": "{paid} of {price} paid",
     "saved": "Payment recorded",
+    "bookedEarlier": "Your earlier try was recorded with {amount}; the amount you entered now was not. Check what is left, then record a new payment if needed.",
+    "bookedEarlierRest": "Your earlier try was recorded with {amount}; the amount you entered now was not. {rest} is left now. Record a new payment if needed.",
+    "bookedSame": "A payment of {amount} is already recorded. If it is the one you mean, nothing more is needed. Check what is left before you record another.",
+    "bookedSameRest": "A payment of {amount} is already recorded. If it is the one you mean, nothing more is needed. {rest} is left now.",
+    "dayTooEarly": "Check the year, and choose a date from 1 January 2020 on",
+    "dayInFuture": "Choose a date no later than today",
+    "paidMoreSince": "{amount} more has been paid since a try that got no reply. Check the student's payments before you record a new one.",
+    "bookedBefore": "Your earlier try was recorded with {amount}. Check what is left before you record a new payment.",
     "empty": "No payments yet",
     "error": {
       "subscription_cancelled": "A cancelled package takes no payment",
@@ -2884,6 +2998,9 @@
       "chooseSubscription": "Choose package",
       "takePhoto": "Take receipt photo",
       "pickPhoto": "Choose from photos",
+      "pickPdf": "Choose a PDF",
+      "pdfPicked": "PDF file: {name}",
+      "notPdf": "This file is not a valid PDF; pick another one",
       "retake": "Retake",
       "cameraTitle": "Camera permission",
       "cameraRationale": "We need the camera so you can photograph the transfer receipt and record it with the payment.",
@@ -2946,7 +3063,8 @@
     "approvedAt": "Approved {date}",
     "paidAt": "Paid {date}",
     "exportCsv": "Export CSV",
-    "empty": "No payouts are calculated for this month. Press \"Calculate this month's payouts\" to count its lessons",
+    "empty": "No payouts are calculated for this month",
+    "emptyHint": "Press \"Calculate this month's payouts\" to count its lessons.",
     "ratesMissing": "The rate for {durations}-minute lessons isn't set for {teacher}, so this month's payouts weren't calculated.",
     "setRate": "Set the rate from the teacher's profile",
     "durationsJoiner": " and ",
@@ -5538,6 +5656,10 @@
   },
   "familyApp": {
     "wrongApp": "This app is for families and students. Academy staff sign in to the staff app.",
+    "push": {
+      "rationale": "We'll notify you when the teacher sends a message, when a new report arrives, and when a lesson is near or its time changes, so you don't miss anything.",
+      "channel": "Academy notifications"
+    },
     "signIn": {
       "wordmark": "Ayat Al-Bayan",
       "wordmarkArabic": "آيات البيان",
@@ -5564,7 +5686,9 @@
       "title": "Student page"
     },
     "settings": {
-      "notifications": "Notifications on this device"
+      "notifications": "Notifications on this device",
+      "notificationsBlocked": "Notifications are off in the phone's settings, so you won't be told of messages or lesson times. Turn them on there, then come back.",
+      "openPhoneSettings": "Open phone settings"
     }
   },
   "teacherNav": {
@@ -5900,7 +6024,9 @@
       "introKnown": "Join the lesson right away, no sign-up.",
       "name": "Your name",
       "namePlaceholder": "e.g. Suhaila",
-      "join": "Join the lesson"
+      "join": "Join the lesson",
+      "openNow": "The room is open now. Press the button to join.",
+      "over": "This lesson's time is over. The teacher or the academy can send you a new link."
     },
     "sendLink": "Send the lesson link",
     "sendingLink": "Sending…",
@@ -6383,6 +6509,7 @@
     "pickChild": "Choose the student",
     "noOwnStudents": "No student of this family is registered to you.",
     "nothingDue": "None of your students in this family has a package with money due.",
+    "noLongerDue": "This package is no longer among those with money due; it may have been paid or cancelled. Check the student's payments before you record the transfer again.",
     "startsOn": "Start day",
     "price": "Amount to transfer",
     "priceHint": "The price comes from the price list; tell the family so they can transfer it.",
@@ -6756,6 +6883,10 @@
     "noOpenPackages": "This student has no running packages",
     "refund": "Refund",
     "refundTitle": "Record a refund",
+    "refundSaved": "Refund recorded",
+    "refundedEarlier": "Your earlier refund was recorded with {amount}; the amount you entered now was not. Check what can be refunded, then record a new refund if needed.",
+    "refundedSame": "A refund of {amount} is already recorded. If it is the one you mean, nothing more is needed. Check what can be refunded before you record another.",
+    "refundOffline": "The connection dropped before we got a response, so we're not sure the refund was recorded. Try again when you're back online. It won't be recorded twice",
     "convertedHint": "The amount is converted to {currency} at the paid date's rate; the original amount is kept",
     "invoiceAsReceipt": "The booking invoice is attached as this payment's receipt",
     "allStudents": "All students",
@@ -10421,6 +10552,8 @@
       "other": "{n} lessons have no dates yet"
     },
     "noCourse": "The lesson days of this package are not booked yet",
+    "shared": "{teacher} · lessons shared with another student",
+    "sharedPlain": "Lessons shared with another student",
     "noPackage": "No current package",
     "upcoming": "Upcoming lessons",
     "noUpcoming": "No upcoming lessons",
@@ -10434,6 +10567,7 @@
       "extend": "Books the package lessons that have no date",
       "renew": "A new package starting on the day you pick",
       "pay": "Added to the current package payments",
+      "payOlder": "Added to the payments of the earlier package that still owes",
       "stop": "Upcoming lessons are cancelled; you choose what is refunded or still owed"
     },
     "pay": "Record a payment",
@@ -10505,6 +10639,7 @@
       "invalid_range": "Pick a last day on or after the start day",
       "already_paused": "The course is already paused",
       "pause_not_open": "This pause has already ended",
+      "course_unattributed": "A student of another family is on these lessons. Open the nearest lesson from the schedule, take the added student off it with “This lesson and all after it”, then try again. If the lesson shows you no button for it, ask the office.",
       "student_not_found": "Student not found",
       "generic": "Could not save the pause. Try again."
     },
@@ -11068,7 +11203,8 @@
     "media": {
       "image": "Image",
       "pdf": "PDF",
-      "audio": "Audio"
+      "audio": "Audio",
+      "file": "File"
     },
     "open": "Open",
     "listen": "Listen",

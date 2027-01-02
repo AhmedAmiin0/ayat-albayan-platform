@@ -5,6 +5,8 @@ import { DB, type Db } from '@/common/db/db.module';
 import { notFound } from '@/common/http/errors';
 import { maybe, rows } from '@/common/db/errors';
 import type { CourseRuleRow } from '@/modules/teaching/booking/core/course-read';
+import { withToBook } from '@/modules/teaching/booking/core/course-count';
+import { COURSE_RULE_SELECT, OWN_RULE_SELECT, pickRule } from './sales-course.select';
 import type { CourseRule } from './sales-course.rules';
 
 type SubscriptionRow = Omit<CourseSubscription, 'duration'> & { duration: number };
@@ -22,24 +24,6 @@ type Found = CourseSubscription | null;
 
 /** How many unpaid / active packages the course looks through (a family has one or two). */
 const SUBSCRIPTIONS_READ = 10;
-
-/** A course rule with its plan; the inner join keeps only the student's own rules. */
-const COURSE_RULE_SELECT =
-  'id, subscription_id, teacher_id, duration_min, start_time_local, tz, byday, starts_on, ends_on, status, first_rule_id, sub:subscriptions(package, lessons_total, lessons_used_before), teacher:teachers(tz), schedule_rule_students!inner(student_id)' as const;
-
-const pickRule = (r: Omit<CourseRuleRow, 'subscription_id' | 'sub'>): Omit<CourseRuleRow, 'subscription_id' | 'sub'> => ({
-  id: r.id,
-  teacher_id: r.teacher_id,
-  duration_min: r.duration_min,
-  start_time_local: r.start_time_local,
-  tz: r.tz,
-  byday: r.byday,
-  starts_on: r.starts_on,
-  ends_on: r.ends_on,
-  status: r.status,
-  first_rule_id: r.first_rule_id,
-  teacher: r.teacher,
-});
 
 /** The reads of the assistant's course (service role; ownership is checked before). */
 @Injectable()
@@ -71,7 +55,7 @@ export class SalesCourseRepo {
     const row = (imported ? undefined : subs.find((r) => r.rules.length === 0)) ?? subs[0];
     if (!row) return null;
     const { rules, ...sub } = row;
-    return toSubscription(sub);
+    return toSubscription(await withToBook(this.db, studentId, sub));
   }
 
   private async openPackages(studentId: string, statuses: readonly OpenStatus[]) {
@@ -90,22 +74,35 @@ export class SalesCourseRepo {
    * Trials, makeups and single lessons (isCourseRule) do not count (PR #642 review).
    */
   private async imported(studentId: string): Promise<boolean> {
-    const data = rows(await this.db
-      .from('schedule_rule_students')
-      .select('rule:schedule_rules!inner(starts_on, ends_on, package)')
-      .eq('student_id', studentId)
-      .is('rule.subscription_id', null));
+    const data = rows(
+      await this.db
+        .from('schedule_rule_students')
+        .select('rule:schedule_rules!inner(starts_on, ends_on, package)')
+        .eq('student_id', studentId)
+        .eq('counted', true)
+        .is('rule.subscription_id', null),
+    );
     return data.some(({ rule }) => isCourseRule(rule));
   }
 
-  /** The student's active rules (schedule_rule_students → schedule_rules.status = 'active'). */
+  /**
+   * The student's own active rules. A place on another student's weekly course, or a free one, is
+   * not their course: it never stands in the way of booking one (the times are still checked).
+   */
   async rules(studentId: string): Promise<CourseRule[]> {
-    const data = rows(await this.db
-      .from('schedule_rule_students')
-      .select('rule:schedule_rules!inner(starts_on, ends_on, package, status)')
-      .eq('student_id', studentId)
-      .eq('rule.status', 'active'));
-    return data.map(({ rule }) => ({ starts_on: rule.starts_on, ends_on: rule.ends_on, package: rule.package }));
+    const data = rows(
+      await this.db
+        .from('schedule_rule_students')
+        .select(OWN_RULE_SELECT)
+        .eq('student_id', studentId)
+        .eq('counted', true)
+        .eq('rule.status', 'active'),
+    );
+    const own = data.filter(({ rule }) => (rule.sub?.student_id ?? studentId) === studentId);
+    return own.map(({ rule: { starts_on, ends_on, package: size } }) => ({
+      ...{ starts_on, ends_on },
+      package: size,
+    }));
   }
 
   /**
@@ -128,16 +125,17 @@ export class SalesCourseRepo {
 
   /**
    * Every rule of the student's assistant courses (subscription_id set, any status) with the plan
-   * of its subscription: course-read.ts groups them (the previous course, the running one).
+   * of its subscription: course-read.ts groups them (the previous course, the running one). Never
+   * another family's course the student only has a place on (R-SCH-13).
    */
   async courseRules(studentId: string): Promise<CourseRuleRow[]> {
     const data = rows(await this.db
       .from('schedule_rules')
       .select(COURSE_RULE_SELECT)
       .eq('schedule_rule_students.student_id', studentId)
-      .not('subscription_id', 'is', null));
+      .eq('sub.student_id', studentId));
     return data.flatMap((r) =>
-      r.subscription_id && r.sub ? [{ ...pickRule(r), subscription_id: r.subscription_id, sub: r.sub }] : [],
+      r.subscription_id ? [{ ...pickRule(r), subscription_id: r.subscription_id, sub: r.sub }] : [],
     );
   }
 

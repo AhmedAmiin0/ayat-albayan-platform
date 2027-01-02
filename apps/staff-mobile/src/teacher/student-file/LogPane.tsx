@@ -1,5 +1,5 @@
-import { logReportAction, type LogReportAction } from '@ab/client-core';
-import type { AttendanceTableRow, StudentAttendanceTable } from '@ab/shared';
+import { fillSlots, logReportAction, type LogReportAction } from '@ab/client-core';
+import type { AttendanceTableRow, TeacherAttendanceTable, TeacherLogRow } from '@ab/shared';
 import type { ClockCycle } from '@ab/time';
 import { router } from 'expo-router';
 import { type ReactNode, useState } from 'react';
@@ -12,8 +12,7 @@ import { AttendanceLogHead, AttendanceLogRow } from '@/sales/sales';
 import { useTeacherAttendance } from '@/teacher/board/teacher-board-api';
 import { UpcomingLessons } from './UpcomingLessons';
 
-const keyOf = (row: AttendanceTableRow) => row.lesson_id;
-const openRow = (row: AttendanceTableRow) => router.push(studentReportHref(row.lesson_id));
+const keyOf = (row: TeacherLogRow) => row.lesson_id;
 
 /** The report cell's word for her action on a row (docs/47). */
 const LABEL: Record<LogReportAction, () => string> = {
@@ -22,15 +21,29 @@ const LABEL: Record<LogReportAction, () => string> = {
   write: () => t.teacherBoard.writeReport,
 };
 
+const isLeft = (row: TeacherLogRow) => (row.reports_left ?? []).length > 0;
+
+/** The report cell: who is left once this student's is sent, else her own action here. */
+function reportWord(row: TeacherLogRow, action: LogReportAction | null): string | null {
+  if (!isLeft(row)) return action && LABEL[action]();
+  const names = (row.reports_left ?? []).map((s) => s.name).join(t.common.listSeparator);
+  return fillSlots(t.reports.group.left, { names });
+}
+
 interface LogRowProps {
-  row: AttendanceTableRow;
+  row: TeacherLogRow;
+  /** Whose file this is. */
+  studentId: string;
   index: number;
   at: { now: Date; tz: string; cycle: ClockCycle };
 }
 
 /** A past lesson: a row she can write, edit or view a report of opens its form; others do not. */
-function LogRow({ row, index, at }: LogRowProps) {
+function LogRow({ row, studentId, index, at }: LogRowProps) {
   const action = logReportAction(row, at.now);
+  const opens = row.reports_left?.[0]?.id ?? studentId;
+  const openRow = () =>
+    router.push(studentReportHref({ lessonId: row.lesson_id, studentId: opens }));
   return (
     <AttendanceLogRow
       row={row}
@@ -38,13 +51,13 @@ function LogRow({ row, index, at }: LogRowProps) {
       cycle={at.cycle}
       tz={at.tz}
       onOpen={action ? openRow : undefined}
-      reportLabel={action ? LABEL[action]() : null}
+      reportLabel={reportWord(row, action)}
     />
   );
 }
 
 interface MonthHeadProps {
-  data: StudentAttendanceTable | undefined;
+  data: TeacherAttendanceTable | undefined;
   month: string | null;
   onMonth: (month: string) => void;
   tz: string;
@@ -100,7 +113,7 @@ export function LogPane({ id, upcoming, tz, header }: LogPaneProps) {
           />
         </View>
       }
-      renderItem={({ item, index }) => <LogRow row={item} index={index} at={at} />}
+      renderItem={({ item, index }) => <LogRow row={item} studentId={id} index={index} at={at} />}
       refreshing={log.isRefetching}
       onRefresh={retry}
       ListEmptyComponent={log.data ? <EmptyState title={t.sales.student.log.empty} /> : null}

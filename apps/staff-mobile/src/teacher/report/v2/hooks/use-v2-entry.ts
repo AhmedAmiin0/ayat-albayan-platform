@@ -1,4 +1,4 @@
-import { sendChecked, useDraftSave, withServerWindow } from '@ab/client-core';
+import { sendChecked, useDraftSave, useReportSent, withServerWindow } from '@ab/client-core';
 import {
   reportV2DraftSchema,
   v2DraftBody,
@@ -66,6 +66,7 @@ export function useV2Entry(entry: ReportFormEntry) {
   );
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useFormMode(report);
+  const reportSent = useReportSent();
   const submit = useMutation({
     mutationFn: (version: number) =>
       submitReportV2(report.id, v2SubmitBody(values, { version, words: words() })),
@@ -74,6 +75,7 @@ export function useV2Entry(entry: ReportFormEntry) {
       setReport(view);
       mode.sent();
       setValues(v2ValuesOf(view, studentProgram, storedWords()));
+      reportSent(view.student_id);
       await refreshAfterSubmit(client);
     },
   });

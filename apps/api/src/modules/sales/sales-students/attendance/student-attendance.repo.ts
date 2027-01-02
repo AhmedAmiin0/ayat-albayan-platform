@@ -9,6 +9,7 @@ import type {
   AttendanceLessonRow,
   AttendanceReportRow,
   CoursePackageRow,
+  ReportLeftRow,
   TaughtQuery,
 } from './student-attendance.rows';
 import type { StudentRef as AttendanceStudent } from '@ab/shared';
@@ -28,7 +29,7 @@ const LESSON_EMBEDS =
   'moved_from:rescheduled_from_id(starts_at, cancel_reason, teacher_id), ' +
   'moved_to:lessons!rescheduled_from_id(starts_at), ' +
   'rule:schedule_rules!lessons_rule_id_fkey(package, ends_on, tz), ' +
-  'teacher:teachers(display_name_ar), own:lesson_students!inner(student_id, attendance, chargeable)';
+  'teacher:teachers(display_name_ar), own:lesson_students!inner(student_id, attendance, chargeable, counted)';
 const LESSON_SELECT = `${LESSON_COLUMNS}, ${LESSON_EMBEDS}, ${PACKAGE_RULE}`;
 /** Lessons she gave or will give: never moved away or cancelled (docs/47 gap 15). */
 const TAUGHT = [
@@ -85,6 +86,22 @@ export class StudentAttendanceRepo {
       .eq('status', 'submitted')
       .in('lesson_id', chunk));
     return data;
+  }
+
+  /**
+   * The lessons' other students without a submitted report (the payouts' anti-join: the embed
+   * keeps submitted reports, `is.null` the rest). For the lessons' own teacher only.
+   */
+  async reportsLeft(studentId: string, lessonIds: readonly string[]): Promise<ReportLeftRow[]> {
+    return readChunked(lessonIds, (chunk) => this.db
+      .from('lesson_students')
+      .select('lesson_id, student:students(id, name), lesson_reports(id)')
+      .in('lesson_id', chunk)
+      .neq('student_id', studentId)
+      .eq('lesson_reports.status', 'submitted')
+      .is('lesson_reports', null)
+      .order('lesson_id')
+      .order('student_id'));
   }
 
   /** The file head (docs/47); null for an unknown id. */

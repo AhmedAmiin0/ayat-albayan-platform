@@ -8,10 +8,13 @@ export const ROOM_PRESENCE_ROLES = ['teacher', 'student', 'guardian', 'staff', '
 export const roomPresenceRoleSchema = z.enum(ROOM_PRESENCE_ROLES);
 export type RoomPresenceRole = z.infer<typeof roomPresenceRoleSchema>;
 
-/** name: absent for someone the viewer may not know by name (the family sees roles only). */
+/**
+ * name: absent for someone the viewer may not know by name (the family sees roles only); a role
+ * this build does not know is a guest.
+ */
 export const roomPresenceSchema = z.object({
   name: z.string().optional(),
-  role: roomPresenceRoleSchema,
+  role: roomPresenceRoleSchema.catch('guest'),
 });
 export type RoomPresence = z.infer<typeof roomPresenceSchema>;
 

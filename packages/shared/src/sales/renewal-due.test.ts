@@ -70,6 +70,12 @@ describe('salesRenewal: the seed (renewalPricing of the last priced package)', (
     });
   });
 
+  it('a last package of 40 minutes: no length, so she picks one', () => {
+    const forty = { ...PREMIUM, duration: 40, price_source: { package: 'premium', duration: 40 } };
+    const seed = salesRenewal({ ...base, packages: [forty] }).renewal;
+    expect(seed).toMatchObject({ pkg: 'premium', duration: null });
+  });
+
   it('a card link charged in SAR keeps its pill, also on a package saved with riyals', () => {
     const omr = pkg({ table: PRICE_TABLE_V1, tier: 'weekly', duration: 45, country: 'OM', students: 1, discount: 10 }, 98);
     const converted_from = { quote: omr.price_source };

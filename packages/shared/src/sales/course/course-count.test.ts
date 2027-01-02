@@ -11,4 +11,10 @@ describe('courseLessonCount', () => {
     expect(courseLessonCount({ lessons_total: 8 })).toBe(8);
     expect(courseLessonCount({ lessons_total: 8, lessons_used_before: 0 })).toBe(8);
   });
+
+  it('the API’s own count wins: lessons of a shared course are booked already', () => {
+    const sub = { lessons_total: 8, lessons_used_before: 1 };
+    expect(courseLessonCount({ ...sub, lessons_to_book: 2 })).toBe(2);
+    expect(courseLessonCount({ ...sub, lessons_to_book: 0 })).toBe(0);
+  });
 });

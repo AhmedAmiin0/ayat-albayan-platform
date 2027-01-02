@@ -11,6 +11,7 @@ type Options = {
   /** Category key → its label (the categories table, else the seeded names). */
   label: (key: string) => string;
   categories: FilterOption[];
+  canWrite: boolean;
   onAction: (e: ExpenseView, action: ExpenseAction) => void;
 };
 
@@ -23,7 +24,7 @@ const stateOptions: FilterOption[] = [
  * A month's expenses (client sort + filter: the month is loaded whole): category, amount, state
  * (a monthly draft / repeats), paid day, vendor, note, actions.
  */
-export function expenseColumns({ label, categories, onAction }: Options) {
+export function expenseColumns({ label, categories, canWrite, onAction }: Options) {
   return col.columns([
     col.accessor((e) => label(e.category), {
       id: 'category',
@@ -66,7 +67,9 @@ export function expenseColumns({ label, categories, onAction }: Options) {
     col.display({
       id: 'actions',
       header: () => t.common.actions,
-      cell: (c) => <ExpenseActions expense={c.row.original} onAction={onAction} />,
+      cell: (c) => (
+        <ExpenseActions expense={c.row.original} canWrite={canWrite} onAction={onAction} />
+      ),
       meta: { className: 'w-px max-sm:order-7 max-sm:ms-auto' },
     }),
   ]);

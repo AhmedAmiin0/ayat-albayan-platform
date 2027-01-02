@@ -17,6 +17,7 @@ export function PayoutsMonth({ month, onMonth }: PayoutsMonthProps) {
         month={month}
         onMonth={onMonth}
         hasRows={v.rows.length > 0}
+        canGenerate={v.canGenerate}
         generating={v.generate.isPending}
         onGenerate={() => v.generate.mutate(month)}
       />
@@ -30,7 +31,9 @@ export function PayoutsMonth({ month, onMonth }: PayoutsMonthProps) {
         isEmpty={v.isEmpty}
         empty={
           <TableBox center>
-            <EmptyState title={t.payouts.empty} />
+            <EmptyState title={t.payouts.empty}>
+              {v.canGenerate && t.payouts.emptyHint}
+            </EmptyState>
           </TableBox>
         }
       >

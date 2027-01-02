@@ -14,6 +14,7 @@ interface CourseSubscriptionBuilder {
   ofPackage: (size: CourseSubscription['package'], lessons: number) => CourseSubscriptionBuilder;
   ofMinutes: (duration: CourseSubscription['duration']) => CourseSubscriptionBuilder;
   usedBefore: (lessons: number) => CourseSubscriptionBuilder;
+  toBook: (lessons: number) => CourseSubscriptionBuilder;
   build: () => CourseSubscription;
 }
 
@@ -25,6 +26,7 @@ export function aCourseSubscription(sub: CourseSubscription = BASE): CourseSubsc
       aCourseSubscription({ ...sub, package: size, lessons_total: lessons }),
     ofMinutes: (duration) => aCourseSubscription({ ...sub, duration }),
     usedBefore: (lessons) => aCourseSubscription({ ...sub, lessons_used_before: lessons }),
+    toBook: (lessons) => aCourseSubscription({ ...sub, lessons_to_book: lessons }),
     build: () => sub,
   };
 }
