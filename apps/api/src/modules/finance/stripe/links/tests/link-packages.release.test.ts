@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SubscriptionCancel } from '@/modules/finance/subscriptions';
+import type { SubscriptionCancel, SubscriptionCreator } from '@/modules/finance/subscriptions';
 import { LinkPackages } from '@/modules/finance/stripe/links/link-packages';
 import type { PaymentLinksRepo } from '@/modules/finance/stripe/links/payment-links.repo';
 import { linkRow } from '@/modules/finance/stripe/testing/stripe-mocks.fakes';
@@ -20,6 +20,7 @@ function setup(input: { madeBy: string; booked: number }) {
   const packages = new LinkPackages(
     repo as unknown as PaymentLinksRepo,
     cancels as unknown as SubscriptionCancel,
+    {} as SubscriptionCreator,
   );
   return { packages, cancels };
 }

@@ -3,17 +3,13 @@ import { type PublicPaymentLink } from '@ab/shared';
 import { ar } from '@/common/infra/i18n/server-text';
 import { loadEnv } from '@/config/env/env';
 import { stripeKeyIsLive } from '@/config/env/env.stripe';
+import { fill, money } from '@/modules/finance/stripe/links/text';
 import { PAY_CSS } from './pay-css';
 
 /** Every value that reaches the page goes through this (text and attribute safe). */
 export function escapeHtml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
-
-const fill = (text: string, values: Record<string, string>): string =>
-  text.replace(/\{(\w+)\}/g, (all: string, key: string) => values[key] ?? all);
-
-const money = (amount: number): string => (Number.isInteger(amount) ? String(amount) : amount.toFixed(2));
 
 /** Shown only while the saved key is a sandbox one; live keys take real cards. */
 const testNote = (): string =>

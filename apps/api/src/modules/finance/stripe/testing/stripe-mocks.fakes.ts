@@ -32,6 +32,10 @@ export function stripeMocks() {
       attribute: vi.fn(),
       packageRequestId: vi.fn(),
     },
+    automatic: { has: vi.fn(), list: vi.fn() },
+    renewals: { byLink: vi.fn(), attach: vi.fn(), told: vi.fn() },
+    facts: { of: vi.fn() },
+    renewalMessages: { queue: vi.fn(), owners: vi.fn() },
     events: { begin: vi.fn(), done: vi.fn() },
     limit: { check: vi.fn() },
     push: { notifyProfiles: vi.fn(), notifyAdmins: vi.fn(), notifySales: vi.fn() },
@@ -73,6 +77,7 @@ export function linkRow(patch: Partial<LinkRow> = {}): LinkRow {
 export function stripeDefaults(s: StripeMocks): void {
   for (const group of [
     s.links,
+    ...[s.automatic, s.renewals, s.facts, s.renewalMessages],
     s.events,
     s.limit,
     s.push,
@@ -101,5 +106,9 @@ export function stripeDefaults(s: StripeMocks): void {
   s.links.forStudent.mockResolvedValue([]);
   // The link made its own package (the same form id), so a cancel releases it.
   s.links.packageRequestId.mockResolvedValue(REQ);
+  s.automatic.has.mockResolvedValue(false); // no link the platform made by itself
+  s.automatic.list.mockResolvedValue([]);
+  s.renewals.byLink.mockResolvedValue(null);
+  s.renewalMessages.owners.mockResolvedValue([]);
   s.events.begin.mockResolvedValue(false);
 }
