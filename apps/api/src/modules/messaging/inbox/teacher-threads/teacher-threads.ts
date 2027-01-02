@@ -1,11 +1,12 @@
 import type { ThreadPeople, ThreadView } from '@ab/shared';
 import type { PeopleStudentRow } from '@/modules/messaging/inbox/people/thread-people.mapper';
 import type { ThreadRow } from '@/modules/messaging/inbox/threads/threads.mapper';
+import { withoutPayment } from './teacher-money';
 
 /** Teachers see no lead and no money tags, and their own unread count, never the admin's. */
 export function forTeacher(view: ThreadView, unread: ReadonlyMap<string, number>): ThreadView {
   return {
-    ...view,
+    ...withoutPayment(view),
     lead_id: null,
     lead_name: null,
     lead_status: null,

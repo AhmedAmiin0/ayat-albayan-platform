@@ -5,16 +5,18 @@ import {
   type ThreadDelta,
   type ThreadDeltaWindow,
   type ThreadDetailQuery,
-  type ThreadView,
 } from '@ab/shared';
 import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
 import { MessageViews, type ThreadMessageRow } from '@/modules/messaging/whatsapp';
 import { ReadReceipts } from '@/modules/messaging/inbox/reads/read-receipts';
-import { visibleToSales, withoutLinks } from '@/modules/messaging/inbox/sales-threads/sales-threads';
-import { assertPhone, type TeacherScope } from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
+import {
+  assertPhone,
+  type TeacherScope,
+} from '@/modules/messaging/inbox/teacher-threads/teacher-scope';
 import { TeacherThreadsRepo } from '@/modules/messaging/inbox/teacher-threads/teacher-threads.repo';
 import { toThreadView } from '@/modules/messaging/inbox/threads/threads.mapper';
 import { ThreadsRepo } from '@/modules/messaging/inbox/threads/threads.repo';
+import { READING, readNow, windowOf } from './delta-views';
 import { DeltaRepo } from './delta.repo';
 
 /** GET /threads/:phone?after=: `after` = created_at of the newest row the client holds. */
@@ -23,23 +25,13 @@ export type ThreadDeltaQuery = Omit<Extract<ThreadDetailQuery, { mode: 'delta' }
 };
 
 /** Who reads: the admin, a salesperson (redacted like her pages) or a teacher (own families only). */
-export type DeltaCaller = { kind: 'admin' } | { kind: 'sales' } | { kind: 'teacher'; scope: TeacherScope };
+export type DeltaCaller =
+  | { kind: 'admin' }
+  | { kind: 'sales' }
+  | { kind: 'teacher'; scope: TeacherScope };
 
 type Arrived = { window: ThreadDeltaWindow; stamped: boolean };
 type StampInput = { q: ThreadDeltaQuery; caller: DeltaCaller; now: Date };
-
-const windowOf = (v: ThreadView, unread: number): ThreadDeltaWindow => ({
-  last_inbound_at: v.last_inbound_at,
-  session_open: v.session_open,
-  unread_count: unread,
-  reply_line: v.reply_line ?? null,
-  last_inbound_line: v.last_inbound_line ?? null,
-  last_chat_inbound_at: v.last_chat_inbound_at ?? null,
-  last_notifications_inbound_at: v.last_notifications_inbound_at ?? null,
-});
-
-const readNow = (views: MessageView[], at: Date): MessageView[] =>
-  views.map((m) => (m.direction === 'inbound' && !m.read_at ? { ...m, read_at: at.toISOString() } : m));
 
 /**
  * The open chat's periodic refresh: rows newer than `after` (and up to
@@ -72,11 +64,15 @@ export class ThreadDeltaService {
     const shown = new Set(fresh.map((r) => r.id));
     const [messages, pending, arrived] = await Promise.all([
       this.render(fresh, caller),
-      this.render(moving.filter((r) => !shown.has(r.id)), caller),
+      this.render(
+        moving.filter((r) => !shown.has(r.id)),
+        caller,
+      ),
       this.arrived(fresh, { q, caller, now }),
     ]);
     // A gap only when the rows past the limit are newer than `after` (the overlap alone never forces a full read).
-    const gap = rows.length > q.limit && Date.parse(rows[q.limit]?.created_at ?? '') > Date.parse(q.after);
+    const gap =
+      rows.length > q.limit && Date.parse(rows[q.limit]?.created_at ?? '') > Date.parse(q.after);
     const out: ThreadDelta = { messages, has_more: gap, pending };
     if (!arrived) return out;
     return {
@@ -87,10 +83,8 @@ export class ThreadDeltaService {
   }
 
   private render(rows: readonly ThreadMessageRow[], caller: DeltaCaller): Promise<MessageView[]> {
-    if (caller.kind !== 'sales') return Promise.all(rows.map((r) => this.views.view(r)));
-    return Promise.all(
-      rows.filter(visibleToSales).map(async (r) => withoutLinks(await this.views.view(r))),
-    );
+    const { visible, shown } = READING[caller.kind];
+    return Promise.all(rows.filter(visible).map(async (r) => shown(await this.views.view(r))));
   }
 
   /** A new inbound row (created after `after`), or one still unread: the stamp and the window; else nothing. */
@@ -110,7 +104,10 @@ export class ThreadDeltaService {
     ]);
     if (!row) return undefined;
     const view = toThreadView(row, now);
-    return { window: windowOf(view, caller.kind === 'teacher' || stamped ? 0 : view.unread_count), stamped };
+    return {
+      window: windowOf(view, caller.kind === 'teacher' || stamped ? 0 : view.unread_count),
+      stamped,
+    };
   }
 
   /** Teacher: their own read mark on a new row. Admin / sales: the unread rows, as opening the chat. */
