@@ -7,6 +7,7 @@ import { PushAudience, type Recipient } from '@/common/push/dispatch/push.audien
 import { PushChannels } from '@/common/push/dispatch/push.channels';
 import { inOffice } from '@/common/push/dispatch/push.readers';
 import { subjectFor } from '@/common/push/dispatch/reader-text';
+import { webUrgency } from '@/common/push/web/web-push.urgency';
 import { pushDedupKey } from './push-dedup';
 import { noticeFor, noticeOf } from './push-notice';
 import type { PushDelivery, PushEvent, PushTarget } from './push.service.types';
@@ -102,7 +103,7 @@ export class PushService {
       const row = inserted[0];
       if (!row) return; // already notified
       const url = webNotificationPath(sent.data, profile.role);
-      const web = { ...device, url, tag: `${kind}:${subject}` };
+      const web = { ...device, url, tag: `${kind}:${subject}`, urgency: webUrgency(kind) };
       const push = { profile, row, text: device, data: sent.deviceData, web, appOnly };
       if (!bellOnly) void this.channels.send(push);
     } catch (e) {

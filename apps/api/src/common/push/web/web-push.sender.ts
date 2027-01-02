@@ -25,6 +25,8 @@ export interface WebPushPayload {
   body: string;
   url: string;
   tag: string;
+  /** For the push service only (its Urgency header); the browser never reads it. */
+  urgency: 'high' | 'normal';
 }
 
 /** Push services keep an undelivered message this long (the browser was offline). */
@@ -76,7 +78,7 @@ export class WebPushSender {
   ) {}
 
   /** How many browsers accepted it. */
-  async send(profileId: string, payload: WebPushPayload): Promise<number> {
+  async send(profileId: string, { urgency, ...shown }: WebPushPayload): Promise<number> {
     try {
       const keys = this.keys();
       if (!keys) return 0;
@@ -85,8 +87,9 @@ export class WebPushSender {
       // Only browsers bound to a live session of this profile (migration 700; null = not yet re-bound).
       const live = await liveSessions(this.db, data.map((s) => s.session_id));
       const subs = data.filter((s) => s.session_id !== null && live.has(s.session_id));
-      const body = Buffer.from(JSON.stringify({ ...payload, body: clip(payload.body) }));
-      const sent = await Promise.allSettled(subs.map((sub) => this.one({ sub, keys, body })));
+      const body = Buffer.from(JSON.stringify({ ...shown, body: clip(shown.body) }));
+      const push = { keys, body, urgency };
+      const sent = await Promise.allSettled(subs.map((sub) => this.one({ sub, ...push })));
       return sent.filter((r) => r.status === 'fulfilled' && r.value).length;
     } catch (e) {
       this.log.warn(`web push to ${profileId} failed: ${e instanceof Error ? e.message : String(e)}`);
@@ -98,8 +101,9 @@ export class WebPushSender {
     sub: { id: string; endpoint: string; p256dh: string; auth: string };
     keys: VapidKeys;
     body: Buffer;
+    urgency: WebPushPayload['urgency'];
   }): Promise<boolean> {
-    const { sub } = input;
+    const { sub, urgency } = input;
     if (!pushEndpointAllowed(sub.endpoint)) return this.drop(sub.id, false);
     try {
       const res = await this.transport({
@@ -109,7 +113,7 @@ export class WebPushSender {
           'content-encoding': 'aes128gcm',
           'content-type': 'application/octet-stream',
           ttl: String(WEB_PUSH_TTL_S),
-          urgency: 'normal',
+          urgency,
         },
         body: encryptPayload(input.body, { p256dh: sub.p256dh, auth: sub.auth }),
       });
