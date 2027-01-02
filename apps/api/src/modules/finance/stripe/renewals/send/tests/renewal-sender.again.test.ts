@@ -7,7 +7,6 @@ import {
 } from '@/modules/finance/stripe/testing/renewal.fakes';
 import { senderWorld } from './sender.fakes';
 
-
 const NOW = new Date('2027-01-02T09:00:00Z');
 const row = renewalRow();
 const facts = renewalFacts();
