@@ -48,6 +48,14 @@ describe('VideoTile', () => {
     expect(attach).toHaveBeenCalledTimes(2);
   });
 
+  it('shows a mirrored camera as in a mirror, and the back one as it is', () => {
+    const drawn = () => document.querySelector('video')?.className;
+    const { view } = open({ tile: { ...own, mirrored: true } });
+    expect(drawn()).toContain('-scale-x-100');
+    view.rerender(<VideoTile tile={own} attach={() => vi.fn()} />);
+    expect(drawn()).not.toContain('-scale-x-100');
+  });
+
   it('says in words that the microphone is closed and who speaks, in the strip too', () => {
     open({ tile: { ...own, micOn: false, speaking: true }, strip: true });
     expect(screen.getByText(C.muted)).toBeTruthy();

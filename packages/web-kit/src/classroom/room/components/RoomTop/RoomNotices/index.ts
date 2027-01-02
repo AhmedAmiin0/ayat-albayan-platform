@@ -1,0 +1,1 @@
+export { RoomNotices } from './RoomNotices';

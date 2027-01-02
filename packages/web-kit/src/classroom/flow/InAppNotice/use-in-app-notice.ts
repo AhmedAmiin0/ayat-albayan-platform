@@ -1,7 +1,7 @@
 import { useId, useState } from 'react';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { isInAppBrowser } from '@ab/web-kit/classroom/room/livekit/room-events';
-import { chromeIntentUrl } from './chrome-intent';
+import { chromeIntentUrl, handToChrome } from './chrome-intent';
 import type { InAppNoticeProps } from './InAppNotice.types';
 
 const COPIED = { note: t.classroom.inApp.copied, byHand: false };
@@ -19,16 +19,12 @@ export function useInAppNotice({ ua, href, onLeave, closed, onClose }: InAppNoti
         () => setCopy(COPIED),
         () => setCopy(NOT_COPIED),
       );
-  const openChrome = (intent: string) => {
-    onLeave();
-    window.location.assign(intent);
-  };
   return {
     id,
     open: isInAppBrowser(ua) && !closed,
     ...copy,
     copyLink,
-    openChrome: chrome === null ? null : () => openChrome(chrome),
+    openChrome: chrome === null ? null : () => handToChrome(chrome, onLeave),
     close: onClose,
   };
 }

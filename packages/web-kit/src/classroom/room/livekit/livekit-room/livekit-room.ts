@@ -1,12 +1,17 @@
 import { DisconnectReason, Room, RoomEvent, type Participant, type Track } from 'livekit-client';
 import { boardSharer } from '@ab/web-kit/classroom/room/livekit/livekit-board-share';
 import { listenData, sendData } from '@ab/web-kit/classroom/room/livekit/livekit-data';
-import { watchModeration } from '@ab/web-kit/classroom/room/livekit/livekit-moderated';
 import { listenPresence, presentIn } from '@ab/web-kit/classroom/room/livekit/livekit-presence';
 import { attachTrack } from '@ab/web-kit/classroom/room/livekit/media-attach';
-import { BOTH_ON, EMPTY_SNAPSHOT, type RoomClient, type RoomSnapshot, type RoomStatus } from '@ab/web-kit/classroom/room/components/room-types';
+import {
+  BOTH_ON,
+  EMPTY_SNAPSHOT,
+  type RoomClient,
+  type RoomSnapshot,
+  type RoomStatus,
+} from '@ab/web-kit/classroom/room/components/room-types';
 import { stopRevokedShare } from '@ab/web-kit/classroom/share/stop-revoked';
-import { ownDevices } from '@ab/web-kit/classroom/room/livekit/livekit-room/own-devices';
+import { ownMedia } from '@ab/web-kit/classroom/room/livekit/own-media';
 import { snapshotOf } from '@ab/web-kit/classroom/room/livekit/snapshot';
 
 const REFRESH: readonly RoomEvent[] = [
@@ -51,14 +56,16 @@ export function createLivekitRoom(): RoomClient {
   let last = EMPTY_SNAPSHOT;
 
   const emit = () => {
-    last = { ...snapshotOf(room, status, speaking), signalled };
+    last = { ...snapshotOf(room, status, speaking), ...own.state(), signalled };
     listeners.forEach((l) => l(last));
   };
   const setStatus = (next: RoomStatus) => {
     status = next;
     emit();
   };
-  const key = (track: Track, p: Participant) => `${p.identity}:${track.sid ?? track.mediaStreamTrack.id}`;
+  const own = ownMedia(room, emit);
+  const key = (track: Track, p: Participant) =>
+    `${p.identity}:${track.sid ?? track.mediaStreamTrack.id}`;
 
   REFRESH.forEach((ev) => room.on(ev, emit));
   room
@@ -81,10 +88,11 @@ export function createLivekitRoom(): RoomClient {
     .on(RoomEvent.Reconnecting, () => setStatus('reconnecting'))
     .on(RoomEvent.Reconnected, () => setStatus('connected'))
     // The same token opened elsewhere: stay out, rejoining would kick that window back.
-    .on(RoomEvent.Disconnected, (reason) => setStatus(closingStatus(reason)));
+    .on(RoomEvent.Disconnected, (reason) => {
+      own.stop();
+      setStatus(closingStatus(reason));
+    });
   const setBoard = boardSharer(room);
-  const moderation = watchModeration(room);
-  const devices = ownDevices(room);
 
   return {
     async connect(url, token, media = BOTH_ON) {
@@ -93,19 +101,24 @@ export function createLivekitRoom(): RoomClient {
       // channel, or a page a leader pushes on our arrival would find no listener.
       setStatus('connected');
       room.startAudio().catch(() => undefined);
-      const failures = await devices.start(media);
+      const failures = await own.start(media);
       emit();
       return failures;
     },
-    disconnect: () => void room.disconnect(),
+    disconnect: () => {
+      own.stop();
+      void room.disconnect();
+    },
     snapshot: () => last,
     subscribe(listener) {
       listeners.add(listener);
       return () => void listeners.delete(listener);
     },
-    setMic: (on) => moderation.self(() => devices.setMic(on)),
-    setCamera: (on) => moderation.self(() => devices.setCamera(on)),
-    onModerated: (listener) => moderation.on(listener),
+    setMic: (on) => own.press('mic', on),
+    setCamera: (on) => own.press('cam', on),
+    turnCamera: own.turnCamera,
+    onModerated: own.onStaff,
+    onLost: own.onLost,
     setShare: async (on) => {
       if (on && last.boardShareOn) await setBoard(null);
       await room.localParticipant.setScreenShareEnabled(on);
@@ -126,4 +139,3 @@ export function createLivekitRoom(): RoomClient {
     attachVideo: (tileKey, el) => attachTrack(room, tileKey, el),
   };
 }
-

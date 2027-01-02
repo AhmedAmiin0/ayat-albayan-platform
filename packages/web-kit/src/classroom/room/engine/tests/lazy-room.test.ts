@@ -26,6 +26,8 @@ describe('lazyRoom: before the SDK is here', () => {
   it('gives listeners hooked up early everything the engine reports later', async () => {
     const { room, client, arrive } = loading();
     const seen = { snap: vi.fn(), data: vi.fn(), moderated: vi.fn(), presence: vi.fn() };
+    const lost = vi.fn();
+    room.onLost(lost);
     room.subscribe(seen.snap);
     room.onData(seen.data);
     room.onModerated(seen.moderated);
@@ -38,11 +40,22 @@ describe('lazyRoom: before the SDK is here', () => {
     client.receive(packet);
     client.moderate({ source: 'microphone' });
     client.presence({ t: 'joined', who });
+    client.lose({ device: 'cam', error: 'held' });
+    expect(lost).toHaveBeenCalledWith({ device: 'cam', error: 'held' });
     expect(seen.snap).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'connected' }));
     expect(seen.data).toHaveBeenCalledWith(packet);
     expect(seen.moderated).toHaveBeenCalledWith({ source: 'microphone' });
     expect(seen.presence).toHaveBeenCalledWith({ t: 'joined', who });
     expect(room.participants()).toEqual([who]);
+  });
+
+  it('turns the engine’s camera once it is here', async () => {
+    const { room, client, arrive } = loading();
+    const turned = room.turnCamera();
+    expect(client.turnCamera).not.toHaveBeenCalled();
+    arrive();
+    await turned;
+    expect(client.turnCamera).toHaveBeenCalledOnce();
   });
 
   it('leaving ends the room and never opens the engine', async () => {

@@ -1,6 +1,5 @@
 import { cn } from '@ab/web-kit/lib/utils';
 import type { TilePictureProps } from './TilePicture.types';
-import { isMirrored } from './tile-picture.helpers';
 import { useTilePicture } from './use-tile-picture';
 
 /**
@@ -25,7 +24,7 @@ export function TilePicture({ tile, attach }: TilePictureProps) {
       className={cn(
         'absolute inset-0 size-full object-cover',
         tile.kind === 'screen' && 'object-contain',
-        isMirrored(tile) && '-scale-x-100',
+        tile.mirrored && '-scale-x-100',
       )}
     />
   );

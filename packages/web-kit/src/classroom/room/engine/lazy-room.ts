@@ -1,5 +1,6 @@
 import type {
   DataPacketIn,
+  MediaFailure,
   ModeratedEvent,
   RoomClient,
   RoomPresence,
@@ -27,6 +28,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
   const data = channel<DataPacketIn>();
   const moderated = channel<ModeratedEvent>();
   const presence = channel<RoomPresence>();
+  const lost = channel<MediaFailure>();
   const held = heldCall(snaps.emit);
   let client: RoomClient | null = null;
 
@@ -40,6 +42,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
     client.onData(data.emit);
     client.onModerated(moderated.emit);
     client.onPresence(presence.emit);
+    client.onLost(lost.emit);
     return client;
   };
   const opening = open();
@@ -56,6 +59,7 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
     subscribe: snaps.on,
     setMic: (on) => (client ?? held).setMic(on),
     setCamera: (on) => (client ?? held).setCamera(on),
+    turnCamera: () => run((c) => c.turnCamera()),
     setShare: (on) => run((c) => c.setShare(on)),
     startAudio: () => run((c) => c.startAudio()),
     attachVideo: (key, el) => client?.attachVideo(key, el) ?? (() => undefined),
@@ -65,5 +69,6 @@ export function lazyRoom(load: LoadRoomEngine): RoomClient {
     onModerated: moderated.on,
     participants: () => client?.participants() ?? [],
     onPresence: presence.on,
+    onLost: lost.on,
   };
 }

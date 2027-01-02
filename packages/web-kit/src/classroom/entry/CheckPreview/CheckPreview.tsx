@@ -1,5 +1,7 @@
 import { t } from '@ab/web-kit/lib/i18n/i18n';
+import { cn } from '@ab/web-kit/lib/utils';
 import { RoomIcon } from '@ab/web-kit/classroom/room/components/room-icons';
+import { sideOf } from '@ab/web-kit/classroom/room/livekit/own-media/camera-side';
 import type { CheckPreviewProps } from './CheckPreview.types';
 import { NO_PICTURE, showTrack } from './check-preview.helpers';
 
@@ -13,7 +15,10 @@ export function CheckPreview({ cam }: CheckPreviewProps) {
           autoPlay
           playsInline
           muted
-          className="absolute inset-0 size-full -scale-x-100 object-cover"
+          className={cn(
+            'absolute inset-0 size-full object-cover',
+            sideOf(cam.track) === 'user' && '-scale-x-100',
+          )}
         />
       ) : (
         <p role="status" className="grid justify-items-center gap-2 text-sm font-semibold">

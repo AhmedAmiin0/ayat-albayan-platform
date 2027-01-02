@@ -2,7 +2,10 @@
 import type { RoomJoinResult } from '@ab/schedule';
 import { render } from '@testing-library/react';
 import { vi } from 'vitest';
-import { ClassroomRoom, type ClassroomRoomProps } from '@ab/web-kit/classroom/room/components/ClassroomRoom';
+import {
+  ClassroomRoom,
+  type ClassroomRoomProps,
+} from '@ab/web-kit/classroom/room/components/ClassroomRoom';
 import { MEDIA_CHOICE_KEY } from '@ab/web-kit/classroom/entry/saved-choice';
 import type { FakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
 
@@ -34,7 +37,13 @@ const makerOf = (client: FakeClient) => {
 export function familyRoom(client: FakeClient, extra: Extra = {}) {
   const { join = FAMILY_JOIN, ...rest } = extra;
   return (
-    <ClassroomRoom join={join} make={makerOf(client)} variant="family" context={CONTEXT} {...rest} />
+    <ClassroomRoom
+      join={join}
+      make={makerOf(client)}
+      variant="family"
+      context={CONTEXT}
+      {...rest}
+    />
   );
 }
 
@@ -57,5 +66,5 @@ export const liveStream = (): MediaStream => {
   return { getTracks: () => [track] } as unknown as MediaStream;
 };
 
-export const refused = (): Promise<MediaStream> =>
-  Promise.reject(Object.assign(new Error('no'), { name: 'NotAllowedError' }));
+export const refused = (name = 'NotAllowedError'): Promise<MediaStream> =>
+  Promise.reject(Object.assign(new Error('no'), { name }));

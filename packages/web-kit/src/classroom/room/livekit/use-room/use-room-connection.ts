@@ -1,5 +1,4 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { mediaErrorText } from '@ab/web-kit/classroom/room/livekit/errors';
 import {
   BOTH_ON,
   EMPTY_SNAPSHOT,
@@ -13,17 +12,17 @@ const idle = () => undefined;
 
 /** One client per attempt, with the join's token (the API mints it for minutes or hours). */
 export function useRoomConnection(input: ConnectionInput): RoomConnection {
-  const { join, make, media, startWith, wire, side = 'staff' } = input;
+  const { join, make, media, startWith, wire, onFailed, side = 'staff' } = input;
   const chosen = media !== undefined;
   const { mic, cam, micId, camId } = media ?? BOTH_ON;
   const client = useRef<RoomClient | null>(null);
   const stopWatch = useRef<() => void>(idle);
   const [seen, setSeen] = useState<SeenSnapshot>({ attempt: 0, snap: EMPTY_SNAPSHOT });
-  const [notes, setNotes] = useState<string[]>([]);
   const { attempt, failure, reload, fail } = useJoinRun({ join, client, side });
   const hookUp = useEffectEvent(wire);
   const failed = useEffectEvent(fail);
   const mediaFor = useEffectEvent(startWith);
+  const joined = useEffectEvent(onFailed);
 
   useEffect(() => {
     const c = make();
@@ -36,7 +35,7 @@ export function useRoomConnection(input: ConnectionInput): RoomConnection {
       connect: () => c.connect(join.url, join.token, ...choice),
       whenOpen: (arm) => (c.whenOpen ? c.whenOpen(arm) : arm()),
       stalled: () => unanswered(c.snapshot()),
-      onJoined: (fails) => setNotes(fails.map((f) => mediaErrorText(f.device, f.error))),
+      onJoined: (fails) => joined(fails),
       onFault: (fault) => failed(fault),
     });
     stopWatch.current = stop;
@@ -55,5 +54,5 @@ export function useRoomConnection(input: ConnectionInput): RoomConnection {
   };
   // livekit reports a refused or dropped client as ended: a new attempt starts from connecting.
   const snap = seen.attempt === attempt ? seen.snap : EMPTY_SNAPSHOT;
-  return { client, snap, notes, setNotes, failure, reload, leave };
+  return { client, snap, failure, reload, leave };
 }

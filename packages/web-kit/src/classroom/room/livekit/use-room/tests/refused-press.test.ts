@@ -43,7 +43,7 @@ describe('useRoom: a press the engine refused, and the try after it', () => {
     const { first, result, toggleMic, nextStart } = openRoom(CLOSED);
     first.setMic.mockRejectedValueOnce(refusal);
     await toggleMic();
-    expect(result.current.notes).toHaveLength(1);
+    expect(result.current.troubles).toEqual([{ device: 'mic', kind: 'missing' }]);
     expect(await nextStart()).toEqual(CLOSED);
   });
 

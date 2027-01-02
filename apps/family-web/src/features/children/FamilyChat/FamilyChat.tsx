@@ -33,7 +33,7 @@ export function FamilyChat({ student }: Props) {
           </ChannelLessonBar>
         }
       />
-      {v.room && <RoomOverlay join={v.room} onRejoin={v.leave} />}
+      {v.room && <RoomOverlay join={v.room} onRejoin={v.leave} presses={v.presses} />}
     </>
   );
 }

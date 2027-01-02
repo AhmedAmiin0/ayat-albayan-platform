@@ -144,25 +144,14 @@
       "count": 1
     }
   },
-  "src/classroom/room/components/room-types.ts": {
-    "stylistic/max-len": {
-      "count": 1
-    }
-  },
   "src/classroom/room/livekit/connect-failure.ts": {
     "ab/no-shape-checks": {
       "count": 2
     }
   },
   "src/classroom/room/livekit/errors.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
     "ab/no-shape-checks": {
-      "count": 3
+      "count": 1
     }
   },
   "src/classroom/room/livekit/fake-client.ts": {

@@ -11,7 +11,7 @@ const control = (state: ProbeState, id?: string): DeviceControl => ({
   on: true,
   id,
   state,
-  problem: null,
+  trouble: null,
   toggle: vi.fn(),
   choose: vi.fn(),
 });

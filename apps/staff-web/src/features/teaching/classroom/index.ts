@@ -28,7 +28,6 @@ export {
   type TileView,
   classroomErrorKey,
   classroomErrorText,
-  mediaErrorText,
   opensAtOf,
   joinHint,
 } from '@ab/web-kit';

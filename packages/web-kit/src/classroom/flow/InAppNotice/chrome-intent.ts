@@ -9,3 +9,9 @@ export function chromeIntentUrl(ua: string, href: string): string | null {
   const fallback = encodeURIComponent(href);
   return `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=${scheme};package=com.android.chrome;S.browser_fallback_url=${fallback};end`;
 }
+
+/** Opens the intent once the room is left: the in-app browser keeps this page alive behind it. */
+export function handToChrome(intent: string, onLeave?: () => void): void {
+  onLeave?.();
+  window.location.assign(intent);
+}

@@ -6048,6 +6048,13 @@
       "copied": "Link copied, paste it in the phone's browser",
       "copyFailed": "Could not copy automatically; press and hold the link to copy it, then paste it in your browser"
     },
+    "deviceHelp": {
+      "label": "Camera and microphone",
+      "chrome": "Tap the icon beside the page address, then “Permissions”, allow the camera and microphone, then press “Try again”.",
+      "safari": "Tap the page icon in the address bar, then “Website Settings”, allow the camera and microphone, then press “Try again”.",
+      "inApp": "This is a browser inside another app, which may block the camera and microphone. Open this page in Chrome or Safari, then allow both.",
+      "question": "If the browser asks about the camera or microphone, choose Allow so others can see and hear you."
+    },
     "you": "You",
     "speaking": "Speaking",
     "participants": "{n} in the room",
@@ -6132,6 +6139,11 @@
       "server_unreachable": "The classroom server could not be reached. Check your connection; if it keeps happening, ask the administrators to check the server settings",
       "cannot_mute": "You cannot mute this participant",
       "audio_failed": "Could not play the lesson sound on this device, tap anywhere to try again",
+      "mic_busy": "Another app is using the microphone, close it and try again",
+      "cam_busy": "Another app is using the camera, close it and try again",
+      "mic_lost": "The microphone stopped on this device. If another app is using it, close it, then try again",
+      "cam_lost": "The camera stopped on this device. If another app is using it, close it, then try again",
+      "cam_turn": "Could not switch the camera, try again",
       "lesson_on_meet": "This lesson is held on Google Meet: send the family the Meet link saved on the lesson instead of a platform room link"
     },
     "admin": {
@@ -11346,6 +11358,7 @@
       "hint": "Try your camera and microphone, then join.",
       "starting": "Starting the camera and microphone…",
       "camDenied": "Camera not allowed",
+      "camBusy": "Another app is using the camera",
       "micPick": "Microphone",
       "camPick": "Camera"
     },

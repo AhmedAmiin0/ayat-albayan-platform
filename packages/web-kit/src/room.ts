@@ -1,6 +1,7 @@
 // The live room and the cards that open it. None of them brings in livekit-client: it loads when a
 // room opens (classroom/room/engine).
 export * from './classroom/room/components/ClassroomRoom';
+export { useKeptPresses, type PressMemory } from './classroom/room/livekit/use-room';
 export { useWarmRoomEngine, warmRoomEngine } from './classroom/room/engine';
 export { RoomClosing } from './classroom/closing/RoomClosing';
 export { staffEndedRoom } from './classroom/closing/closing-kinds';

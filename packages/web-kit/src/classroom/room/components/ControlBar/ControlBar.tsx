@@ -14,6 +14,7 @@ import {
 } from '@ab/web-kit/classroom/room/books/room/StageShareButton';
 import type { RoomVideo } from '@ab/web-kit/classroom/room/video/room-video.types';
 import { VideoShareButton } from '@ab/web-kit/classroom/room/video/VideoShareButton';
+import { MediaButtons } from './MediaButtons';
 
 /** The family's chat: unread count, whether open, and how to open it. */
 export interface ChatControl {
@@ -42,33 +43,6 @@ interface Props {
 }
 
 const C = t.mobileRoom.controls;
-
-/** Blocked sound has its own strip over the stage (AudioStrip), not a button here. */
-function MediaButtons({ room, round }: { room: RoomController; round: boolean }) {
-  const { snap } = room;
-  const mic = snap.micOn ? t.classroom.micOff : t.classroom.micOn;
-  const cam = snap.camOn ? t.classroom.camOff : t.classroom.camOn;
-  return (
-    <>
-      <RoomButton
-        icon="mic"
-        on={snap.micOn}
-        round={round}
-        short={C.mute}
-        label={mic}
-        onClick={room.toggleMic}
-      />
-      <RoomButton
-        icon="cam"
-        on={snap.camOn}
-        round={round}
-        short={C.camera}
-        label={cam}
-        onClick={room.toggleCamera}
-      />
-    </>
-  );
-}
 
 /** A phone never shares its screen, so the round row shows only an open board. */
 function BoardButtons({ room, board, role, share, round = false }: Props) {

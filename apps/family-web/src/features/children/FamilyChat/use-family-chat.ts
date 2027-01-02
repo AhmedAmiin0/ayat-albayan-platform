@@ -22,7 +22,7 @@ export function useFamilyChat({ student }: Props) {
   const client = useQueryClient();
   const clock = useClock();
   const lesson = useMutation({ mutationFn: (lessonId: string) => lessonUrl(client, lessonId) });
-  const { meeting, joinMeeting, refusedAtMs, room, leave } = useMeetingJoin(student.id);
+  const { meeting, joinMeeting, refusedAtMs, room, presses, leave } = useMeetingJoin(student.id);
   const resource = useMutation({
     mutationFn: (ref: ResourceRef) => resourceUrl(client, { ...ref, studentId: student.id }),
   });
@@ -42,6 +42,7 @@ export function useFamilyChat({ student }: Props) {
   return {
     refs: { audience: 'portal', studentId: student.id } as const,
     room,
+    presses,
     leave,
     joinMeeting: (meetingId: string) => enter({ meetingId, startsAt: null }),
     meetingError: meetingError(meeting.error, zoned),

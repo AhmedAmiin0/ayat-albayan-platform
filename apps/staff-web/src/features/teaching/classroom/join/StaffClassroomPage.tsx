@@ -13,7 +13,13 @@ import {
   opensAtOf,
   opensAtText,
 } from '@ab/web-kit';
-import { ClassroomRoom, RoomClosing, staffEndedRoom, useWarmRoomEngine } from '@ab/web-kit/room';
+import {
+  ClassroomRoom,
+  RoomClosing,
+  staffEndedRoom,
+  useKeptPresses,
+  useWarmRoomEngine,
+} from '@ab/web-kit/room';
 import type { RoomClient } from '@ab/web-kit';
 import { classroomKeys } from '@/features/teaching/classroom/api/classroom.keys';
 import { useClassroomBooks } from '@/features/teaching/classroom/books';
@@ -37,7 +43,11 @@ function useJoin(lessonId: string, attempt: number, join: Joiner) {
   });
 }
 
-function Notice({ children, onRetry, onBack }: {
+function Notice({
+  children,
+  onRetry,
+  onBack,
+}: {
   children: string;
   onRetry: () => void;
   onBack: (() => void) | undefined;
@@ -84,6 +94,7 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   const [attempt, setAttempt] = useState(0);
   // Here, not in the room: a rejoin remounts the room and must not bring a closed notice back.
   const [noticeClosed, setNoticeClosed] = useState(false);
+  const presses = useKeptPresses();
   const queryClient = useQueryClient();
   const join = useJoin(lessonId, attempt, joiner);
   const shared = { lessonId, role: join.data?.role, lesson: joiner === joinRoom };
@@ -107,12 +118,18 @@ export function StaffClassroomPage({ lessonId, make, join: joiner = joinRoom, pr
   }
   const ended = staffEndedRoom(join.error, lessonId);
   if (ended) return <RoomClosing {...FINAL} onRejoin={retry} onBack={onBack} ended={ended} />;
-  if (join.error) return <Notice onRetry={retry} onBack={onBack}>{problemOf(join.error)}</Notice>;
+  if (join.error)
+    return (
+      <Notice onRetry={retry} onBack={onBack}>
+        {problemOf(join.error)}
+      </Notice>
+    );
   return (
     <ClassroomRoom
       join={join.data}
       {...(make && { make })}
       onRejoin={retry}
+      presses={presses}
       onBack={onBack}
       mushaf={mushaf}
       books={books}

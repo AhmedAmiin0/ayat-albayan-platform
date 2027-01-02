@@ -1,12 +1,22 @@
 import { isFamilySide, roleOfMeta } from '@ab/schedule';
-import type { RoomSnapshot, RoomStatus, TileView } from '@ab/web-kit/classroom/room/components/room-types';
+import type {
+  RoomSnapshot,
+  RoomStatus,
+  TileView,
+} from '@ab/web-kit/classroom/room/components/room-types';
+import { sideOf } from '@ab/web-kit/classroom/room/livekit/own-media/camera-side';
 
 // Structural slices of livekit-client's Room / Participant, so this file is pure and testable.
 export interface PublicationLike {
   source: string;
   isMuted: boolean;
   trackName?: string | undefined;
-  track?: { sid?: string | undefined; mediaStreamTrack: { id: string } } | undefined;
+  track?: { sid?: string | undefined; mediaStreamTrack: MediaTrackLike } | undefined;
+}
+
+interface MediaTrackLike {
+  id: string;
+  getSettings?: (() => { facingMode?: string | undefined }) | undefined;
 }
 
 /** livekit-client's ParticipantPermission: `canPublishSources` empty = every source. */
@@ -81,6 +91,7 @@ export function tilesOf(p: ParticipantLike, speakingIds: ReadonlySet<string>): T
       micOn: p.isMicrophoneEnabled,
       hasVideo: Boolean(cam?.track) && !cam?.isMuted,
       videoRev: revOf(cam),
+      mirrored: p.isLocal && sideOf(cam?.track?.mediaStreamTrack) === 'user',
       isBoard: false,
     },
   ];
@@ -93,6 +104,7 @@ export function tilesOf(p: ParticipantLike, speakingIds: ReadonlySet<string>): T
       micOn: true,
       hasVideo: true,
       videoRev: revOf(screen),
+      mirrored: false,
       isBoard: isBoardPub(screen),
     });
   }
@@ -104,7 +116,7 @@ export function snapshotOf(
   room: RoomLike,
   status: RoomStatus,
   speakingIds: ReadonlySet<string>,
-): Omit<RoomSnapshot, 'signalled'> {
+): Omit<RoomSnapshot, 'signalled' | 'opening' | 'camTurn'> {
   const everyone = [room.localParticipant, ...room.remoteParticipants.values()];
   const me = room.localParticipant;
   const boardShareOn = me.isScreenShareEnabled && isBoardPub(pubOf(me, 'screen_share'));

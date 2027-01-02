@@ -11,7 +11,7 @@ import {
 } from '@ab/web-kit/classroom/flow/family-room.testing';
 import { fakeClient } from '@ab/web-kit/classroom/room/livekit/fake-client';
 import { MEDIA_CHOICE_KEY } from '@ab/web-kit/classroom/entry/saved-choice';
-import { DeviceCheck } from './DeviceCheck';
+import { DeviceCheck } from '@ab/web-kit/classroom/entry/DeviceCheck';
 
 const warm = vi.hoisted(() => vi.fn());
 vi.mock('@ab/web-kit/classroom/room/engine/room-engine', async (orig) => ({

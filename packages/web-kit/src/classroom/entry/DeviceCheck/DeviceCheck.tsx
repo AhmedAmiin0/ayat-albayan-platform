@@ -3,23 +3,24 @@ import { Card } from '@ab/web-kit/components/ui/surface/Card';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import { ContextHeader } from '@ab/web-kit/classroom/flow/ContextHeader';
 import { RecordedNotice } from '@ab/web-kit/classroom/recordings/RecordedNotice';
+import { BrowserQuestion, DeviceTroubles } from '@ab/web-kit/classroom/room/device-trouble';
 import { RoomIcon } from '@ab/web-kit/classroom/room/components/room-icons';
 import { CheckControls } from '@ab/web-kit/classroom/entry/CheckControls';
 import { CheckPreview } from '@ab/web-kit/classroom/entry/CheckPreview';
 import type { Props } from './DeviceCheck.types';
 import { C } from './device-check.helpers';
-import { Problems } from './Problems';
 import { useDeviceCheck } from './use-device-check';
 
-/** A refused or missing device offers a retry; consent line unless the room records nothing. */
+/** A device that did not open offers a retry; consent line unless the room records nothing. */
 export function DeviceCheck({ join, context, onJoin, onBack }: Props) {
-  const { check } = useDeviceCheck();
+  const { check } = useDeviceCheck({ join });
   return (
     <main className="flex min-h-dvh flex-col bg-page">
       <ContextHeader context={context} />
       <div className="mx-auto grid w-full max-w-6xl flex-1 content-center gap-5 p-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-center lg:gap-8">
         <section aria-label={C.title} className="grid gap-3">
-          <Problems check={check} />
+          {check.asking && <BrowserQuestion />}
+          <DeviceTroubles troubles={check.troubles} onRetry={check.retry} />
           <CheckPreview cam={check.cam.state} />
           <CheckControls check={check} />
         </section>

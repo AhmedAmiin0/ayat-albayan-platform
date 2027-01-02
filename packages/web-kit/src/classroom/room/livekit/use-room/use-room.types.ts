@@ -1,6 +1,7 @@
 import type { AppSide } from '@ab/catalog';
 import type { RoomJoinResult } from '@ab/schedule';
-import type { Dispatch, RefObject, SetStateAction } from 'react';
+import type { RefObject } from 'react';
+import type { DeviceTrouble } from '@ab/web-kit/classroom/room/device-trouble';
 import type {
   DataPacketIn,
   DataSendOptions,
@@ -13,12 +14,15 @@ import type {
   RoomSender,
   RoomSnapshot,
 } from '@ab/web-kit/classroom/room/components/room-types';
+import type { PressMemory } from './press-memory';
 
 export interface RoomOptions {
   /** The device check's choice; none: the client's default, both on. */
   media?: MediaChoice | undefined;
   /** Whose app this is (staff by default): a failed join is worded for it. */
   side?: AppSide;
+  /** The page's memory of the last presses: a room it opens again starts with them. */
+  presses?: PressMemory | undefined;
 }
 
 /** The device choice a join is given; empty: the client's default, both on. */
@@ -32,8 +36,14 @@ export interface PressedDevices {
 
 export interface RoomController {
   snap: RoomSnapshot;
-  /** Soft problems (mic denied, share failed): the call goes on. */
+  /** Soft problems (share failed, camera not turned): the call goes on. */
   notes: string[];
+  /** What keeps one's own microphone or camera shut, if anything. */
+  troubles: readonly DeviceTrouble[];
+  /** Presses the troubled devices on again. */
+  retryDevices: () => void;
+  /** Goes on without them. */
+  closeTroubles: () => void;
   /** The join itself failed, after its automatic retry. */
   failure: string | null;
   /** The call's SDK did not load: only a page reload fetches it again for sure. */
@@ -42,6 +52,7 @@ export interface RoomController {
   audioFailed: boolean;
   toggleMic: () => void;
   toggleCamera: () => void;
+  turnCamera: () => void;
   toggleShare: () => void;
   enableAudio: () => void;
   leave: () => void;
@@ -80,13 +91,13 @@ export interface ConnectionInput extends RoomOptions {
   startWith: PressedDevices['over'];
   /** Hooks a new client up to the room's listeners; returns the unhook. */
   wire: (client: RoomClient) => () => void;
+  /** Joined, but these devices did not open. */
+  onFailed: (failures: readonly MediaFailure[]) => void;
 }
 
 export interface RoomConnection {
   client: RefObject<RoomClient | null>;
   snap: RoomSnapshot;
-  notes: string[];
-  setNotes: Dispatch<SetStateAction<string[]>>;
   failure: string | null;
   reload: boolean;
   /** Ends this attempt's watch first: a join cancelled by leaving is not a failure to retry. */
