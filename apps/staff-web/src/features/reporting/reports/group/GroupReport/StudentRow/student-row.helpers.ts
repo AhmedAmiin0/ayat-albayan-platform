@@ -1,7 +1,16 @@
-import { t } from '@ab/web-kit';
+import type { ReportStepState } from '@ab/client-core';
+import { t, type StatusChipProps } from '@ab/web-kit';
+
+const LOOK = {
+  sent: { tone: 'ok', glyph: 'fill' },
+  missing: { tone: 'act', glyph: 'hollow' },
+  sending: { tone: 'neutral', glyph: 'half' },
+  failed: { tone: 'bad', glyph: 'half' },
+  edited: { tone: 'act', glyph: 'half' },
+} as const satisfies Record<ReportStepState, Pick<StatusChipProps, 'tone' | 'glyph'>>;
 
 /** A sign and a word, never the colour alone (docs/07). */
-export const stepChip = (sent: boolean) =>
-  sent
-    ? ({ tone: 'ok', glyph: 'fill', label: t.reports.group.sent } as const)
-    : ({ tone: 'act', glyph: 'hollow', label: t.reports.group.missing } as const);
+export const stepChip = (state: ReportStepState) => ({
+  ...LOOK[state],
+  label: t.reports.group[state],
+});

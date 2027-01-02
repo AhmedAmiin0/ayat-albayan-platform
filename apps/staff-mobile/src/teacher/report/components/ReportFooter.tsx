@@ -67,7 +67,7 @@ export function ReportFooter({ s, block, tz }: { s: ReportEntryState; block: Rep
       <SentPanel report={report} mode={s.mode.mode} onEdit={s.mode.startEdit} tz={tz}
         busy={s.submit.isPending} />
       {s.mode.locked ? null : (
-        <SendButton label={label} pending={s.submit.isPending} disabled={block !== null} onPress={s.send} />
+        <SendButton label={label} again={sent} pending={s.submit.isPending} disabled={block !== null} onPress={s.send} />
       )}
       {saved ? <Note>{saved}</Note> : null}
     </View>

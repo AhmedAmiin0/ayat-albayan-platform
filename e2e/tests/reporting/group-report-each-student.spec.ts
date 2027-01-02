@@ -11,7 +11,7 @@ const fill = (text: string, slots: Record<string, string>) =>
   Object.entries(slots).reduce((line, [key, value]) => line.replace(`{${key}}`, value), text);
 const heading = (page: Page, name: string) =>
   page.getByRole('heading', { level: 2, name: fill(ar.reports.entryFor, { name }) });
-const leaving = (page: Page) => page.getByRole('dialog', { name: g.leave.title });
+const leaving = (page: Page) => page.getByRole('dialog', { name: g.leave.title.one });
 
 const reports = (lessonId: string) =>
   withSql(
@@ -20,9 +20,9 @@ const reports = (lessonId: string) =>
     where lesson_id = ${lessonId}`,
   );
 
-async function send(page: Page, homework: string): Promise<void> {
+async function send(page: Page, name: string, homework: string): Promise<void> {
   await fillAttended(page, { homework });
-  await page.getByRole('button', { name: ar.reports.submit }).click();
+  await page.getByRole('button', { name: fill(g.send, { name }) }).click();
 }
 
 test('the first report sent opens the second student; leaving asks; then both are sent', async ({
@@ -37,9 +37,11 @@ test('the first report sent opens the second student; leaving asks; then both ar
   await expect(heading(page, first.name)).toBeVisible();
   await expect(heading(page, second.name)).toBeHidden();
 
-  await send(page, 'واجب الأولى');
-  const line = fill(g.sentLeft, { name: first.name, left: second.name });
-  await expect(page.getByRole('status').filter({ hasText: line })).toBeVisible();
+  await send(page, first.name, 'واجب الأولى');
+  const line = page.getByTestId('send-status');
+  await expect(line).toContainText(fill(g.left.one, { names: second.name }));
+  await expect(line).toContainText(first.name);
+  await expect(page).toHaveURL(new RegExp(`student=${second.id}`));
   await expect(heading(page, second.name)).toBeFocused();
   await expect(heading(page, first.name)).toBeHidden();
   await expect(row).toContainText(fill(g.count, { sent: '1', total: '2' }));
@@ -47,12 +49,12 @@ test('the first report sent opens the second student; leaving asks; then both ar
   const history = page.getByRole('link', { name: ar.reports.history });
   await history.click();
   await expect(leaving(page)).toContainText(second.name);
-  await leaving(page).getByRole('button', { name: g.leave.stay }).click();
+  await leaving(page).getByRole('button', { name: g.leave.stay.one }).click();
   await expect(leaving(page)).toBeHidden();
   await expect(heading(page, second.name)).toBeVisible();
 
-  await send(page, 'واجب الثانية');
-  await expect(page.getByText(g.allSent)).toBeVisible();
+  await send(page, second.name, 'واجب الثانية');
+  await expect(line).toContainText(g.allSent);
   await expect(row).toContainText(fill(g.count, { sent: '2', total: '2' }));
   const sent = await reports(lessonId);
   const homeworkOf = new Map(sent.map((r) => [r.student, r.homework]));
@@ -73,7 +75,7 @@ test('the lesson on the other student’s file names who is left and opens that 
   const page = await asRole('teacher');
   await page.goto(`/teacher/report/${lessonId}?student=${second.id}`);
   await expect(heading(page, second.name)).toBeVisible();
-  await send(page, 'واجب الثانية');
+  await send(page, second.name, 'واجب الثانية');
   await expect(heading(page, first.name)).toBeVisible();
 
   await page.goto(`/teacher/students/${second.id}`);

@@ -2,7 +2,9 @@ import {
   reportEntryValues,
   sendChecked,
   useDraftSave,
-  useReportSent,
+  unsentEdit,
+  useStudentForm,
+  useTellPhase,
   withServerWindow,
   type SaveState,
 } from '@ab/client-core';
@@ -69,6 +71,25 @@ function useEntryDraft(report: ReportView, values: FormValues, sending: boolean)
   }).state;
 }
 
+interface EntryPhase {
+  report: ReportView;
+  studentProgram: Program;
+  values: FormValues;
+  submit: { isPending: boolean; isError: boolean };
+  mode: Pick<ReturnType<typeof useFormMode>, 'mode' | 'locked'>;
+}
+
+/** Tells the row of students what this form is busy with. */
+function useEntryPhase({ report, studentProgram, values, submit, mode }: EntryPhase): void {
+  const kept = draftBody(entryValuesOf(report, studentProgram));
+  useTellPhase(report.student_id, {
+    sent: report.status === 'submitted',
+    pending: submit.isPending,
+    failed: submit.isError && !mode.locked,
+    unsaved: unsentEdit(mode.mode === 'editing', draftBody(values), kept),
+  });
+}
+
 /** Nothing shows as sent until the API says so; offline the submit fails and says so (R-REP-02). */
 export function useReportEntry(initial: ReportView, studentProgram: Program) {
   const client = useQueryClient();
@@ -78,7 +99,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   const [values, setValues] = useState<FormValues>(() => entryValuesOf(initial, studentProgram));
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useFormMode(report);
-  const reportSent = useReportSent();
+  const { sent: reportSent } = useStudentForm();
   const submit = useMutation({
     mutationFn: (version: number) => submitReport(report.id, submitBody(values, version)),
     onSuccess: async (view) => {
@@ -86,20 +107,19 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
       setReport(view);
       mode.sent();
       setValues(entryValuesOf(view, studentProgram));
-      reportSent(view.student_id);
+      reportSent(view);
       await refreshAfterSubmit(client);
     },
   });
-  const editing = mode.mode === 'editing';
-  useRestoredDraft({ report, studentProgram, values, editing }, setValues);
+  const form = { report, studentProgram, values };
+  useRestoredDraft({ ...form, editing: mode.mode === 'editing' }, setValues);
+  useEntryPhase({ ...form, submit, mode });
   const saveState = useEntryDraft(report, values, submit.isPending);
 
   const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setProblem(null);
     setValues((v) => ({ ...v, [key]: value }));
   };
-  const setProgram = (next: Program) => set('program', next);
-  const program = values.program ?? studentProgram;
   const setGrade = (rubric: Rubric, grade: Grade) =>
     set('grades', { ...values.grades, [rubric]: grade });
   const check = () => submitProblem(values, report.version);
@@ -112,8 +132,8 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   return {
     report,
     values,
-    program,
-    setProgram,
+    program: values.program ?? studentProgram,
+    setProgram: (next: Program) => set('program', next),
     set,
     setGrade,
     send,

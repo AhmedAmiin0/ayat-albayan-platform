@@ -1,4 +1,10 @@
-import { sendChecked, useDraftSave, useReportSent, withServerWindow } from '@ab/client-core';
+import {
+  sendChecked,
+  useDraftSave,
+  useStudentForm,
+  useTellPhase,
+  withServerWindow,
+} from '@ab/client-core';
 import {
   effective,
   v2DraftBody,
@@ -51,7 +57,7 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
   const [sentText, setSentText] = useState(bodyText);
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useReportMode(report, opened);
-  const reportSent = useReportSent();
+  const { name, sent: reportSent } = useStudentForm();
   const submit = useMutation({
     mutationFn: api.submitReportV2,
     onSuccess: async (view) => {
@@ -60,12 +66,19 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
       const next = v2ValuesOf(view, studentProgram, storedWords());
       setValues(next);
       setSentText(JSON.stringify(v2DraftBody({ ...next, content: keep(next.content) })));
-      reportSent(view.student_id);
+      reportSent(view);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: LESSONS_KEY }),
         queryClient.invalidateQueries({ queryKey: REPORTS_KEY }),
       ]);
     },
+  });
+  const unsaved = mode.mode === 'editing' && bodyText !== sentText;
+  useTellPhase(report.student_id, {
+    sent: report.status === 'submitted',
+    pending: submit.isPending,
+    failed: submit.isError && !mode.locked,
+    unsaved,
   });
   const draft = useDraftSave({
     id: report.id,
@@ -111,7 +124,8 @@ export function useReportEntryV2(initial: ReportView, studentProgram: Program, o
     setAttachments,
     mode,
     away: awayOf(values.attendance),
-    unsaved: mode.mode === 'editing' && bodyText !== sentText,
+    /** Among several students the row asks, by the student's name. */
+    asksAlone: unsaved && name === null,
   };
 }
 

@@ -29,7 +29,7 @@ export async function reportedLesson(tx: Tx, row: ReportedRow): Promise<Reported
   return { id, seat, ownOnly: seat || families.length > 1, reports: [...reports] };
 }
 
-/** An open lesson of one family takes the outcome of its first report; else one child’s row only. */
+/** An open lesson of one family takes the outcome of its first report; else one child's row. */
 const outcomeOf = (o: Submit & { status: string; child: string }) => {
   const own = {
     attendance: o.attendance,

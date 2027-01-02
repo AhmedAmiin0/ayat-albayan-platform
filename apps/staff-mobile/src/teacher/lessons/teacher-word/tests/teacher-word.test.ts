@@ -54,7 +54,7 @@ test('two students: after the first report the word names who is left, until bot
     ];
     return teacherWord({ ...base, status: 'completed', students }, now);
   };
-  const left = { label: `بقي تقرير: ${jana.name}`, tone: 'act', glyph: 'half' };
+  const left = { label: `بقي تقرير ${jana.name}`, tone: 'act', glyph: 'half' };
   expect(word(null, null)?.label).toBe(t.reports.open);
   expect(word(sent, null)).toEqual(left);
   expect(word(sent, draft)).toEqual(left);
@@ -76,4 +76,13 @@ test('a group: a closed window does not count down to the past; the open one doe
   const word = teacherWord({ ...base, students: [closed, open] }, now);
   const when = counted(t.settingsValues.units.minutes, 7);
   expect(word?.label).toBe(t.reports.familySend.sendsIn.replace('{when}', when));
+});
+
+test('the words are read at each call, so a switched language or a changed text shows at once', () => {
+  const now = at('2026-10-01T14:00:00Z');
+  const { open } = t.reports;
+  Object.assign(t.reports, { open: 'Write the report' });
+  const word = teacherWord(base, now);
+  Object.assign(t.reports, { open });
+  expect(word?.label).toBe('Write the report');
 });

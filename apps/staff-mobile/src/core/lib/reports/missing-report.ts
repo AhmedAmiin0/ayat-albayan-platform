@@ -7,6 +7,7 @@ import type { FormTarget } from './report-form-href';
 export const missingReport = missingReportWords(() => ({
   left: t.reports.group.left,
   write: t.reports.group.write,
+  pair: t.reports.group.pair,
   separator: t.common.listSeparator,
 }));
 
@@ -17,6 +18,7 @@ interface LessonWord {
 }
 
 type NamedLesson = Parameters<typeof missingReport.left>[0];
+type DayLesson = Parameters<typeof missingReport.held>[0];
 
 const chip = (label: string | null): LessonWord | null =>
   label === null ? null : { label, tone: 'act', glyph: 'half' };
@@ -25,7 +27,8 @@ const chip = (label: string | null): LessonWord | null =>
 export const missingReportChip = (lesson: NamedLesson) => chip(missingReport.left(lesson));
 
 /** In place of the lesson's status in her schedule, which says «held» with reports missing. */
-export const heldReportChip = (lesson: NamedLesson) => chip(missingReport.held(lesson));
+export const heldReportChip = (now: Date) => (lesson: DayLesson) =>
+  chip(missingReport.held(lesson, now));
 
 type TargetLesson = Pick<SeatedLesson<{ id: string }>, 'status' | 'students'> & { id: string };
 

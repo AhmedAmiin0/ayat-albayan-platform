@@ -1,25 +1,31 @@
-import { stepLines, useStudentSteps, type ReportStep } from '@ab/client-core';
-import { t, type FilterPill } from '@ab/mobile-kit';
-import type { GroupReportProps } from './GroupReport.types';
-import { useLaterAsk } from '@/teacher/report/group/use-later-ask';
+import { stepLines, useStudentSteps, type StudentFormPort } from '@ab/client-core';
+import type { ReportFormEntry } from '@ab/shared';
+import { t } from '@ab/mobile-kit';
+import { useClockCycle, whenIn } from '@/core/lib/clock';
 import { useOpenedForm } from '@/teacher/report/group/use-opened-form';
+import type { GroupReportProps } from './GroupReport.types';
 
-/** A sign and a word, never the colour alone (docs/07). */
-const pill = (step: ReportStep): FilterPill<string> => {
-  const word = step.sent ? t.reports.group.sent : t.reports.group.missing;
-  const look = step.sent
-    ? ({ tone: 'ok', glyph: 'fill' } as const)
-    : ({ tone: 'act', glyph: 'hollow' } as const);
-  return { value: step.id, label: `${step.name} · ${word}`, ...look };
-};
+type Input = Pick<GroupReportProps, 'entries' | 'openOn' | 'scroll' | 'tz'>;
 
-export function useGroupReport({ entries, openOn, scroll }: Omit<GroupReportProps, 'children'>) {
+export function useGroupReport({ entries, openOn, scroll, tz }: Input) {
+  const cycle = useClockCycle();
   const steps = useStudentSteps({ entries, asked: openOn });
+  const many = entries.length > 1;
   const lines = stepLines(steps, {
     words: t.reports.group,
     separator: t.common.listSeparator,
+    when: (at) => whenIn(at, tz, cycle),
   });
-  useLaterAsk(steps.asks, { body: lines.leaving, onStay: steps.writeMissing });
-  const heading = useOpenedForm(steps.turn, scroll);
-  return { steps, lines, heading, pills: steps.steps.map(pill) };
+  const open = many ? steps.current?.name : undefined;
+  return {
+    steps,
+    lines: many ? lines : null,
+    title: open ? t.reports.entryFor.replace('{name}', open) : t.reports.formTitle,
+    heading: useOpenedForm(steps.turn, scroll),
+    portOf: ({ student }: ReportFormEntry): StudentFormPort => ({
+      name: many ? student.name : null,
+      sent: steps.sent,
+      tell: steps.tell,
+    }),
+  };
 }

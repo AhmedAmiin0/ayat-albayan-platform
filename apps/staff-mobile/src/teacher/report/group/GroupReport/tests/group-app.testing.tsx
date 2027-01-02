@@ -10,7 +10,7 @@ import { ReportFormScreen } from '@/teacher/report/screens/ReportFormScreen';
 
 // Test-only: the form over its list in a real stack, and an api that holds each report apart.
 
-const ME = { id: 't-abrar', display_name_ar: 'Abrar', tz: 'Africa/Cairo', students: [] };
+export const ME = { id: 't-abrar', display_name_ar: 'Abrar', tz: 'Africa/Cairo', students: [] };
 
 /** The api's answers; the form's report ids name whose report is written. */
 export function serveForm(api: ReturnType<typeof mockCall>, form: ReportFormResponse) {
@@ -39,7 +39,10 @@ export async function openForm(student?: string) {
     await Promise.resolve();
   });
   await screen.findByLabelText(t.reports.group.label);
-  return { pathname: () => pending.getPathname() };
+  return {
+    pathname: () => pending.getPathname(),
+    readAgain: () => act(() => client.invalidateQueries()),
+  };
 }
 
 export const student = (name: string) => screen.getByRole('tab', { name: new RegExp(name) });

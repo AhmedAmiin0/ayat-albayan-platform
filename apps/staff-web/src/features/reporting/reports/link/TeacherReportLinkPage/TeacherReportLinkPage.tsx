@@ -6,7 +6,7 @@ import type { TeacherReportLinkPageProps } from './TeacherReportLinkPage.types';
 import { LinkReportEntries } from '@/features/reporting/reports/link/LinkReportEntries';
 
 /** The signed link (no login) uses the same entries and checks as the signed-in page. */
-export function TeacherReportLinkPage({ token, openOn }: TeacherReportLinkPageProps) {
+export function TeacherReportLinkPage({ token, openOn, onOpen }: TeacherReportLinkPageProps) {
   const query = useQuery(linkReportFormQuery(token));
   return (
     <main className="min-h-screen bg-page px-4 py-6 sm:py-10">
@@ -24,7 +24,9 @@ export function TeacherReportLinkPage({ token, openOn }: TeacherReportLinkPagePr
             onRetry={() => void query.refetch()}
           />
         )}
-        {query.data && <LinkReportEntries token={token} form={query.data} openOn={openOn} />}
+        {query.data && (
+          <LinkReportEntries token={token} form={query.data} openOn={openOn} onOpen={onOpen} />
+        )}
       </div>
     </main>
   );

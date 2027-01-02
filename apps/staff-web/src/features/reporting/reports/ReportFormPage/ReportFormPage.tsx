@@ -22,6 +22,8 @@ export interface ReportFormPageProps {
   studentId?: string;
   /** Teacher: the student whose row was pressed; else the first one without a sent report. */
   openOn?: string | undefined;
+  /** Teacher: whose form is open now, in a lesson with several students. */
+  onOpen?: ((studentId: string) => void) | undefined;
 }
 
 function loadError(error: unknown): string {
@@ -31,7 +33,7 @@ function loadError(error: unknown): string {
 }
 
 /** Opened from the lesson (R-REP-01/02/04); form version 2 is editable by the teacher and admin. */
-export function ReportFormPage({ lessonId, role, studentId, openOn }: ReportFormPageProps) {
+export function ReportFormPage({ lessonId, role, studentId, openOn, onOpen }: ReportFormPageProps) {
   const form = useQuery(reportFormQuery(lessonId));
   const viewer = useViewerTz();
   const head = (
@@ -50,7 +52,7 @@ export function ReportFormPage({ lessonId, role, studentId, openOn }: ReportForm
   return (
     <>
       {head}
-      <LessonReports entries={entries} openOn={openOn}>
+      <LessonReports entries={entries} openOn={openOn} onOpen={onOpen} tz={tz}>
         {(entry) => (
           <div key={entry.report.id} className="grid gap-3">
             <ReportEntryForm form={data} entry={entry} role={role} tz={tz} />

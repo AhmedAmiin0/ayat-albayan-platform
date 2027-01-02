@@ -19,5 +19,8 @@ export const Route = createFileRoute('/(public)/teacher-report/$token')({
 function TeacherReportLinkRoute() {
   const { token } = Route.useParams();
   const { student } = Route.useSearch();
-  return <TeacherReportLinkPage token={token} openOn={student} />;
+  const navigate = Route.useNavigate();
+  const follow = (open: string) =>
+    void navigate({ search: { student: open }, replace: true, resetScroll: false });
+  return <TeacherReportLinkPage token={token} openOn={student} onOpen={follow} />;
 }

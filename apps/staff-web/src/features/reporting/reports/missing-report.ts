@@ -6,6 +6,7 @@ import { t, type LessonStatusChip } from '@ab/web-kit';
 export const missingReport = missingReportWords(() => ({
   left: t.reports.group.left,
   write: t.reports.group.write,
+  pair: t.reports.group.pair,
   separator: t.common.listSeparator,
 }));
 
@@ -16,4 +17,5 @@ const chip = (label: string | null): LessonStatusChip | null =>
 export const missingReportChip = (lesson: LessonView) => chip(missingReport.left(lesson));
 
 /** In place of the lesson's status in her schedule, which says «held» with reports missing. */
-export const heldReportChip = (lesson: LessonView) => chip(missingReport.held(lesson));
+export const heldReportChip = (now: Date) => (lesson: LessonView) =>
+  chip(missingReport.held(lesson, now));

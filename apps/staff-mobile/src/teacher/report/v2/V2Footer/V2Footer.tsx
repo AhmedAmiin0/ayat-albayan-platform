@@ -50,6 +50,7 @@ export function V2Footer({
           <ButtonRow testID="report-footer-actions">
             <SendButton
               label={label}
+              again={sent}
               pending={s.submit.isPending}
               disabled={block !== null}
               onPress={s.send}

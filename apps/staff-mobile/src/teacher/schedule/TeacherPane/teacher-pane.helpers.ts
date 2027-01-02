@@ -14,5 +14,5 @@ export const ownCalendar = (s: TeacherPaneProps['s']) =>
     read: s.lessons,
     lessons: s.shown,
     teacher: ownName,
-    word: heldReportChip,
+    word: heldReportChip(s.now),
   });

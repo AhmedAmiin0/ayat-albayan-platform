@@ -1,5 +1,4 @@
-import type { LessonView } from '@ab/schedule';
-import type { ReportFormEntry } from '@ab/shared';
+import type { ReportFormEntry, ReportView } from '@ab/shared';
 
 /** What the row of students reads of the form's answer. */
 export interface StepEntry {
@@ -7,11 +6,38 @@ export interface StepEntry {
   report: Pick<ReportFormEntry['report'], 'status'>;
 }
 
+/**
+ * What a form is busy with. A first send: on its way, or refused. A sent report: its correction
+ * typed and not sent, on its way, or refused.
+ */
+export type FormPhase = 'sending' | 'failed' | 'edited' | 'resending' | 'editFailed';
+
+/** What an entry knows of its own form (formPhase). */
+export interface FormSends {
+  /** The report was sent before: what is typed now corrects it. */
+  sent: boolean;
+  pending: boolean;
+  failed: boolean;
+  /** A correction typed and not sent. */
+  unsaved: boolean;
+}
+
+export type ReportStepState = 'sent' | 'missing' | 'sending' | 'failed' | 'edited';
+
 /** One student of the lesson in the row over the form. */
 export interface ReportStep {
   id: string;
   name: string;
+  /** The server has the report. */
   sent: boolean;
+  state: ReportStepState;
+}
+
+/** What the forms told the row since it was opened. */
+export interface Told {
+  /** Received before the form is read again. */
+  justSent: ReadonlySet<string>;
+  phases: ReadonlyMap<string, FormPhase>;
 }
 
 export interface StudentStepsInput {
@@ -20,68 +46,46 @@ export interface StudentStepsInput {
   asked?: string | undefined;
 }
 
-/** The line after a first send: for whom, and who is still missing (nobody: all are sent). */
+/** A report the server has just received. */
+export type ReceivedReport = Pick<ReportView, 'student_id' | 'edit_until'>;
+
+/** The line after a first send: whose report, and until when it can be corrected. */
 export interface SentNotice {
   name: string;
-  left: string[];
+  editUntil: string | null;
+}
+
+/** Who would be forgotten by leaving now. */
+export interface Leaving {
+  /** Without a sent report while another one is sent, or whose send failed. */
+  missing: ReportStep[];
+  /** With a correction that was not sent. */
+  edited: ReportStep[];
 }
 
 export interface StudentSteps {
   steps: ReportStep[];
   /** The student whose form is shown. */
-  current: string | undefined;
+  current: ReportStep | undefined;
   sentCount: number;
-  /** The students without a sent report. */
+  /** The students without a sent report; one on its way is not missing. */
   missing: ReportStep[];
   notice: SentNotice | null;
   /** Counts the forms that opened by themselves: each one takes the focus and the page's top. */
   turn: number;
-  /** Leaving now would forget somebody: one report is sent and another is missing. */
+  leaving: Leaving;
+  /** Leaving now would forget somebody. */
   asks: boolean;
   pick: (studentId: string) => void;
   /** This student's report was received; a saved correction changes nothing here. */
-  sent: (studentId: string) => void;
-  writeMissing: () => void;
+  sent: (report: ReceivedReport) => void;
+  tell: (studentId: string, phase: FormPhase | null) => void;
+  /** Opens the form the question on leaving was about. */
+  stay: () => void;
 }
 
-/** A student as every lesson list answers them: the report is absent in an old cache. */
-export interface ReportSeat {
-  id: string;
-  report?: { status: 'draft' | 'submitted' } | null | undefined;
-}
-
-export interface SeatedLesson<S extends ReportSeat> extends Pick<LessonView, 'status'> {
-  students: readonly S[];
-}
-
-export interface NamedSeat extends ReportSeat {
-  name: string;
-}
-
-export interface MissingReportText {
-  /** «{names}»: everybody who still waits. */
-  left: string;
-  /** «{name}»: the student whose form the button opens. */
-  write: string;
-  separator: string;
-}
-
-/** `left` and `write` are null unless one student's report is sent and another's is not. */
-export interface MissingReportWords {
-  left: (lesson: SeatedLesson<NamedSeat>) => string | null;
-  write: (lesson: SeatedLesson<NamedSeat>) => string | null;
-  /** In place of a status that says «held»: also while no report at all is sent. */
-  held: (lesson: SeatedLesson<NamedSeat>) => string | null;
-}
-
-/** `t.reports.group` and the list separator. */
-export interface StepText {
-  words: { count: string; sentLeft: string; allSent: string; leave: { body: string } };
-  separator: string;
-}
-
-export interface StepLines {
-  count: string;
-  notice: string;
-  leaving: string;
+/** What one student's form finds around it. */
+export interface StudentFormPort extends Pick<StudentSteps, 'sent' | 'tell'> {
+  /** Named on the send button and in the bar; null in a lesson with one student. */
+  name: string | null;
 }

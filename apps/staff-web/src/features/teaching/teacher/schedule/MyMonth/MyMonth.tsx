@@ -1,6 +1,5 @@
 import { Cartouche, PageHead, t, Toast } from '@ab/web-kit';
 import { LessonMonth, PeriodSteps, ViewState } from '@/features/teaching/schedule';
-import { heldReportChip } from '@/features/reporting/reports';
 import { LoadRetry } from '@/features/teaching/teacher/LoadRetry';
 import { TeacherLessonDrawer } from '@/features/teaching/teacher/lessons/TeacherLessonDrawer';
 import type { MyMonthProps } from './MyMonth.types';
@@ -31,7 +30,7 @@ export function MyMonth(props: MyMonthProps) {
           lessons={m.shown}
           date={m.date}
           today={m.today}
-          word={heldReportChip}
+          word={m.word}
           onOpen={m.open}
           onDay={m.openDay}
         />

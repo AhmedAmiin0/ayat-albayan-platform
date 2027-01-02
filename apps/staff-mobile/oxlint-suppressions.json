@@ -4320,11 +4320,6 @@
       "count": 1
     }
   },
-  "src/teacher/report/screens/ReportFormScreen/ReportFormScreen.tsx": {
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/teacher/report/testing/fixtures.ts": {
     "stylistic/max-len": {
       "count": 1
