@@ -1,4 +1,4 @@
-import { Button } from '@ab/web-kit/components/ui/form/Button';
+import { NoticeButton } from '@ab/web-kit/classroom/flow/NoticeButton';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { InAppNoticeProps } from './InAppNotice.types';
 import { useInAppNotice } from './use-in-app-notice';
@@ -21,28 +21,14 @@ export function InAppNotice(props: InAppNoticeProps) {
       </p>
       <div className="flex flex-wrap gap-2">
         {notice.openChrome && (
-          <Button type="button" size="sm" className="sm:min-h-11" onClick={notice.openChrome}>
-            {t.classroom.inApp.openChrome}
-          </Button>
+          <NoticeButton onClick={notice.openChrome}>{t.classroom.inApp.openChrome}</NoticeButton>
         )}
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          className="sm:min-h-11"
-          onClick={notice.copyLink}
-        >
+        <NoticeButton variant="secondary" onClick={notice.copyLink}>
           {t.classroom.inApp.copyLink}
-        </Button>
-        <Button
-          type="button"
-          size="sm"
-          variant="ghost"
-          className="sm:min-h-11"
-          onClick={notice.close}
-        >
+        </NoticeButton>
+        <NoticeButton variant="ghost" onClick={notice.close}>
           {t.common.close}
-        </Button>
+        </NoticeButton>
       </div>
       <p role="status" className="text-sm text-ink-2 empty:sr-only">
         {notice.note}

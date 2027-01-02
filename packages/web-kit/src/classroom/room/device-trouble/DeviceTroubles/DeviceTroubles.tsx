@@ -1,5 +1,5 @@
 import { handToChrome } from '@ab/web-kit/classroom/flow/InAppNotice';
-import { Button } from '@ab/web-kit/components/ui/form/Button';
+import { NoticeButton } from '@ab/web-kit/classroom/flow/NoticeButton';
 import { FormAlert } from '@ab/web-kit/components/ui/form/FormAlert';
 import { t } from '@ab/web-kit/lib/i18n/i18n';
 import type { DeviceTroublesProps } from './DeviceTroubles.types';
@@ -17,28 +17,17 @@ export function DeviceTroubles({ troubles, onRetry, onLeave, onClose }: DeviceTr
       {steps && <p className="text-sm text-ink-2">{steps}</p>}
       <div className="flex flex-wrap gap-2">
         {chrome && (
-          <Button
-            type="button"
-            size="sm"
-            className="sm:min-h-11"
-            onClick={() => handToChrome(chrome, onLeave)}
-          >
+          <NoticeButton onClick={() => handToChrome(chrome, onLeave)}>
             {t.classroom.inApp.openChrome}
-          </Button>
+          </NoticeButton>
         )}
-        <Button
-          type="button"
-          size="sm"
-          variant="secondary"
-          className="sm:min-h-11"
-          onClick={onRetry}
-        >
+        <NoticeButton variant="secondary" onClick={onRetry}>
           {t.classroom.retry}
-        </Button>
+        </NoticeButton>
         {onClose && (
-          <Button type="button" size="sm" variant="ghost" className="sm:min-h-11" onClick={onClose}>
+          <NoticeButton variant="ghost" onClick={onClose}>
             {t.common.close}
-          </Button>
+          </NoticeButton>
         )}
       </div>
     </section>

@@ -15,7 +15,7 @@ const overlap = (a: Box, b: Box): number =>
   Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
 
 /** What a viewer sees of an upright picture: fractions of its height, and of the face. */
-export interface Seen {
+interface Seen {
   /** Cut off above and below the tile. */
   above: number;
   below: number;

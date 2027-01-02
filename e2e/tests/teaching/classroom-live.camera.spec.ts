@@ -11,6 +11,7 @@ import {
 } from '../../support/teaching/classroom-live';
 import {
   askedSides,
+  cutCamera,
   fillsCentred,
   goAway,
   holdCamera,
@@ -128,6 +129,21 @@ test('phone: back from another app that keeps the camera, the page says so and a
   await pictureOf(ownTile(phone));
   await pictureOf(otherTile(admin));
   expect(uncaught).toEqual([]);
+  await admin.context().close();
+  await phone.context().close();
+});
+
+test('a camera the system takes away stopped on this device, no teacher closed it', async ({
+  browser,
+}) => {
+  test.setTimeout(90_000);
+  const { admin, phone } = await twoUpright(browser);
+  await pictureOf(ownTile(phone));
+  await holdCamera(phone, 'NotReadableError');
+  await cutCamera(phone);
+  await expect(phone.getByText(C.error.cam_lost)).toBeVisible({ timeout: 15_000 });
+  await expect(phone.getByText(C.mute.camByStaff)).toHaveCount(0);
+  await expect(button(phone, C.camOn)).toBeVisible();
   await admin.context().close();
   await phone.context().close();
 });
