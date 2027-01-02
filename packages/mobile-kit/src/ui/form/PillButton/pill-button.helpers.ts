@@ -14,9 +14,11 @@ export const a11yState = (role: PillRole, selected: boolean, disabled = false) =
   ...(disabled ? { disabled } : {}),
 });
 
-/** The glyph's ink: the selected green, else its status tone. */
+/** The glyph's ink: the selected green, unless it keeps its status tone. */
 export const glyphInk = (color: Colors, item: FilterPill<string>, selected: boolean) =>
-  selected ? pillLook(color, selected).fg : toneColors(color, item.tone ?? 'neutral').fg;
+  selected && !item.keepTone
+    ? pillLook(color, selected).fg
+    : toneColors(color, item.tone ?? 'neutral').fg;
 
 /** « 12» after the word when the API gave a count. */
 export const countText = (count: number | undefined) => (count === undefined ? '' : ` ${count}`);

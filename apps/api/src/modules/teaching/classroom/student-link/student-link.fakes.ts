@@ -26,13 +26,16 @@ export const LATER_LESSON: StudentLesson = {
 
 /** Mocked StudentLinkQueries with the happy-path defaults. */
 export function studentLinkQueries() {
+  const lessonsAhead = vi.fn().mockResolvedValue([STUDENT_LESSON, LATER_LESSON]);
   return {
     student: vi.fn().mockResolvedValue({ id: STUDENT_ID, name: 'سهيلة محمد', is_test: false }),
     saveLink: vi.fn().mockResolvedValue(undefined),
     linkByHash: vi.fn(async (hash: string) =>
       hash === hashLinkToken(STUDENT_TOKEN) ? ({ id: 'sl1', student_id: STUDENT_ID, revoked_at: null as string | null }) : null,
     ),
-    lessonsAhead: vi.fn().mockResolvedValue([STUDENT_LESSON, LATER_LESSON]),
+    lessonsAhead,
+    /** The open lessons are all a student has to enter, unless a test says otherwise. */
+    lessonsToEnter: vi.fn(async (id: string, now: Date) => lessonsAhead(id, now)),
     joinWindow: vi.fn().mockResolvedValue(DEFAULT_JOIN_WINDOW),
     lessonLinkId: vi.fn().mockResolvedValue(LESSON_LINK_ID),
   };

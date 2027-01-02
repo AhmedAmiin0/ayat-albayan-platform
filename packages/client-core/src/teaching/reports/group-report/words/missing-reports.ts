@@ -1,12 +1,14 @@
 import { isClosedLesson, isOpenLesson } from '@ab/schedule';
-import { fillSlots } from '../v2-text';
+import { fillSlots } from '../../v2-text';
+import { namesLine } from './name-list';
 import type {
+  DatedLesson,
   MissingReportText,
   MissingReportWords,
   NamedSeat,
   ReportSeat,
   SeatedLesson,
-} from './group-report.types';
+} from './missing-reports.types';
 
 const isSent = (s: ReportSeat): boolean => s.report?.status === 'submitted';
 
@@ -23,12 +25,16 @@ const isGroup = (lesson: SeatedLesson<ReportSeat>): boolean => lesson.students.l
 const isHeld = ({ status }: SeatedLesson<ReportSeat>): boolean =>
   !isOpenLesson(status) && !isClosedLesson(status);
 
+const hasStarted = (lesson: DatedLesson, now: Date): boolean =>
+  Date.parse(lesson.starts_at) <= now.getTime();
+
 /**
  * Everybody missing in a lesson with several students whose status already says it was held: a
- * lesson is settled by the clock too, before any report is sent.
+ * lesson is settled by the clock too, before any report is sent. One called off before its start
+ * keeps its status.
  */
-function missingOnceHeld<S extends ReportSeat>(lesson: SeatedLesson<S>): S[] {
-  const settled = isGroup(lesson) && isHeld(lesson);
+function missingOnceHeld(lesson: DatedLesson, now: Date): NamedSeat[] {
+  const settled = isGroup(lesson) && isHeld(lesson) && hasStarted(lesson, now);
   return settled ? lesson.students.filter((s) => !isSent(s)) : missingReports(lesson);
 }
 
@@ -38,17 +44,18 @@ export const reportStudentId = (lesson: SeatedLesson<ReportSeat>): string | unde
 
 /** `text` is read on every call: the bundle may be switched. */
 export function missingReportWords(text: () => MissingReportText): MissingReportWords {
-  const names = (lesson: SeatedLesson<NamedSeat>) => missingReports(lesson).map((s) => s.name);
-  const line = (seats: readonly NamedSeat[]) => {
-    const waiting = seats.map((s) => s.name).join(text().separator);
-    return waiting ? fillSlots(text().left, { names: waiting }) : null;
-  };
+  const line = (seats: readonly NamedSeat[]) =>
+    namesLine(
+      text().left,
+      seats.map((s) => s.name),
+      text(),
+    ) || null;
   return {
     left: (lesson) => line(missingReports(lesson)),
-    held: (lesson) => line(missingOnceHeld(lesson)),
+    held: (lesson, now) => line(missingOnceHeld(lesson, now)),
     write: (lesson) => {
-      const [name] = names(lesson);
-      return name ? fillSlots(text().write, { name }) : null;
+      const [first] = missingReports(lesson);
+      return first ? fillSlots(text().write, { name: first.name }) : null;
     },
   };
 }

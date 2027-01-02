@@ -6,6 +6,7 @@ import { pgError } from '@/common/db/errors';
 import { readAll } from '@/common/db/read-all';
 import { generatedKey } from '@/modules/teaching/scheduling/rules/rule-projection';
 import { toBookOf } from '@/modules/teaching/booking/core/course-count';
+import { TOLD_MARK, wholeOpen } from '@/modules/teaching/lessons';
 import type { OpenCourseLesson } from './course-change.repo';
 
 export type MovedLesson = OpenCourseLesson & { rule_id: string | null; starts_at: string };
@@ -69,13 +70,14 @@ export class CourseLessonRepo {
 
   /**
    * The open lessons of these rules from `cutoff` on, earliest first: they move (rescheduled,
-   * chargeable false); their starts tell who hears it (CourseChangeNotices).
+   * chargeable false); their starts tell who hears it (CourseChangeNotices). One that holds a sent
+   * report stays, like a lesson that report closed.
    */
   async openFrom(ruleIds: readonly string[], cutoff: Date): Promise<MovedLesson[]> {
-    return readAll((from, to) =>
+    const open = await readAll((from, to) =>
       this.db
         .from('lessons')
-        .select('id, status, rule_id, starts_at')
+        .select(`id, status, rule_id, starts_at, ${TOLD_MARK}`)
         .in('rule_id', [...ruleIds])
         .in('status', [...OPEN_LESSON_STATUSES])
         .gte('starts_at', cutoff.toISOString())
@@ -83,6 +85,7 @@ export class CourseLessonRepo {
         .order('id')
         .range(from, to),
     );
+    return wholeOpen(open);
   }
 
   /**

@@ -75,5 +75,5 @@ test('an open edit of a sent report stays open with what was typed', async () =>
   await go('آية');
   await go('يوسف أحمد');
   expect(homework().props.value).toBe('تصحيح');
-  expect(screen.getByText(t.reports.resubmit)).toBeTruthy();
+  expect(screen.getByText(t.reports.group.resend.replace('{name}', 'يوسف أحمد'))).toBeTruthy();
 });

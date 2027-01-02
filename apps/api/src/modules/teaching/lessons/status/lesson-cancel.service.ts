@@ -1,5 +1,4 @@
 import {
-  isOpenLesson,
   type CancelRequest,
   type RuleCancelRequest,
   localDateOf,
@@ -14,10 +13,10 @@ import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import { AutoHeldCorrection, isAutoHeldCorrection } from '@/modules/teaching/lessons/auto-held/auto-held-correction';
 import {
+  assertWholeOpen,
   CANCEL_EVENT,
   cancelChange,
   cancelCommit,
-  invalidTransition,
   type CancelContext,
 } from './transition';
 
@@ -60,7 +59,7 @@ export class LessonCancelService {
     const event = CANCEL_EVENT[body.by];
     const correcting = isAutoHeldCorrection(lesson, body);
     if (correcting) return [await this.correction.correct({ lesson, body, actor })];
-    if (!isOpenLesson(lesson.status)) throw invalidTransition(lesson.status, event);
+    assertWholeOpen(lesson, event);
     if (body.scope === 'rule') {
       const rule = lesson.rule_id ? await this.rules.rule(lesson.rule_id) : null;
       if (!rule) throw badRequest('no_rule');
