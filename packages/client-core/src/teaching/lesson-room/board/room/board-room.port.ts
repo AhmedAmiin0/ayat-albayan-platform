@@ -26,10 +26,12 @@ export interface BoardTransport {
 /** `said` each message this viewer sends, `stop` on disconnect. */
 interface BoardSpeaker {
   said: (msg: BoardMessage, to?: string[]) => void;
+  /** What this viewer said that `msg`, a copy of another's board, would undo: it goes on top. */
+  undoneBy: (msg: BoardMessage) => BoardMessage[];
   stop: () => void;
 }
 
-/** Who gets the board again after an early change: those `here` first who have not `left`. */
+/** Who is told an early change again: those `here` first who have not `left`. */
 export interface EarlyBoard extends BoardSpeaker {
   here: (identity: string) => void;
   left: (identity: string) => void;

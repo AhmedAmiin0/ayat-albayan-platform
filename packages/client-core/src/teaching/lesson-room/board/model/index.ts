@@ -1,6 +1,6 @@
 export { boardReducer, shouldAnswerSync } from './board-reducer';
 export { canAllowStudents, canDraw, canManageBoard } from './board-permissions';
-export { syncMessages } from './board-sync';
+export { strokeMessages, syncMessages } from './board-sync';
 export {
   BOARD_SIZE,
   EMPTY_BOARD,
@@ -11,4 +11,11 @@ export {
   round4,
   strokeId,
 } from './board-state';
-export type { BoardInput, BoardPerms, BoardState, Drawer, RectLike } from './board.types';
+export type {
+  BoardInput,
+  BoardPerms,
+  BoardState,
+  Drawer,
+  MessageOf,
+  RectLike,
+} from './board.types';

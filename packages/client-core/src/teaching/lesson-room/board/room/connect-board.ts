@@ -1,32 +1,46 @@
 import { BOARD_TOPIC, type BoardMessage } from '@ab/shared/board';
-import { shouldAnswerSync, syncMessages, type Drawer } from '../model';
+import { shouldAnswerSync, syncMessages, type BoardState, type Drawer } from '../model';
 import type { BoardStore } from '../store';
 import { decodeBoard, encodeBoard } from './board-codec';
 import { boardGreeter } from './board-greeter';
-import type { BoardPacket, BoardTransport } from './board-room.port';
+import type { BoardGreeter, BoardPacket, BoardTransport } from './board-room.port';
 
 const messageOf = (packet: BoardPacket): BoardMessage | null =>
   packet.topic === BOARD_TOPIC ? decodeBoard(packet.bytes) : null;
 
+/** The board to send as a copy: points of a line still waiting to go out would arrive twice. */
+function sentBoard(board: BoardStore): BoardState {
+  board.pen.flush();
+  return board.view.getState().board;
+}
+
 /** A late joiner asked: whoever holds the board answers, to the asker only. */
 function answer(board: BoardStore, asker: Drawer): void {
-  const state = board.view.getState().board;
+  const state = sentBoard(board);
   if (shouldAnswerSync(state, board.me.role)) {
     syncMessages(state).forEach((msg) => board.send(msg, [asker.identity]));
   }
 }
 
+interface Seat {
+  board: BoardStore;
+  greet: BoardGreeter;
+}
+
 const HEARD = {
-  ask: (board: BoardStore, packet: BoardPacket) => answer(board, packet.from),
-  apply: (board: BoardStore, packet: BoardPacket, msg: BoardMessage) =>
-    board.receive({ msg, from: packet.from }),
+  ask: ({ board }: Seat, packet: BoardPacket) => answer(board, packet.from),
+  apply: ({ board, greet }: Seat, packet: BoardPacket, msg: BoardMessage) => {
+    const mine = greet.undoneBy(msg);
+    board.receive({ msg, from: packet.from });
+    mine.forEach((own) => board.receive({ msg: own, from: board.me }));
+  },
 };
 
-function hear(board: BoardStore, packet: BoardPacket): void {
+function hear(seat: Seat, packet: BoardPacket): void {
   const msg = messageOf(packet);
   if (!msg) return;
-  if (msg.t === 'sync-request') HEARD.ask(board, packet);
-  else HEARD.apply(board, packet, msg);
+  if (msg.t === 'sync-request') HEARD.ask(seat, packet);
+  else HEARD.apply(seat, packet, msg);
 }
 
 /**
@@ -37,7 +51,7 @@ function hear(board: BoardStore, packet: BoardPacket): void {
 export function connectBoard(board: BoardStore, transport: BoardTransport): () => void {
   const greet = boardGreeter({
     me: board.me,
-    board: () => board.view.getState().board,
+    board: () => sentBoard(board),
     send: (msg, to) => board.send(msg, to),
   });
   const offs = [
@@ -45,7 +59,7 @@ export function connectBoard(board: BoardStore, transport: BoardTransport): () =
       transport.send(encodeBoard(msg), to);
       greet.said(msg, to);
     }),
-    transport.listen((packet) => hear(board, packet)),
+    transport.listen((packet) => hear({ board, greet }, packet)),
     transport.presence(greet.hear),
     greet.stop,
   ];

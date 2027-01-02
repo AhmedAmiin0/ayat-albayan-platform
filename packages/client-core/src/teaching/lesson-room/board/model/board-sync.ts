@@ -19,6 +19,9 @@ const adder =
       : [...out, { strokes: [stroke], size }];
   };
 
+const batchesOf = (strokes: readonly Stroke[], max: number): Stroke[][] =>
+  strokes.reduce<Batch[]>(adder(max), []).map((batch) => batch.strokes);
+
 /** The whole board as `sync` messages of about `max` bytes each; an empty board still sends one. */
 export function syncMessages(state: BoardState, max = BOARD_SYNC_MAX_BYTES): BoardMessage[] {
   const flags = {
@@ -26,7 +29,13 @@ export function syncMessages(state: BoardState, max = BOARD_SYNC_MAX_BYTES): Boa
     open: state.open,
     allowed: state.allowed,
   };
-  const batches = state.strokes.reduce<Batch[]>(adder(max), []);
-  const chunks = batches.length > 0 ? batches.map((b) => b.strokes) : [[]];
+  const batches = batchesOf(state.strokes, max);
+  const chunks = batches.length > 0 ? batches : [[]];
   return chunks.map((strokes) => ({ t: 'sync', strokes, ...flags }));
 }
+
+/** One's own strokes as `strokes` messages of about `max` bytes each; none for no strokes. */
+export const strokeMessages = (
+  own: readonly Stroke[],
+  max = BOARD_SYNC_MAX_BYTES,
+): BoardMessage[] => batchesOf(own, max).map((strokes) => ({ t: 'strokes', strokes }));

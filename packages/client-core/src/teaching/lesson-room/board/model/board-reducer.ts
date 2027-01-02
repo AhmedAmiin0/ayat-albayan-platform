@@ -1,8 +1,7 @@
-import type { BoardMessage, BoardMessageType, Stroke } from '@ab/shared/board';
+import type { BoardMessageType, Stroke } from '@ab/shared/board';
 import { canAllowStudents, canDraw, canManageBoard } from './board-permissions';
-import type { BoardInput, BoardState, Drawer } from './board.types';
+import type { BoardInput, BoardState, Drawer, MessageOf } from './board.types';
 
-type MessageOf<T extends BoardMessageType> = Extract<BoardMessage, { t: T }>;
 type Handler<T extends BoardMessageType> = (
   state: BoardState,
   input: { msg: MessageOf<T>; from: Drawer },
@@ -41,6 +40,23 @@ const sync: Handler<'sync'> = (state, { msg, from }) => {
   return { ...merged, studentsCanDraw: msg.studentsCanDraw, open: msg.open, allowed: msg.allowed };
 };
 
+/** `own` in its author's order: a stroke lost here goes before the next of them that is here. */
+const inOrder = (here: Stroke[], own: readonly Stroke[]): Stroke[] =>
+  own.reduceRight<Stroke[]>((all, stroke, i) => {
+    const at = (id?: string): number => all.findIndex((s) => s.id === id);
+    if (at(stroke.id) >= 0) return all;
+    const next = at(own[i + 1]?.id);
+    const place = next < 0 ? all.length : next;
+    return [...all.slice(0, place), stroke, ...all.slice(place)];
+  }, here);
+
+/** The sender's own strokes whole, for one who lost them or their first points; no flags. */
+const strokes: Handler<'strokes'> = (state, { msg, from }) => {
+  if (!canDraw(from, state)) return state;
+  const own = msg.strokes.filter((s) => ownSigned(s, from));
+  return merge({ ...state, strokes: inOrder(state.strokes, own) }, own);
+};
+
 const allowOne: Handler<'allow'> = (state, { msg }) => {
   const others = state.allowed.filter((x) => x !== msg.who);
   return { ...state, allowed: msg.allow ? [...others, msg.who] : others };
@@ -66,6 +82,7 @@ const HANDLERS: Handlers = {
   open: staffOnly((state, { msg }) => ({ ...state, open: msg.open })),
   allow: staffOnly(allowOne),
   sync,
+  strokes,
   'sync-request': (state) => state,
 };
 

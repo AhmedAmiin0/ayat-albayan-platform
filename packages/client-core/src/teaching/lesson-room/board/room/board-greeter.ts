@@ -13,7 +13,7 @@ import { earlyBoard } from './early-board';
 
 interface GreeterPorts {
   me: Drawer;
-  /** The board as this seat holds it now. */
+  /** The board as this seat holds it now, all it drew sent: a copy must hold no point to come. */
   board: () => BoardState;
   send: (msg: BoardMessage, to: string[]) => void;
 }
@@ -23,17 +23,19 @@ const firstOf = (ids: Iterable<string>): string => [...ids].sort()[0] ?? '';
 /**
  * A guardian's token cannot send a sync-request, so the holder sends a newcomer the board unasked,
  * now and in the repeats (what is sent before the newcomer listens is lost). The holder is one
- * staff seat: the first staff identity in the room, so a teacher and an admin never both send.
+ * staff seat: the first staff identity there before the newcomer, so a teacher and an admin never
+ * both send, and a newcomer of the staff is greeted too (its own ask is dropped if it comes early).
  */
 export function boardGreeter({ me, board, send }: GreeterPorts): BoardGreeter {
   const staff = new Set<string>([me.identity]);
   const due = new Map<string, Repeats>();
-  const holds = (): boolean =>
-    canManageBoard(me.role) && shouldAnswerSync(board(), me.role) && firstOf(staff) === me.identity;
-  const show = (identity: string) => syncMessages(board()).forEach((msg) => send(msg, [identity]));
-  const early = earlyBoard({ me, show });
+  const isFirst = (newcomer: string): boolean =>
+    firstOf([...staff].filter((id) => id !== newcomer)) === me.identity;
+  const holds = (newcomer: string): boolean =>
+    canManageBoard(me.role) && isFirst(newcomer) && shouldAnswerSync(board(), me.role);
+  const early = earlyBoard({ me, board, send });
   const welcome = (identity: string) => {
-    if (holds()) show(identity);
+    if (holds(identity)) syncMessages(board()).forEach((msg) => send(msg, [identity]));
   };
   const forget = (identity: string) => {
     due.get(identity)?.stop();
@@ -64,6 +66,7 @@ export function boardGreeter({ me, board, send }: GreeterPorts): BoardGreeter {
   return {
     hear: (event) => PRESENCE[event.t](event.who),
     said: early.said,
+    undoneBy: early.undoneBy,
     stop: () => {
       early.stop();
       [...due.keys()].forEach(forget);

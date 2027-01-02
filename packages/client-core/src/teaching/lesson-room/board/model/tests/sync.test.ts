@@ -1,7 +1,14 @@
-import { BOARD_SYNC_MAX_BYTES, type BoardMessage } from '@ab/shared/board';
+import { BOARD_SYNC_MAX_BYTES, type BoardMessage, type Stroke } from '@ab/shared/board';
 import { aStroke } from '@ab/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { boardReducer, EMPTY_BOARD, shouldAnswerSync, syncMessages, type BoardInput } from '..';
+import {
+  boardReducer,
+  EMPTY_BOARD,
+  shouldAnswerSync,
+  strokeMessages,
+  syncMessages,
+  type BoardInput,
+} from '..';
 
 const stroke = (id: string, by: string, pts = [0.1, 0.1]) =>
   aStroke().id(id).by(by).pts(pts).build();
@@ -45,6 +52,49 @@ describe('sync answers', () => {
   it('another family seat that is not the allowed one: dropped', () => {
     const state = { ...EMPTY_BOARD, allowed: ['g'] };
     expect(boardReducer(state, { msg, from: { identity: 'g2', role: 'guardian' } })).toBe(state);
+  });
+});
+
+describe('the sender’s own strokes again', () => {
+  const again = (...own: Stroke[]): BoardMessage => ({ t: 'strokes', strokes: own });
+  const line = stroke('t1', 't', [0.1, 0.1, 0.2, 0.2]);
+  const held = { ...EMPTY_BOARD, open: true, studentsCanDraw: true, allowed: ['g'] };
+
+  it('a whole stroke replaces the part that arrived; the flags stay as they are', () => {
+    const part = { ...held, strokes: [stroke('t1', 't', [0.2, 0.2]), stroke('g1', 'g')] };
+    expect(boardReducer(part, { msg: again(line), from: teacher })).toEqual({
+      ...held,
+      strokes: [line, stroke('g1', 'g')],
+    });
+  });
+
+  it('one that is here as long, or longer, stays as it is', () => {
+    const whole = { ...held, strokes: [line] };
+    expect(boardReducer(whole, { msg: again(line), from: teacher })).toEqual(whole);
+    const shorter = again(stroke('t1', 't', [0.1, 0.1]));
+    expect(boardReducer(whole, { msg: shorter, from: teacher })).toEqual(whole);
+  });
+
+  it('one that was lost goes before the next of the sender’s that arrived, or last', () => {
+    const [t2, t3, t4] = [stroke('t2', 't'), stroke('t3', 't'), stroke('t4', 't')];
+    const arrived = { ...held, strokes: [stroke('g1', 'g'), line, t3] };
+    const now = boardReducer(arrived, { msg: again(line, t2, t3, t4), from: teacher });
+    expect(now.strokes.map((s) => s.id)).toEqual(['g1', 't1', 't2', 't3', 't4']);
+  });
+
+  it('only from one who may draw, and only what that one signed', () => {
+    const own = again(stroke('g1', 'g'), line);
+    expect(boardReducer(EMPTY_BOARD, { msg: own, from: guest })).toBe(EMPTY_BOARD);
+    expect(boardReducer(held, { msg: own, from: guest }).strokes).toEqual([stroke('g1', 'g')]);
+    expect(boardReducer(held, { msg: own, from: teacher }).strokes).toEqual([line]);
+  });
+
+  it('split like a sync; no strokes, no message', () => {
+    expect(strokeMessages([])).toEqual([]);
+    expect(strokeMessages([line, stroke('t2', 't')], 100)).toEqual([
+      again(line),
+      again(stroke('t2', 't')),
+    ]);
   });
 });
 

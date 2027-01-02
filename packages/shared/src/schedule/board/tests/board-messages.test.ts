@@ -21,6 +21,7 @@ const WEB_TODAY: BoardMessage[] = [
     open: true,
     allowed: ['guest-1'],
   },
+  { t: 'strokes', strokes: [stroke] },
 ];
 
 describe('board messages', () => {
@@ -57,6 +58,8 @@ describe('board messages', () => {
       { t: 'sync', strokes: 'x', studentsCanDraw: false, open: false },
       { t: 'sync', strokes: [], studentsCanDraw: false, open: false, allowed: [1] },
       { t: 'sync', strokes: [], studentsCanDraw: false, open: false, allowed: null },
+      { t: 'strokes' },
+      { t: 'strokes', strokes: [{}] },
       { t: 'allow', who: 'g' },
       { t: 'allow', allow: true },
     ];

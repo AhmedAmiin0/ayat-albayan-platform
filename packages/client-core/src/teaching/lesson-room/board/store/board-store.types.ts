@@ -18,11 +18,13 @@ export interface BoardPen {
   begin(x: number, y: number): void;
   extend(x: number, y: number): void;
   end(): void;
+  /** Sends the points that still wait for their batch. */
+  flush(): void;
 }
 
 /**
  * One room's board for one viewer. Own actions pass the receivers' permission check before they
- * apply and go out through `onSend`.
+ * apply and go out through `onSend`; those made while nobody listens there wait for the next one.
  */
 export interface BoardStore {
   readonly me: Drawer;

@@ -28,7 +28,8 @@ export type Stroke = z.infer<typeof boardStroke>;
 /**
  * The wire format the web room has sent since the board shipped: open rooms keep working, so
  * unknown keys are dropped rather than refused, and a sync from an older client without
- * `allowed` reads as nobody allowed by name. A `draw` with a known id appends its points.
+ * `allowed` reads as nobody allowed by name. A `draw` with a known id appends its points, while
+ * `strokes` carries the sender's own strokes whole, to one who may have lost them, and no flags.
  */
 export const boardMessage = z.discriminatedUnion('t', [
   z.object({ t: z.literal('draw'), stroke: boardStroke }),
@@ -45,6 +46,7 @@ export const boardMessage = z.discriminatedUnion('t', [
     open: z.boolean(),
     allowed: z.array(z.string()).optional().default([]),
   }),
+  z.object({ t: z.literal('strokes'), strokes: z.array(boardStroke) }),
 ]);
 export type BoardMessage = z.output<typeof boardMessage>;
 export type BoardMessageType = BoardMessage['t'];

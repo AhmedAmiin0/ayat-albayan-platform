@@ -1,5 +1,5 @@
 import type { JoinRole } from '@ab/schedule';
-import type { BoardMessage, Stroke } from '@ab/shared/board';
+import type { BoardMessage, BoardMessageType, Stroke } from '@ab/shared/board';
 
 export interface BoardState {
   strokes: Stroke[];
@@ -22,6 +22,8 @@ export interface BoardInput {
   msg: BoardMessage;
   from: Drawer;
 }
+
+export type MessageOf<T extends BoardMessageType> = Extract<BoardMessage, { t: T }>;
 
 export type BoardPerms = Pick<BoardState, 'studentsCanDraw' | 'allowed'>;
 

@@ -112,9 +112,7 @@ describe('useBoardSync: a board changed before the others know of this newcomer'
       const { toFamily } = inRoom(status);
       expect(toFamily()).toEqual([]);
       vi.advanceTimersByTime(1000);
-      expect(toFamily().map(([bytes]) => decodeBoard(bytes))).toEqual([
-        expect.objectContaining({ t: 'sync', open: true }),
-      ]);
+      expect(toFamily().map(([bytes]) => decodeBoard(bytes))).toEqual([{ t: 'open', open: true }]);
     },
   );
 

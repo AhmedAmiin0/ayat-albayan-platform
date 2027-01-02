@@ -54,5 +54,6 @@ export function createBoardPen(wiring: PenWiring): BoardPen {
       flush();
       current = null;
     },
+    flush,
   };
 }

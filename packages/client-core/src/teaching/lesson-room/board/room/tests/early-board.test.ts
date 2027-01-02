@@ -1,34 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { boardGreeter, connectBoard } from '..';
-import { EMPTY_BOARD, type Drawer } from '../../model';
-import { createBoardStore, type BoardStore } from '../../store';
-import { memoryRoom } from './board-memory-room';
+import type { Drawer } from '../../model';
+import { ADMIN, boardOf, drawLine, GUARDIAN, lesson, STUDENT, TEACHER } from './board-lesson';
 
 const KNOWN_AFTER = 200;
-const TEACHER: Drawer = { identity: 't', role: 'teacher' };
-const GUARDIAN: Drawer = { identity: 'g', role: 'guardian' };
-const ADMIN: Drawer = { identity: 'a', role: 'admin' };
+const ASSISTANT: Drawer = { identity: 'assistant-1', role: 'assistant' };
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
-
-const boardOf = (store: BoardStore) => store.view.getState().board;
-
-function lesson() {
-  const room = memoryRoom();
-  const enter = (who: Drawer, knownAfter?: number) => {
-    const store = createBoardStore(who);
-    connectBoard(store, room.join(who, knownAfter));
-    return store;
-  };
-  const toldBy = (identity: string) => room.sent.filter((s) => s.from === identity && s.to);
-  return { enter, toldBy };
-}
-
-const drawLine = (store: BoardStore) => {
-  store.pen.begin(0.1, 0.1);
-  store.pen.end();
-};
 
 describe('a board changed before the others know of the newcomer who changed it', () => {
   it('opened at once by a teacher who joins: the family waiting there sees it in a second', () => {
@@ -44,85 +22,93 @@ describe('a board changed before the others know of the newcomer who changed it'
     expect(boardOf(family).strokes).toEqual(boardOf(teacher).strokes);
   });
 
-  it('another staff seat, which greets the newcomer, never closes the board on them', () => {
-    const { enter } = lesson();
-    const admin = enter(ADMIN);
-    const teacher = enter(TEACHER, KNOWN_AFTER);
-    teacher.setOpen(true);
-    vi.advanceTimersByTime(KNOWN_AFTER);
-    drawLine(teacher);
-    vi.advanceTimersByTime(20_000);
-    expect(boardOf(teacher).open).toBe(true);
-    expect(boardOf(admin).open).toBe(true);
-  });
+  it.each([1000, 2000, 2900, 3100, 4000, 6900, 8000])(
+    'known after %i ms: the family gets it, and an admin there never closes it on them',
+    (knownAfter) => {
+      const { enter } = lesson();
+      const [admin, family] = [enter(ADMIN), enter(GUARDIAN)];
+      const teacher = enter(TEACHER, knownAfter);
+      teacher.setOpen(true);
+      vi.advanceTimersByTime(knownAfter);
+      drawLine(teacher);
+      vi.advanceTimersByTime(20_000);
+      expect([teacher, admin, family].map((seat) => boardOf(seat).open)).toEqual([
+        true,
+        true,
+        true,
+      ]);
+    },
+  );
 
-  it('a family that only learns of the teacher seconds later still gets it', () => {
+  it('the pen given to all, or to one: the student gets it too', () => {
     const { enter } = lesson();
-    const family = enter(GUARDIAN);
-    enter(TEACHER, 4000).setOpen(true);
-    vi.advanceTimersByTime(10_000);
-    expect(boardOf(family).open).toBe(true);
+    const student = enter(STUDENT);
+    const teacher = enter(TEACHER, KNOWN_AFTER);
+    teacher.setStudentsCanDraw(true);
+    teacher.allow(STUDENT.identity, true);
+    vi.advanceTimersByTime(1000);
+    expect(boardOf(student)).toMatchObject({ studentsCanDraw: true, allowed: [STUDENT.identity] });
   });
 });
 
-describe('a newcomer repeats the board only when it must', () => {
+describe('a newcomer says again only what it must', () => {
   it('one who changed nothing tells those who were here nothing', () => {
     const { enter, toldBy } = lesson();
     enter(TEACHER).setOpen(true);
     enter(ADMIN);
     vi.advanceTimersByTime(20_000);
-    expect(toldBy('a')).toEqual([]);
+    expect(toldBy(ADMIN)).toEqual([]);
   });
 
-  it('a change made long after joining is not repeated', () => {
+  it('answering one who asks for the board is no change: nothing is said again', () => {
+    const { enter, toldBy } = lesson();
+    enter(TEACHER).setOpen(true);
+    enter(ASSISTANT);
+    enter(STUDENT);
+    vi.advanceTimersByTime(20_000);
+    expect(toldBy(ASSISTANT).length).toBeGreaterThan(0);
+    expect(toldBy(ASSISTANT).filter((s) => !s.to?.includes(STUDENT.identity))).toEqual([]);
+  });
+
+  it('a change is said again five times in all, not more each time', () => {
+    const { enter, toldBy } = lesson();
+    enter(GUARDIAN);
+    enter(TEACHER).setOpen(true);
+    vi.advanceTimersByTime(20_000);
+    expect(toldBy(TEACHER).map((s) => s.msg)).toEqual(
+      Array.from({ length: 5 }, () => ({ t: 'open', open: true })),
+    );
+  });
+
+  it('a change made long after joining is not said again', () => {
     const { enter, toldBy } = lesson();
     enter(GUARDIAN);
     const teacher = enter(TEACHER);
     vi.advanceTimersByTime(10_000);
     teacher.setOpen(true);
     vi.advanceTimersByTime(20_000);
-    expect(toldBy('t')).toEqual([]);
+    expect(toldBy(TEACHER)).toEqual([]);
   });
 
-  it('a student allowed to draw repeats nothing: the staff hold the board', () => {
+  it('a student allowed to draw says nothing again: the staff hold the board', () => {
     const { enter, toldBy } = lesson();
     const teacher = enter(TEACHER);
     teacher.setOpen(true);
     teacher.setStudentsCanDraw(true);
-    const student = enter({ identity: 's', role: 'guest' });
+    const student = enter(STUDENT);
     drawLine(student);
     vi.advanceTimersByTime(20_000);
-    expect(toldBy('s')).toEqual([]);
-  });
-});
-
-describe('who the early board still goes to', () => {
-  function opened() {
-    const send = vi.fn();
-    const board = () => ({ ...EMPTY_BOARD, open: true });
-    const greet = boardGreeter({ me: TEACHER, board, send });
-    greet.hear({ t: 'here', who: GUARDIAN });
-    greet.said({ t: 'open', open: true });
-    return { greet, send };
-  }
-
-  it('the one who was here first, three times in ten seconds', () => {
-    const { send } = opened();
-    vi.advanceTimersByTime(20_000);
-    expect(send.mock.calls.map(([, to]: unknown[]) => to)).toEqual([['g'], ['g'], ['g']]);
+    expect(toldBy(STUDENT)).toEqual([]);
   });
 
-  it('nobody, once they have left', () => {
-    const { greet, send } = opened();
-    greet.hear({ t: 'left', who: GUARDIAN });
+  it('what another staff seat has changed back since then stays as they left it', () => {
+    const { enter } = lesson();
+    const admin = enter(ADMIN);
+    const teacher = enter(TEACHER, KNOWN_AFTER);
+    teacher.setOpen(true);
+    vi.advanceTimersByTime(1500);
+    admin.setOpen(false);
     vi.advanceTimersByTime(20_000);
-    expect(send).not.toHaveBeenCalled();
-  });
-
-  it('nobody, once this viewer has left', () => {
-    const { greet, send } = opened();
-    greet.stop();
-    vi.advanceTimersByTime(20_000);
-    expect(send).not.toHaveBeenCalled();
+    expect([boardOf(admin).open, boardOf(teacher).open]).toEqual([false, false]);
   });
 });
