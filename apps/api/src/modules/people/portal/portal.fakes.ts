@@ -19,13 +19,13 @@ import { StudentLinkRepo } from '@/modules/teaching/classroom/student-link/stude
 import { PortalHistoryRepo } from './history/portal-history.repo';
 import { ChatNumber } from './home/chat-number';
 import { PortalGuardianRepo } from './home/portal-guardian.repo';
-import type { PortalLessonRow, PortalRequestRow } from './lessons/portal-lessons.repo';
+import type { PortalOneLesson, PortalRequestRow } from './lessons/portal-lessons.repo';
 import { PortalLessonsRepo } from './lessons/portal-lessons.repo';
 import { PortalJoinRepo } from './join/portal-join.repo';
 import type { PortalJoinRow } from './join/portal-join.types';
 import { PortalPackageRepo } from './package/portal-package.repo';
 import { PortalReportsRepo } from './reports/portal-reports.repo';
-import { familyFakes } from './portal.family.fakes';
+import { attendee, familyFakes } from './portal.family.fakes';
 import { PortalScopeRepo } from './scope/portal-scope.repo';
 import { MeZoneRepo } from '@/common/auth/me-zone.repo';
 import { RoomInsideRepo } from '@/modules/teaching/lessons';
@@ -61,14 +61,14 @@ const USERS: Record<string, AuthUser> = {
 export type Who = keyof typeof USERS;
 
 /** A lesson row with the secret columns a careless select would carry. */
-export const lessonRow = (over: Partial<PortalLessonRow> = {}): PortalLessonRow =>
+export const lessonRow = (over: Partial<PortalOneLesson> = {}): PortalOneLesson =>
   ({
     id: L1, starts_at: '2026-10-27T16:00:00.000Z', ends_at: '2026-10-27T16:30:00.000Z', status: 'confirmed', room_opened_at: null,
     meeting_link: 'https://meet.example.org/abc', notes: 'سر', cancel_reason: 'سر',
     teacher: { display_name_ar: 'أبرار', display_name_en: 'Abrar', meeting_mode: 'static', phone_e164: '+201001234567', email: 'x@example.org' },
-    lesson_students: [{ student_id: S1 }],
+    lesson_students: [{ student_id: S1 }], everybody: [attendee(S1)],
     ...over,
-  }) as PortalLessonRow;
+  }) as PortalOneLesson;
 
 const SETTINGS = { meeting_link_auto: false, trial_lessons_platform: false, family_payment_instructions: 'تحويل' };
 
@@ -86,7 +86,7 @@ export async function portalApp() {
       family_meetings_in_app: false,
     })),
     ahead: vi.fn(async () => [lessonRow()]),
-    one: vi.fn(async (): Promise<PortalLessonRow | null> => lessonRow()),
+    one: vi.fn(async (): Promise<PortalOneLesson | null> => lessonRow()),
     override: vi.fn(async (): Promise<string | null> => null),
     requests: vi.fn(async (): Promise<PortalRequestRow[]> => []),
   };

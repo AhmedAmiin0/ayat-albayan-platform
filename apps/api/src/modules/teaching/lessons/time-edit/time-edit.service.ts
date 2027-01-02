@@ -1,9 +1,4 @@
-import {
-  timeEditMode,
-  type Conflict,
-  type LessonTimeEdit,
-  type TimeEditResult,
-} from '@ab/schedule';
+import type { Conflict, LessonTimeEdit, TimeEditResult } from '@ab/schedule';
 import { Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import type { ScheduleChange } from '@/common/infra/events/lesson-events';
@@ -14,6 +9,7 @@ import { studentIdsOf, type LessonRow } from '@/modules/teaching/lessons/store/l
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { TimeEditPayout } from './time-edit.payout';
 import { isSameTime, planTimeEdit, type TimeEditInput, type TimeEditPlan } from './time-edit.plan';
+import { editModeOf } from '@/modules/teaching/lessons/status/told-children';
 import { forMessages } from '@/modules/teaching/lessons/status/confirmation-messages';
 import { timeEditMessages } from './time-edit.messages';
 
@@ -91,7 +87,7 @@ export class LessonTimeService {
  * for a replay. Otherwise the input of the plan.
  */
 function admit(row: LessonRow, body: LessonTimeEdit): TimeEditInput | null {
-  const mode = timeEditMode(row.status);
+  const mode = editModeOf(row);
   if (!mode) throw conflict('time_edit_not_allowed', { status: row.status });
   const current = { startsAt: new Date(row.starts_at), endsAt: new Date(row.ends_at) };
   const request = { ...body, startsAt: new Date(body.startsAt) };

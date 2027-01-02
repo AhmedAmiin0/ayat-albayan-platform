@@ -23,16 +23,19 @@ export async function reportedLesson(tx: Tx, row: ReportedRow): Promise<Reported
     returning id, student_id as child`;
   const [rule] = await tx<{ seat: boolean }[]>`select r.counted_on <> 'package' as seat
     from public.lessons l join public.schedule_rules r on r.id = l.rule_id where l.id = ${id}`;
-  return { id, seat: rule?.seat ?? false, reports: [...reports] };
+  const families = await tx`select distinct s.guardian_id from public.students s
+    where s.id = any(${row.children}::uuid[])`;
+  const seat = rule?.seat ?? false;
+  return { id, seat, ownOnly: seat || families.length > 1, reports: [...reports] };
 }
 
-/** An open private lesson takes the outcome of its first report; else only one child's row. */
+/** An open lesson of one family takes the outcome of its first report; else one child's row. */
 const outcomeOf = (o: Submit & { status: string; child: string }) => {
   const own = {
     attendance: o.attendance,
     chargeable: !o.lesson.seat && o.attendance !== 'excused',
   };
-  if (o.lesson.seat || o.status !== 'scheduled') return { student: own };
+  if (o.lesson.ownOnly || o.status !== 'scheduled') return { student: own };
   const change = {
     id: o.lesson.id,
     from_status: o.status,

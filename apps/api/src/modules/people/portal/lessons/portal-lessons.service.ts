@@ -8,6 +8,7 @@ import { isOpenLesson, joinWindowConfig, type RoomJoinResult } from '@ab/schedul
 import { HttpException, HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { AuthUser } from '@/common/auth/verify-token';
 import { notFound } from '@/common/http/errors';
+import { comesBack } from '@/common/rules/own-report';
 import { asResponse } from '@/common/http/returns';
 import { StudentLinkService, type FamilyJoinRole } from '@/modules/teaching/classroom';
 import { withRoom } from '@/modules/teaching/lessons';
@@ -16,7 +17,7 @@ import { PortalLessonExtras } from './portal-lesson-extras';
 import { familyOf } from './portal-lesson-family';
 import { portalJoinRole } from './portal-join-role';
 import { toPortalLesson, wayIn } from './portal-lessons.mapper';
-import { PortalLessonsRepo } from './portal-lessons.repo';
+import { PortalLessonsRepo, type PortalOneLesson } from './portal-lessons.repo';
 
 const DAY_MS = 86_400_000;
 
@@ -39,6 +40,10 @@ interface PortalRoomInput {
   userIsTest: boolean;
   role: FamilyJoinRole;
 }
+
+/** An open lesson, or one that waits for this child's own report. */
+const mayEnter = (row: PortalOneLesson, studentId: string): boolean =>
+  isOpenLesson(row.status) || comesBack({ ...row, children: row.everybody }, studentId);
 
 /** docs/31: a classroom join is the student-link guest join; no token handed out. */
 @Injectable()
@@ -99,7 +104,7 @@ export class PortalLessonsService {
     if (wayIn(row, { academy: values, override, classroom: true }) !== 'classroom') {
       throw new HttpException({ code: 'not_classroom_lesson', message: 'not_classroom_lesson' }, HttpStatus.CONFLICT);
     }
-    if (!isOpenLesson(row.status)) throw new HttpException({ code: 'join_closed', message: 'join_closed' }, HttpStatus.GONE);
+    if (!mayEnter(row, call.studentId)) throw new HttpException({ code: 'join_closed', message: 'join_closed' }, HttpStatus.GONE);
     const userIsTest = call.user.isTest === true;
     const role = portalJoinRole(call.user.role, student);
     const profileId = call.user.id;

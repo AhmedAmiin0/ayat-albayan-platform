@@ -1,8 +1,10 @@
 import {
+  fieldSetter,
   reportEntryValues,
   sendChecked,
   useDraftSave,
-  useReportSent,
+  useEntryPhase,
+  useStudentForm,
   withServerWindow,
   type SaveState,
 } from '@ab/client-core';
@@ -78,7 +80,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
   const [values, setValues] = useState<FormValues>(() => entryValuesOf(initial, studentProgram));
   const [problem, setProblem] = useState<string | null>(null);
   const mode = useFormMode(report);
-  const reportSent = useReportSent();
+  const { sent: reportSent } = useStudentForm();
   const submit = useMutation({
     mutationFn: (version: number) => submitReport(report.id, submitBody(values, version)),
     onSuccess: async (view) => {
@@ -86,19 +88,16 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
       setReport(view);
       mode.sent();
       setValues(entryValuesOf(view, studentProgram));
-      reportSent(view.student_id);
+      reportSent(view);
       await refreshAfterSubmit(client);
     },
   });
   const editing = mode.mode === 'editing';
   useRestoredDraft({ report, studentProgram, values, editing }, setValues);
+  useEntryPhase({ report, studentProgram, values, submit, mode });
   const saveState = useEntryDraft(report, values, submit.isPending);
 
-  const set = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
-    setProblem(null);
-    setValues((v) => ({ ...v, [key]: value }));
-  };
-  const setProgram = (next: Program) => set('program', next);
+  const set = fieldSetter<FormValues>(setValues, () => setProblem(null));
   const program = values.program ?? studentProgram;
   const setGrade = (rubric: Rubric, grade: Grade) =>
     set('grades', { ...values.grades, [rubric]: grade });
@@ -113,7 +112,7 @@ export function useReportEntry(initial: ReportView, studentProgram: Program) {
     report,
     values,
     program,
-    setProgram,
+    setProgram: (next: Program) => set('program', next),
     set,
     setGrade,
     send,

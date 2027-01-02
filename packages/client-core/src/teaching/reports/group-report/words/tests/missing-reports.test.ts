@@ -38,30 +38,47 @@ describe('missingReports: who waits while another student’s report was sent', 
 
 describe('missingReportWords: the lesson’s own words while somebody waits', () => {
   const words = missingReportWords(() => ({
-    left: 'left: {names}',
+    left: {
+      one: 'left: {names}',
+      two: 'two left: {names}',
+      few: 'several left: {names}',
+      other: 'many left: {names}',
+    },
     write: 'write {name}',
+    pair: '{first} & {second}',
     separator: ', ',
   }));
+  const START = '2026-10-04T14:00:00Z';
+  const AFTER = new Date('2026-10-04T15:00:00Z');
   const named = (...reports: Report[]) => {
     const l = lesson(...reports);
-    return { ...l, students: l.students.map((s) => ({ ...s, name: s.id.toUpperCase() })) };
+    const students = l.students.map((s) => ({ ...s, name: s.id.toUpperCase() }));
+    return { ...l, starts_at: START, students };
   };
 
   it('names everybody who waits, and the button the first of them', () => {
-    expect(words.left(named(SENT, null, DRAFT))).toBe('left: S-2, S-3');
+    expect(words.left(named(SENT, null))).toBe('left: S-2');
+    expect(words.left(named(SENT, null, DRAFT))).toBe('two left: S-2 & S-3');
+    expect(words.left(named(SENT, null, null, null))).toBe('several left: S-2, S-3, S-4');
     expect(words.write(named(SENT, null, DRAFT))).toBe('write S-2');
   });
 
   it('held: a lesson already counted as held names everybody missing, from 0 of 2 on', () => {
-    expect(words.held(named(null, null))).toBe('left: S-1, S-2');
-    expect(words.held(named(SENT, null))).toBe('left: S-2');
-    expect(words.held(named(SENT, SENT))).toBeNull();
+    expect(words.held(named(null, null), AFTER)).toBe('two left: S-1 & S-2');
+    expect(words.held(named(SENT, null), AFTER)).toBe('left: S-2');
+    expect(words.held(named(SENT, SENT), AFTER)).toBeNull();
   });
 
-  it('held: one still ahead or under way, one student alone and a cancelled one keep their status', () => {
-    expect(words.held({ ...named(null, null), status: 'scheduled' })).toBeNull();
-    expect(words.held({ ...named(null, null), status: 'cancelled_by_admin' })).toBeNull();
-    expect(words.held(named(null))).toBeNull();
+  it('held: one under way, one student alone and a cancelled one keep their status', () => {
+    expect(words.held({ ...named(null, null), status: 'scheduled' }, AFTER)).toBeNull();
+    expect(words.held({ ...named(null, null), status: 'cancelled_by_admin' }, AFTER)).toBeNull();
+    expect(words.held(named(null), AFTER)).toBeNull();
+  });
+
+  it('held: one called off before its start keeps its status until then', () => {
+    const excused = { ...named(null, null), status: 'excused' as const };
+    expect(words.held(excused, new Date('2026-10-04T13:59:59Z'))).toBeNull();
+    expect(words.held(excused, new Date(START))).toBe('two left: S-1 & S-2');
   });
 
   it('null for 0 of 2 and 2 of 2, so the usual words stay', () => {

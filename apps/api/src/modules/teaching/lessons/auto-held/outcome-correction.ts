@@ -6,6 +6,7 @@ import { LessonsSettings } from '@/modules/teaching/lessons/lessons.settings';
 import type { LessonRow } from '@/modules/teaching/lessons/store/lesson-row';
 import { LessonStore } from '@/modules/teaching/lessons/store/lesson-store';
 import { invalidTransition } from '@/modules/teaching/lessons/status/transition';
+import { toldChildren } from '@/modules/teaching/lessons/status/told-children';
 import { AutoHeldRepo } from './auto-held.repo';
 import { CORRECT_EVENT, correctionCommit } from './correction-change';
 
@@ -36,6 +37,7 @@ export class OutcomeCorrection {
     const now = new Date();
     await this.assertCorrectable(lesson, now);
     assertChanges(lesson, to);
+    assertMayCancel(lesson, to);
     if (await this.repo.paid(lesson.id)) throw conflict('earning_paid');
     const { late_cancel_hours: lateCancelHours } = await this.settings.read();
     const commit = correctionCommit({ lesson, to, actorId: actor.id }, { now, lateCancelHours });
@@ -51,6 +53,13 @@ export class OutcomeCorrection {
 
   private async settledByJob(id: string): Promise<boolean> {
     return (await this.repo.correctable([id])).has(id);
+  }
+}
+
+/** A lesson whose first report closed it is not cancelled by a correction either. */
+function assertMayCancel(lesson: LessonRow, to: CorrectTo): void {
+  if (to === 'cancelled_by_teacher' && toldChildren(lesson).length > 0) {
+    throw conflict('not_auto_held');
   }
 }
 

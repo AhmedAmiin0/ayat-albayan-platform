@@ -1,4 +1,4 @@
-import type { LessonStatus, SubscriptionStatus } from '@ab/catalog';
+import type { Attendance, LessonStatus, ReportStatus, SubscriptionStatus } from '@ab/catalog';
 import { countsOnPackage, isAutoHeldDue, startOfLocalDay } from '@ab/schedule';
 import type { HeldSeats } from './seat';
 
@@ -21,6 +21,9 @@ export interface OpenEndedLesson {
     /** false: a free place (R-SCH-13), no package of theirs decides. */
     counted: boolean;
     student: { tz: string } | null;
+    attendance?: Attendance | null;
+    /** The child's own report, when it was begun. */
+    report?: { status: ReportStatus } | null;
   }[];
 }
 

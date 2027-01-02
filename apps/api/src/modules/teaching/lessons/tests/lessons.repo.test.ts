@@ -56,6 +56,18 @@ describe('LessonsQueries (service role; docs/10 routes 1–5)', () => {
     expect(calls).toContainEqual({ table: 'lessons', method: 'eq', args: ['rule_id', 'r1'] });
   });
 
+  it('openOfRule: one that already holds a sent report is not taken along', async () => {
+    const row = (id: string, status: string) => ({
+      id,
+      status: 'scheduled',
+      starts_at: FROM.toISOString(),
+      lesson_students: [{ student_id: 's1', report: { status } }],
+    });
+    const { db } = fakeDb({ lessons: [{ data: [row('a', 'draft'), row('b', 'submitted')] }] });
+    const open = await new LessonsRepo(db, readerOf(LessonsSettings)).openOfRule('r1', FROM);
+    expect(open.map((l) => l.id)).toEqual(['a']);
+  });
+
   it('seq: chunks of 100 lesson ids, keyed lesson:student, null rows skipped', async () => {
     const ids = Array.from({ length: 150 }, (_, i) => `l${i}`);
     const { db, calls } = fakeDb({

@@ -97,7 +97,7 @@ test('a free place says nothing of the package; a refusal says why', async () =>
 test('takes one of two students off without asking about money', async () => {
   await open(TWO);
   await fireEvent.press(button(words.remove));
-  await fireEvent.press(radio(jana.name));
+  await fireEvent.press(await screen.findByRole('radio', { name: jana.name }));
   await screen.findByText(words.removeNotTold);
   expect(screen.queryByRole('radio', { name: words.counted })).toBeNull();
   mockApi.onWrite(async () => ({ lessons: 1, family_told: false }));

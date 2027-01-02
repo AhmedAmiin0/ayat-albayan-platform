@@ -9,7 +9,7 @@ import {
   type TextKey,
 } from '@ab/shared';
 import { useRef } from 'react';
-import { RequiredLegend, RequiredMark, t } from '@ab/web-kit';
+import { cn, RequiredLegend, RequiredMark, t } from '@ab/web-kit';
 import { AttachmentsField } from './AttachmentsField';
 import { AttendanceField } from './AttendanceField';
 import { GradePicker } from './GradePicker';
@@ -18,6 +18,7 @@ import { ProgramField } from './ProgramField';
 import { ReportEntryFooter } from './ReportEntryFooter';
 import { ReportTextField } from './ReportTextField';
 import { useReportApi } from '@/features/reporting/reports/report-api';
+import { useFormFrame } from '@/features/reporting/reports/send/use-form-frame';
 import { useFocusInvalid } from './use-focus-invalid';
 import { useReportEntry } from './use-report-entry';
 
@@ -34,6 +35,7 @@ const H3 = 'font-display text-h3 font-bold';
 export function ReportEntry({ form, entry, tz }: ReportEntryProps) {
   const s = useReportEntry(entry.report, entry.student.program);
   const { attachments } = useReportApi();
+  const frame = useFormFrame();
   const { report, values } = s;
   const { locked } = s.mode;
   const title = t.reports.entryFor.replace('{name}', entry.student.name);
@@ -59,7 +61,7 @@ export function ReportEntry({ form, entry, tz }: ReportEntryProps) {
   };
 
   return (
-    <article ref={article} aria-label={title} className="grid gap-5">
+    <article ref={article} aria-label={title} className={cn(frame.article, 'gap-5')}>
       <section aria-label={t.reports.identity} className="grid gap-4">
         <h3 className={H3}>{t.reports.identity}</h3>
         <IdentityBlock lesson={form.lesson} entry={entry} />

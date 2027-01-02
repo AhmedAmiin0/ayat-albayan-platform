@@ -142,7 +142,7 @@ export class StudentLinkService {
     const student = await this.queries.student(link.student_id);
     if (!student) throw notFound('link_invalid');
     const win = await this.queries.joinWindow();
-    const lesson = pickStudentLesson(await this.queries.lessonsAhead(student.id, now), now, win);
+    const lesson = pickStudentLesson(await this.queries.lessonsToEnter(student.id, now), now, win);
     return { student, lesson, win };
   }
 }
