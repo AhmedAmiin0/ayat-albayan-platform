@@ -4,6 +4,7 @@ import type { Can } from '@ab/mobile-kit';
 import { threadHref } from '@/inbox/thread/hooks/thread-cache';
 import { assistantRouteFor, salesRouteFor } from '@/core/push/notification-route.roles';
 import {
+  pushChatPhone,
   pushKind,
   pushLessonRoom,
   pushPhone,
@@ -43,15 +44,13 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   reminder_failed: toThread,
   lesson_needs_confirmation: () => '/',
   report_submitted: toStudent,
-  payment_due: toStudent,
+  payment_due: (data) => (pushChatPhone(data) ? toThread(data) : toStudent(data)),
   new_student: toStudent,
   meeting_invite: () => ADMIN_MEETINGS,
   google_sync_alert: (data) => (pushStudentId(data) ? toStudent(data) : ADMIN_SETTINGS),
-  // docs/31 §2: the chat's teacher, family and assistant; never sent to an admin.
+  // Never sent to an admin: a student chat's own people (docs/31 §2), a salesperson.
   channel_message: () => '/',
-  // Salespeople only; never sent to an admin.
   commission_earned: () => '/',
-  // A schedule change: the student.
   lesson_rescheduled: toStudent,
   lesson_cancelled: toStudent,
   course_paused: toStudent,
@@ -65,7 +64,8 @@ const ROUTES: Record<PushKind, (data: unknown) => string> = {
   app_update_required: () => '/',
 };
 
-const tabOf = (href: string): TabRoute => (href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today');
+const tabOf = (href: string): TabRoute =>
+  href.startsWith('/inbox') ? 'inbox' : href.startsWith('/students') ? 'students' : 'today';
 
 /** More is always there; its rows need their own permission. */
 function adminOpens(href: string, can: Can): boolean {

@@ -103,8 +103,13 @@ export class ThreadQuotes {
 
   /**
    * The page's views with their quotes; no read at all when nothing on the page answers anything.
+   * `shown`: may this caller read the quoted row? One she may not is unavailable.
    */
-  async attach(views: readonly MessageView[], phone: string): Promise<MessageView[]> {
+  async attach(
+    views: readonly MessageView[],
+    phone: string,
+    shown: (row: QuotedRow) => boolean = () => true,
+  ): Promise<MessageView[]> {
     const ids = [
       ...new Set(views.flatMap((v) => (v.reply_to_message_id ? [v.reply_to_message_id] : []))),
     ];
@@ -115,6 +120,7 @@ export class ThreadQuotes {
       .in('id', ids)
       .eq('phone_e164', phone);
     if (error) throw new Error(`quoted messages read failed: ${error.message}`);
-    return withQuotes(views, new Map((data ?? []).map((r) => [r.id, quoteOf(r)])));
+    const rows = (data ?? []).filter(shown);
+    return withQuotes(views, new Map(rows.map((r) => [r.id, quoteOf(r)])));
   }
 }

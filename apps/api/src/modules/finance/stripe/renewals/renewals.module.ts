@@ -3,7 +3,7 @@ import { PaymentLinksModule } from '@/modules/finance/stripe/links';
 import { SubscriptionsModule } from '@/modules/finance/subscriptions';
 import { PackageRenewalsJob } from './package-renewals.job';
 import { RenewalBuild, RenewalPackage, RenewalPayDeps } from './pay';
-import { RenewalPreviewService } from './preview/renewal-preview.service';
+import { PREVIEW_PROVIDERS } from './preview';
 import { RenewalsController } from './renewals.controller';
 import { RenewalClosing, RenewalModes, RenewalRun, RenewalSteps } from './run';
 import {
@@ -32,7 +32,8 @@ import {
     ...[RenewalsRepo, RenewalFactsService, RenewalCases, RenewalReadsRepo, FamilyReadsRepo],
     ...[RenewalQuotes, RenewalSender, RenewalNotices, RenewalTemplates, RenewalTexts],
     ...[RenewalLinks, RenewalMessagesRepo],
-    ...[RenewalPackage, RenewalBuild, RenewalPayDeps, RenewalPreviewService],
+    ...[RenewalPackage, RenewalBuild, RenewalPayDeps],
+    ...PREVIEW_PROVIDERS,
   ],
   exports: [RenewalPackage],
 })

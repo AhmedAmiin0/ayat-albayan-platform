@@ -1,5 +1,5 @@
 import { PUSH_KINDS, type PushKind } from '@ab/catalog';
-import { threadRefSchema } from '@ab/shared';
+import { OPEN_CHAT, threadRefSchema } from '@ab/shared';
 import { z } from 'zod';
 
 // A push's `data` is PushService's { kind, ...event.data } (docs/12 §6): untrusted JSON, so every
@@ -22,6 +22,10 @@ export function pushPhone(data: unknown): string | null {
   const phone = pushField(data, 'phone');
   return phone && /^\+\d{6,15}$/.test(phone) ? phone : null;
 }
+
+/** The phone of the chat a notice names as its place (chatNoticeData), whatever its kind. */
+export const pushChatPhone = (data: unknown): string | null =>
+  pushField(data, 'open') === OPEN_CHAT ? pushPhone(data) : null;
 
 /** A push about a student: its id goes into a route path, so only a uuid is read. */
 const pushStudentSchema = z.object({ studentId: z.uuid() });

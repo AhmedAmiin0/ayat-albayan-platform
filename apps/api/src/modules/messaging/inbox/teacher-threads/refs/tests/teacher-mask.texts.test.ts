@@ -65,7 +65,7 @@ describe('maskForTeacher: what holds digits and is no phone stays byte for byte'
     same({
       cursor: `${at}~${id}`,
       next_cursor: `${at}_${id}`,
-      scope: 'teacher:r2:0123456789012345',
+      scope: 'teacher:r3:0123456789012345',
     });
   });
 

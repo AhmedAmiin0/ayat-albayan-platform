@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isHiddenPayload } from '@ab/shared';
 import type { ThreadMessageRow } from '@/modules/messaging/whatsapp';
-import { visibleToSales } from '@/modules/messaging/inbox/sales-threads/sales-threads';
+import { READING } from './delta-views';
 import type { DeltaCaller } from './thread-delta.service';
 
 /** What one caller's sync covers, resolved per request (rule 9). */
@@ -15,31 +15,28 @@ export interface SyncScope {
 }
 
 type Kind = DeltaCaller['kind'];
-type Row = Pick<ThreadMessageRow, 'template_key' | 'interactive_payload'>;
+type Row = Pick<ThreadMessageRow, 'template_key' | 'interactive_payload' | 'body'>;
 
 /** A bubble of any chat: never a reaction / edit / revoke marker row (migrations 900, 992). */
 const bubble = (row: Row): boolean => !isHiddenPayload(row.interactive_payload);
 
-/** Rows each role may hold: sales never the two signed-link templates (migration 187). */
-const VISIBLE: Record<Kind, (row: Row) => boolean> = {
-  admin: bubble,
-  teacher: bubble,
-  sales: (row) => bubble(row) && visibleToSales(row),
-};
-
-/** May this caller hold the row? A row it may not is a `gone` tombstone, never a bubble. */
-export const visibleTo = (kind: Kind, row: Row): boolean => VISIBLE[kind](row);
+/**
+ * May this caller hold the row, as on her pages? One she may not (the signed-link templates for
+ * sales, a price or a payment address for a teacher) is a `gone` tombstone, never a bubble.
+ */
+export const visibleTo = (kind: Kind, row: Row): boolean =>
+  bubble(row) && READING[kind].visible(row);
 
 const phonesOf = (caller: DeltaCaller): string[] | null =>
   caller.kind === 'teacher' ? [...caller.scope.phones].sort() : null;
 
 /**
- * r2: a teacher's rows carry thread refs and texts without phone numbers (docs/71 Part 2). A new
- * prefix makes the phone wipe the rows it stored in an older form, whole numbers among them.
+ * r3: a teacher's rows carry thread refs, texts without phone numbers and no payment message
+ * (docs/71 Part 2). A new prefix makes the phone wipe the rows it stored in an older form.
  */
 const keyParts = (caller: DeltaCaller, mark: string | null) =>
   caller.kind === 'teacher'
-    ? { prefix: 'teacher:r2', refs: { mark } }
+    ? { prefix: 'teacher:r3', refs: { mark } }
     : { prefix: caller.kind, refs: {} };
 
 /**

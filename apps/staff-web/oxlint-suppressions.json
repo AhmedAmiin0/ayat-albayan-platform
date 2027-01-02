@@ -1817,9 +1817,6 @@
     },
     "complexity": {
       "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
     }
   },
   "src/features/messaging/notification-rules/switch/RuleSwitchInput.tsx": {

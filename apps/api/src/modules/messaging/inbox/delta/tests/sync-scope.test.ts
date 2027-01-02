@@ -6,10 +6,12 @@ const teacher = (phones: string[]) => ({
   kind: 'teacher' as const,
   scope: { teacherId: 't', teacherName: 'x', phones: new Set(phones), ownPhone: null },
 });
-const plain = { template_key: null, interactive_payload: null };
-const link = { template_key: 'lesson_join_link', interactive_payload: null };
+const plain = { template_key: null, interactive_payload: null, body: null };
+const link = { ...plain, template_key: 'lesson_join_link' };
+const renewal = { ...plain, template_key: 'academy_package_renewal_link_v1' };
+const typed = { ...plain, body: `https://x.test/pay/${'k'.repeat(43)}` };
 const marker = {
-  template_key: null,
+  ...plain,
   interactive_payload: { type: 'edit', target: 'x', text: 'y' },
 };
 
@@ -20,6 +22,10 @@ describe('sync scope', () => {
       visibleTo('teacher', link),
       visibleTo('sales', link),
     ]).toEqual([true, true, false]);
+    for (const payment of [renewal, typed]) {
+      const may = (kind: 'admin' | 'sales' | 'teacher') => visibleTo(kind, payment);
+      expect([may('admin'), may('sales'), may('teacher')]).toEqual([true, true, false]);
+    }
     for (const kind of ['admin', 'sales', 'teacher'] as const) {
       expect(visibleTo(kind, plain)).toBe(true);
       expect(visibleTo(kind, marker)).toBe(false);
@@ -38,10 +44,10 @@ describe('sync scope', () => {
     expect(admin.key).not.toContain('966');
   });
 
-  it('a teacher key: r2 format, moves with the ref secret mark (the phone store wipes)', () => {
+  it('a teacher key: r3 format, moves with the ref secret mark (the phone store wipes)', () => {
     const phones = ['+966500000001'];
     const a = syncScope(teacher(phones), new Set(), 'markAAAA');
-    expect(a.key).toMatch(/^teacher:r2:[0-9a-f]{16}$/);
+    expect(a.key).toMatch(/^teacher:r3:[0-9a-f]{16}$/);
     expect(syncScope(teacher(phones), new Set(), 'markBBBB').key).not.toBe(a.key);
     const before = createHash('sha256')
       .update(JSON.stringify({ phones, hide: [] }))
