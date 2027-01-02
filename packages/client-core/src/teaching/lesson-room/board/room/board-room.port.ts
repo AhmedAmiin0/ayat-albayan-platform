@@ -1,3 +1,4 @@
+import type { BoardMessage } from '@ab/shared/board';
 import type { Drawer } from '../model';
 
 /** One raw packet as a room transport delivers it; `from` comes from LiveKit, never the payload. */
@@ -22,8 +23,19 @@ export interface BoardTransport {
   presence(listener: (event: BoardPresence) => void): () => void;
 }
 
-/** The holder's greeting of newcomers: `hear` each presence event, `stop` on disconnect. */
-export interface BoardGreeter {
-  hear: (event: BoardPresence) => void;
+/** `said` each message this viewer sends, `stop` on disconnect. */
+interface BoardSpeaker {
+  said: (msg: BoardMessage, to?: string[]) => void;
   stop: () => void;
+}
+
+/** Who gets the board again after an early change: those `here` first who have not `left`. */
+export interface EarlyBoard extends BoardSpeaker {
+  here: (identity: string) => void;
+  left: (identity: string) => void;
+}
+
+/** The holder's greeting of newcomers, and its own first changes again: `hear` each presence. */
+export interface BoardGreeter extends BoardSpeaker {
+  hear: (event: BoardPresence) => void;
 }

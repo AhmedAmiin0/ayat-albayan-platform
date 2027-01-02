@@ -6,6 +6,8 @@ import type { Drawer } from '../../model';
 
 interface Member {
   who: Drawer;
+  /** The others were told of this member; until then they drop what it says. */
+  known: boolean;
   listeners: Set<(packet: BoardPacket) => void>;
   peers: Set<(event: BoardPresence) => void>;
 }
@@ -15,19 +17,26 @@ const publishes = (who: Drawer): boolean => who.role !== 'guardian';
 
 /**
  * Everyone in one room: a packet reaches the others (or only `to`), never the sender. The others
- * hear `joined` as the newcomer joins, before it listens (LiveKit ParticipantConnected).
+ * hear `joined` as the newcomer joins, before it listens (LiveKit ParticipantConnected), or
+ * `knownAfter` ms later: LiveKit tells them of a newcomer apart from the data channel.
  */
 interface MemoryBoardRoom {
-  join: (who: Drawer) => BoardTransport;
+  join: (who: Drawer, knownAfter?: number) => BoardTransport;
   sent: { from: string; to?: string[]; msg: BoardMessage | null }[];
 }
 
 export function memoryRoom(): MemoryBoardRoom {
   const members: Member[] = [];
   const sent: { from: string; to?: string[]; msg: BoardMessage | null }[] = [];
-  const join = (who: Drawer): BoardTransport => {
-    const me: Member = { who, listeners: new Set(), peers: new Set() };
-    members.forEach((m) => m.peers.forEach((l) => l({ t: 'joined', who })));
+  const join = (who: Drawer, knownAfter = 0): BoardTransport => {
+    const me: Member = { who, known: false, listeners: new Set(), peers: new Set() };
+    const before = [...members];
+    const tell = () => {
+      me.known = true;
+      before.forEach((m) => m.peers.forEach((l) => l({ t: 'joined', who })));
+    };
+    if (knownAfter > 0) setTimeout(tell, knownAfter);
+    else tell();
     members.push(me);
     return {
       presence: (listener) => {
@@ -38,7 +47,7 @@ export function memoryRoom(): MemoryBoardRoom {
       send: (bytes, to) => {
         if (!publishes(who)) return;
         sent.push({ from: who.identity, msg: decodeBoard(bytes), ...(to && { to }) });
-        const reaches = (m: Member) => m !== me && (!to || to.includes(m.who.identity));
+        const reaches = (m: Member) => me.known && m !== me && (!to || to.includes(m.who.identity));
         members
           .filter(reaches)
           .forEach((m) => m.listeners.forEach((l) => l({ bytes, topic: BOARD_TOPIC, from: who })));

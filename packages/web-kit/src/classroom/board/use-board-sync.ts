@@ -8,6 +8,7 @@ import {
   encodeBoard,
   shouldAnswerSync,
   syncMessages,
+  type BoardGreeter,
   type BoardInput,
   type BoardState,
 } from '@ab/client-core/board';
@@ -23,21 +24,24 @@ export interface BoardSyncOptions {
 
 export type BoardSend = (msg: BoardMessage, to?: string[]) => void;
 
-type GreetOptions = Omit<BoardSyncOptions, 'dispatch'> & { send: BoardSend };
+type GreetRef = RefObject<BoardGreeter | null>;
+type GreetOptions = Omit<BoardSyncOptions, 'dispatch'> & { send: BoardSend; greeterRef: GreetRef };
 
 /** A guardian's token cannot ask for the board: the holder sends it to each newcomer unasked. */
-function useBoardGreet({ room, status, me, state, send }: GreetOptions): void {
+function useBoardGreet({ room, status, me, state, send, greeterRef }: GreetOptions): void {
   const { participants, onPresence } = room;
   useEffect(() => {
     if (status !== 'connected' || me.identity === '') return undefined;
     const greet = boardGreeter({ me, board: () => state.current, send });
+    greeterRef.current = greet;
     participants().forEach((who) => greet.hear({ t: 'here', who }));
     const off = onPresence((event) => greet.hear(event));
     return () => {
       off();
       greet.stop();
+      greeterRef.current = null;
     };
-  }, [participants, onPresence, status, me, state, send]);
+  }, [participants, onPresence, status, me, state, send, greeterRef]);
 }
 
 /**
@@ -50,10 +54,12 @@ export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOpt
   const { sendData, onData } = room;
   const asked = useRef(false);
   const early = useRef<Parameters<BoardSend>[]>([]);
+  const greeterRef: GreetRef = useRef(null);
   const send = useCallback<BoardSend>(
     (msg, to) => {
-      if (asked.current) sendData(encodeBoard(msg), { topic: BOARD_TOPIC, ...(to && { to }) });
-      else early.current.push([msg, to]);
+      if (!asked.current) return void early.current.push([msg, to]);
+      sendData(encodeBoard(msg), { topic: BOARD_TOPIC, ...(to && { to }) });
+      greeterRef.current?.said(msg, to);
     },
     [sendData],
   );
@@ -73,7 +79,7 @@ export function useBoardSync({ room, status, me, state, dispatch }: BoardSyncOpt
     return onData(handle);
   }, [onData, send, dispatch, state, role]);
 
-  useBoardGreet({ room, status, me, state, send });
+  useBoardGreet({ room, status, me, state, send, greeterRef });
 
   useEffect(() => {
     if (status !== 'connected' || asked.current) return;
