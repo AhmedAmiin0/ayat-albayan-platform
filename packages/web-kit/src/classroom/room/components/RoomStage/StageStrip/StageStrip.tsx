@@ -5,9 +5,8 @@ import { VideoTile } from '@ab/web-kit/classroom/room/components/VideoTile';
 import type { StageStripProps } from './StageStrip.types';
 import { useStageStrip } from './use-stage-strip';
 
-
 /** The cameras beside the stage; the strip can be hidden. */
-export function StageStrip({ strip, attach, actionFor, enlarge, wideStrip }: StageStripProps) {
+export function StageStrip({ strip, attach, actionFor, enlarge }: StageStripProps) {
   const shown = useStageStrip();
   if (strip.length === 0) return null;
   return (
@@ -35,10 +34,8 @@ export function StageStrip({ strip, attach, actionFor, enlarge, wideStrip }: Sta
             attach={attach}
             action={actionFor(tile)}
             enlarge={enlarge}
-            className={cn(
-              'aspect-video min-h-0 shrink-0 lg:w-full',
-              wideStrip ? 'w-40' : 'w-32 sm:w-40',
-            )}
+            strip
+            className="lg:w-full"
           />
         ))}
       </ul>

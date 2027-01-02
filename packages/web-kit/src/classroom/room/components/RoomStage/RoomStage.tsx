@@ -10,8 +10,6 @@ interface Props extends TileSlots {
   stage: TileView | null;
   board: ReactNode;
   strip: TileView[];
-  /** The family's 160px strip tiles on every width (staff: 128px on phones, 160px from `sm`). */
-  wideStrip?: boolean;
 }
 
 /**
@@ -20,7 +18,7 @@ interface Props extends TileSlots {
  * `lg` (scrolls down). A shared screen can be maximised to the whole viewport (StageScreen).
  */
 export function RoomStage(props: Props) {
-  const { stage, board, strip, attach, actionFor, enlarge, wideStrip = false } = props;
+  const { stage, board, strip, attach, actionFor, enlarge } = props;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2 lg:flex-row">
       {/* The stage region is the one scroller: a shared mushaf page taller than the room scrolls
@@ -33,7 +31,7 @@ export function RoomStage(props: Props) {
           board
         )}
       </div>
-      <StageStrip {...{ strip, attach, actionFor, enlarge, wideStrip }} />
+      <StageStrip {...{ strip, attach, actionFor, enlarge }} />
     </div>
   );
 }

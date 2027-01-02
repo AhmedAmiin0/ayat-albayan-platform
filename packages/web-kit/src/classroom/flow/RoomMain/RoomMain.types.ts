@@ -11,6 +11,4 @@ export interface Props {
   board: ReactNode;
   /** Alone and the variant waits for the teacher: the waiting stage, with the page's note. */
   waiting: { on: boolean; joining: boolean; note?: ReactNode };
-  /** The variant's wider strip tiles (the family). */
-  wideStrip: boolean;
 }

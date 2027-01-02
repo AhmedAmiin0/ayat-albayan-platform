@@ -51,7 +51,6 @@ export function LiveRoom({ room, join, kit = STAFF_KIT }: Props) {
             slots={{ ...tools.slots, enlarge: ui.enlarge }}
             board={<SharedStage room={room} tools={tools} />}
             waiting={waitingOf(kit, snap)}
-            wideStrip={kit.features.wideStrip}
           />
         </div>
         {kit.features.sidePanel && tab && (

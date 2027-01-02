@@ -144,17 +144,6 @@
       "count": 1
     }
   },
-  "src/classroom/room/components/VideoTile/VideoTile.tsx": {
-    "complexity": {
-      "count": 1
-    },
-    "stylistic/max-len": {
-      "count": 1
-    },
-    "ab/no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "src/classroom/room/components/room-types.ts": {
     "stylistic/max-len": {
       "count": 1

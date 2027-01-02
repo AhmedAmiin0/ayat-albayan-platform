@@ -63,7 +63,7 @@ export function StageScreen({ screen, strip, attach, actionFor }: StageScreenPro
                   tile={tile}
                   attach={attach}
                   action={actionFor(tile)}
-                  className="aspect-video min-h-0 w-28 shrink-0 sm:w-40"
+                  strip
                 />
               ))}
             </ul>
