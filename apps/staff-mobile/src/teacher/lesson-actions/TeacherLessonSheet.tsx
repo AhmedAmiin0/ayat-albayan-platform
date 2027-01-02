@@ -1,4 +1,5 @@
 import type { LessonView } from '@ab/schedule';
+import type { FormTarget } from '@/core/lib/reports';
 import { LessonDetailsSheet } from '@/calendar';
 import { TeacherSheetActions } from './TeacherSheetActions';
 
@@ -9,7 +10,7 @@ interface TeacherLessonSheetProps {
   /** The screen's notice: it outlives the sheet. */
   onNotice: (text: string) => void;
   /** Where the report button goes, inside the current tab (docs/48). */
-  onReport: (lessonId: string) => void;
+  onReport: (target: FormTarget) => void;
 }
 
 /** One report button; a landed confirm or cancel closes the sheet and the screen says it once. */

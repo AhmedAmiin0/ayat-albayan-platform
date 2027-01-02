@@ -21,14 +21,14 @@ const ME = { id: 't-abrar', display_name_ar: 'أبرار', tz: 'Africa/Cairo', s
 /** A send or a saved draft changes only its own student's report. */
 export function serveForm(api: ReturnType<typeof mockCall>, form: ReportFormResponse) {
   let held = form;
-  api.onRead(async ({ path }) => (path === '/teachers/me' ? ME : held));
-  api.onWrite(async ({ method, path }) => {
+  api.onRead(({ path }) => Promise.resolve(path === '/teachers/me' ? ME : held));
+  api.onWrite(({ method, path }) => {
     const id = path.split('/')[2];
     const saved = held.entries.find((e) => e.report.id === id);
     const report = { ...saved?.report, ...(method === 'POST' ? SENT : {}) } as ReportView;
     const entries = held.entries.map((e) => (e.report.id === id ? { ...e, report } : e));
     held = { ...held, entries };
-    return report;
+    return Promise.resolve(report);
   });
 }
 
@@ -47,7 +47,7 @@ export async function openForm(student?: string) {
   const pending = renderRouter(routes, { initialUrl: '/teacher/reports' });
   await pending;
   const query = student ? `?student=${student}` : '';
-  await act(async () => router.push(`/teacher/reports/l-1${query}`));
+  await act(() => router.push(`/teacher/reports/l-1${query}`));
   await screen.findByLabelText(t.reports.group.label);
   return { pathname: () => pending.getPathname() };
 }

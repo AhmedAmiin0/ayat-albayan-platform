@@ -1,6 +1,6 @@
 import { counted } from '@ab/core';
 import { t } from '@ab/mobile-kit';
-import { lesson, yusuf } from '@/today/testing/fixtures';
+import { jana, lesson, yusuf } from '@/today/testing/fixtures';
 import { teacherWord } from '@/teacher/lessons/teacher-word/teacher-word';
 
 // 16:00–16:45 Riyadh on 1 Oct 2026.
@@ -41,6 +41,24 @@ test('a draft: «أكمل التقرير»; a sent report in its window counts t
     tone: 'neutral',
     glyph: 'half',
   });
+});
+
+test('two students: after the first report the word names who is left, until both are sent', () => {
+  const now = at('2026-10-01T15:00:00Z');
+  const sent = { id: 'r', status: 'submitted' as const, sent_at: '2026-10-01T14:30:00Z' };
+  const draft = { id: 'd', status: 'draft' as const };
+  const word = (first: typeof sent | null, second: typeof sent | typeof draft | null) => {
+    const students = [
+      { ...yusuf, report: first },
+      { ...jana, report: second },
+    ];
+    return teacherWord({ ...base, status: 'completed', students }, now);
+  };
+  const left = { label: `بقي تقرير: ${jana.name}`, tone: 'act', glyph: 'half' };
+  expect(word(null, null)?.label).toBe(t.reports.open);
+  expect(word(sent, null)).toEqual(left);
+  expect(word(sent, draft)).toEqual(left);
+  expect(word(sent, sent)).toBeNull();
 });
 
 test('held, sent, or past its window: null (the lesson-status chip speaks)', () => {

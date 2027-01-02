@@ -1,5 +1,5 @@
 import type { TimedItem } from '@ab/schedule';
-import type { CalendarLesson } from '@/calendar/views/calendar-text.types';
+import type { CalendarLesson, OwnWord } from '@/calendar/views/calendar-text.types';
 
 export type MonthLesson = CalendarLesson & TimedItem;
 
@@ -10,6 +10,7 @@ export interface MonthPaneProps<L extends MonthLesson> {
   today: string;
   tz: string;
   teacher: (lesson: L) => string;
+  word?: OwnWord<L> | undefined;
   onDay: (date: string) => void;
   refreshing: boolean;
   onRefresh: () => void;

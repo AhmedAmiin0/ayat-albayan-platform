@@ -1,6 +1,6 @@
 import { stepLines, useStudentSteps } from '@ab/client-core';
 import { t } from '@ab/web-kit';
-import { useOpenedForm } from './use-opened-form';
+import { useOpenedForm } from '@/features/reporting/reports/group/use-opened-form';
 import type { GroupReportProps } from './GroupReport.types';
 
 export function useGroupReport({ entries, openOn }: Omit<GroupReportProps, 'children'>) {

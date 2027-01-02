@@ -14,7 +14,10 @@ export function GroupReport(props: GroupReportProps) {
     <ReportSentContext value={steps.sent}>
       <div ref={top} className="grid scroll-mt-20 gap-5">
         <StudentRow steps={steps} count={lines.count} />
-        <p role="status" className="rounded-md bg-ok-soft px-3 py-2.5 text-sm text-ink empty:hidden">
+        <p
+          role="status"
+          className="rounded-md bg-ok-soft px-3 py-2.5 text-sm text-ink empty:hidden"
+        >
           {lines.notice}
         </p>
         {props.entries.map((entry) => {
@@ -33,9 +36,7 @@ export function GroupReport(props: GroupReportProps) {
           );
         })}
       </div>
-      {steps.asks && (
-        <RouteLeaveGuard when lossless words={leave} onStay={steps.writeMissing} />
-      )}
+      {steps.asks && <RouteLeaveGuard when lossless words={leave} onStay={steps.writeMissing} />}
     </ReportSentContext>
   );
 }

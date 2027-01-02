@@ -14,7 +14,11 @@ jest.mock('@ab/mobile-kit/lib/http/api', () => ({
 }));
 
 const g = t.reports.group;
-const posts = () => mockApi.writes().filter((r) => r.method === 'POST').map((r) => r.path);
+const posts = () =>
+  mockApi
+    .writes()
+    .filter((r) => r.method === 'POST')
+    .map((r) => r.path);
 const ask = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
 const focus = jest.spyOn(a11y, 'focusNode').mockReturnValue(true);
 const answer = (label: string) =>
@@ -37,9 +41,7 @@ test('first sent: says for whom and who is left; the next form opens by itself w
   serveForm(mockApi, withSibling(formResponse()));
   await openForm();
   await sendShown();
-  expect(
-    await screen.findByText('أُرسل تقرير يوسف أحمد. لم يُرسل بعد تقرير: آية.'),
-  ).toBeTruthy();
+  expect(await screen.findByText('أُرسل تقرير يوسف أحمد. لم يُرسل بعد تقرير: آية.')).toBeTruthy();
   expect(shown('آية')).toBeTruthy();
   expect(shown('يوسف أحمد')).toBeNull();
   expect(focus).toHaveBeenCalledTimes(1);

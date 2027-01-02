@@ -56,5 +56,11 @@ export async function openPage(student?: string) {
     </QueryClientProvider>,
   );
   await screen.findAllByRole('article');
-  return { leave: () => act(() => void router.history.push('/teacher')) };
+  return {
+    leave: () =>
+      act(async () => {
+        router.history.push('/teacher');
+        await Promise.resolve();
+      }),
+  };
 }

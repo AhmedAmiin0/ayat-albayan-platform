@@ -18,8 +18,7 @@ vi.mock('@ab/web-kit/lib/http/api/api', async (importOriginal) => ({
 }));
 
 const row = () => within(screen.getByRole('group', { name: t.reports.group.label }));
-const go = (name: string) =>
-  fireEvent.click(row().getByRole('button', { name: new RegExp(name) }));
+const go = (name: string) => fireEvent.click(row().getByRole('button', { name: new RegExp(name) }));
 const homework = () =>
   screen.getByRole<HTMLTextAreaElement>('textbox', { name: t.reports.homework });
 const type = (value: string) => fireEvent.change(homework(), { target: { value } });
@@ -50,9 +49,7 @@ describe('changing the student loses nothing', () => {
   it('with the save still on its way', async () => {
     serveForm(apiFetch, apiSend, withSibling(formResponse()));
     let answer: (view: ReportView) => void = () => undefined;
-    apiSend.mockImplementation(
-      () => new Promise<ReportView>((resolve) => (answer = resolve)),
-    );
+    apiSend.mockImplementation(() => new Promise<ReportView>((resolve) => (answer = resolve)));
     await openPage();
     type('النبأ');
     await waitFor(() => expect(drafts()).toHaveLength(1), { timeout: 3000 });

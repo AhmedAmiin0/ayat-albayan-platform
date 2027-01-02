@@ -41,9 +41,7 @@ describe('sending the reports of a lesson with two students', () => {
     serveForm(apiFetch, apiSend, withSibling(formResponse()));
     await openPage();
     sendShown();
-    expect(
-      await screen.findByText('أُرسل تقرير سهيلة. لم يُرسل بعد تقرير: آية.'),
-    ).toBeTruthy();
+    expect(await screen.findByText('أُرسل تقرير سهيلة. لم يُرسل بعد تقرير: آية.')).toBeTruthy();
     expect(shown()).toBe(form('آية'));
     const heading = screen.getByRole('heading', { level: 2, name: form('آية') });
     expect(document.activeElement).toBe(heading);

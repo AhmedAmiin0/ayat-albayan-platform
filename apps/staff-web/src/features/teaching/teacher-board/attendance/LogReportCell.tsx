@@ -5,7 +5,10 @@ import { reportFormHref, ReportLink, RowWindow } from '@/features/reporting/repo
 import { t, useNow } from '@ab/web-kit';
 import { LessonDisclosure } from './LessonDisclosure';
 
-type Row = Pick<AttendanceTableRow, 'lesson_id' | 'status' | 'starts_at' | 'report' | 'report_id' | 'reports_left'>;
+type Row = Pick<
+  AttendanceTableRow,
+  'lesson_id' | 'status' | 'starts_at' | 'report' | 'report_id' | 'reports_left'
+>;
 type Cell = (row: Row, href: string) => ReactNode;
 
 /** After the edit window there is no link (docs/49): the report is read in the row. */

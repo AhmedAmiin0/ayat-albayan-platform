@@ -2,8 +2,7 @@ import { isClosedLesson } from '@ab/schedule';
 import type { AttendanceTableRow, StudentAttendanceTable } from '@ab/shared';
 import type { ReportLeftRow } from './student-attendance.rows';
 
-const isDue = (row: AttendanceTableRow): boolean =>
-  row.report_sent && !isClosedLesson(row.status);
+const isDue = (row: AttendanceTableRow): boolean => row.report_sent && !isClosedLesson(row.status);
 
 /** The lessons that look finished in this student's log: their own report is sent. */
 export const sentLessonIds = (table: StudentAttendanceTable): string[] =>

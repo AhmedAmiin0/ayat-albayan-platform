@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { FormTarget } from '@/core/lib/reports';
 import { Modal, View } from 'react-native';
 import { SheetLeave } from '@/classroom';
 import { t, Button, Screen, ScreenHeader, KeyboardScroll } from '@ab/mobile-kit';
@@ -24,7 +25,7 @@ interface LessonDetailsSheetProps<L extends DetailsLesson> {
   /** Opened from this student's own file: their name stays plain (no second copy of that screen). */
   hereStudentId?: string | undefined;
   /** The teacher's report button goes here, in the current tab (docs/48); else reportHref. */
-  onReport?: (lessonId: string) => void;
+  onReport?: (target: FormTarget) => void;
 }
 
 /** A page sheet so the list stays put; a tap that navigates closes the sheet first. */
@@ -49,7 +50,7 @@ export function LessonDetailsSheet<L extends DetailsLesson>(props: LessonDetails
           >
             {lesson ? (
               <>
-                <DetailsHead lesson={lesson} />
+                <DetailsHead lesson={lesson} role={role} />
                 {/* The row's actions right under the status: in view without scrolling a group lesson. */}
                 {/* Joining closes this sheet before the room opens (Android's Modal). */}
                 {actions ? (

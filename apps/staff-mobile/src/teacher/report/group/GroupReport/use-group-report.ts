@@ -1,8 +1,8 @@
 import { stepLines, useStudentSteps, type ReportStep } from '@ab/client-core';
 import { t, type FilterPill } from '@ab/mobile-kit';
 import type { GroupReportProps } from './GroupReport.types';
-import { useLaterAsk } from './use-later-ask';
-import { useOpenedForm } from './use-opened-form';
+import { useLaterAsk } from '@/teacher/report/group/use-later-ask';
+import { useOpenedForm } from '@/teacher/report/group/use-opened-form';
 
 /** A sign and a word, never the colour alone (docs/07). */
 const pill = (step: ReportStep): FilterPill<string> => {

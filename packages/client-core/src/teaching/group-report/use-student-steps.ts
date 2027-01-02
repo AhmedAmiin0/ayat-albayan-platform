@@ -18,8 +18,7 @@ export function useStudentSteps({ entries, asked }: StudentStepsInput): StudentS
     turn: 0,
     notice: null,
   }));
-  const pick = (studentId: string) =>
-    setOpen((o) => ({ ...o, current: studentId, notice: null }));
+  const pick = (studentId: string) => setOpen((o) => ({ ...o, current: studentId, notice: null }));
   const sent = (studentId: string) => {
     const step = missing.find((s) => s.id === studentId);
     if (!step) return;

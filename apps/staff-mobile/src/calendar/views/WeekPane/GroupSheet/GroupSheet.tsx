@@ -18,7 +18,13 @@ export function GroupSheet<L extends CompactLesson>(props: GroupSheetProps<L>) {
     >
       <View>
         {g.lessons.map((lesson) => (
-          <CompactLessonRow key={lesson.id} lesson={lesson} onOpen={props.onOpen} dated />
+          <CompactLessonRow
+            key={lesson.id}
+            lesson={lesson}
+            onOpen={props.onOpen}
+            word={props.word}
+            dated
+          />
         ))}
       </View>
     </Sheet>

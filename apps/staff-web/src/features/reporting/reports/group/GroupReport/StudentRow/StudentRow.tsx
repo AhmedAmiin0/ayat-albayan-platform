@@ -6,9 +6,7 @@ import { stepChip } from './student-row.helpers';
 export function StudentRow({ steps: { steps, current, pick }, count }: StudentRowProps) {
   return (
     <div role="group" aria-label={t.reports.group.label} className="grid gap-2">
-      <p className="text-sm font-semibold text-ink-2 tabular-nums">
-        {count}
-      </p>
+      <p className="text-sm font-semibold text-ink-2 tabular-nums">{count}</p>
       <div className="flex flex-wrap gap-2">
         {steps.map((step) => (
           <Button

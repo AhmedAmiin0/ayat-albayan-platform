@@ -56,7 +56,8 @@ describe('the form of a lesson with two students', () => {
   it('each student keeps an own attendance: one chosen is not chosen for the other', async () => {
     serveForm(apiFetch, apiSend, withSibling(formResponse()));
     await openPage();
-    const late = () => screen.getByRole<HTMLInputElement>('radio', { name: t.enums.attendance.late });
+    const late = () =>
+      screen.getByRole<HTMLInputElement>('radio', { name: t.enums.attendance.late });
     fireEvent.click(late());
     expect(late().checked).toBe(true);
     fireEvent.click(student('آية'));

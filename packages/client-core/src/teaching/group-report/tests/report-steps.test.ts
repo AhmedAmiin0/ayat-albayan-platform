@@ -6,7 +6,10 @@ const entry = (id: string, status: 'draft' | 'submitted') => ({
   report: { status },
 });
 const steps = (...of: ('draft' | 'submitted')[]) =>
-  reportSteps(of.map((status, i) => entry(`s-${i + 1}`, status)), new Set());
+  reportSteps(
+    of.map((status, i) => entry(`s-${i + 1}`, status)),
+    new Set(),
+  );
 
 describe('reportSteps: one step per student of the lesson', () => {
   it('names each student and says whether the report is sent', () => {

@@ -31,6 +31,26 @@ describe('ReportReaders — who reads a submitted report while signed in', () =>
     }
   });
 
+  it('two students of two families on one lesson: each family reads its own child only', async () => {
+    const { r } = readers();
+    const factsOf = (family: string) => {
+      const facts = pageFacts();
+      const student = { ...facts.student, profile_id: `child-${family}` };
+      const guardian = { id: family, phone_e164: '+966500000000', profile_id: `parent-${family}` };
+      return { ...facts, student: { ...student, guardian } };
+    };
+    const reads = (reader: string, family: string) =>
+      Promise.all(
+        (['guardian', 'student'] as const).map((role) => {
+          const own = user(role, `${role === 'guardian' ? 'parent' : 'child'}-${reader}`);
+          return r.canRead({ user: own, studentId: family, facts: factsOf(family), sent: true });
+        }),
+      );
+    expect(await reads('a', 'a')).toEqual([true, true]);
+    expect(await reads('a', 'b')).toEqual([false, false]);
+    expect(await reads('b', 'a')).toEqual([false, false]);
+  });
+
   it("the student's owning assistant (sales or classroom assistant) only", async () => {
     const { r, repo } = readers(['owner-1']);
     expect(await read(r, user('sales', 'owner-1'))).toBe(true);
