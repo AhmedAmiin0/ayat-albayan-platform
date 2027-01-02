@@ -1,6 +1,7 @@
 import { mockAnswers, pass, resetLinks, TOKEN } from './link-harness.fixture';
 import { t } from '@ab/mobile-kit';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { act, fireEvent, screen } from 'expo-router/testing-library';
+import { router as nav } from 'expo-router';
 import { openBrowserAsync } from 'expo-web-browser';
 import { linkOf, MEETING, noNetwork, notOpenYet, PERSONAL, refuse } from './meeting-link.fixture';
 import {
@@ -51,6 +52,20 @@ test('a room that starts beneath the link’s screen comes back in front of it',
   await pressLink(linkOf(MEETING));
   expect(await screen.findByRole('button', { name: t.mobile.retry })).toBeTruthy();
   await switchRoom();
+  await pass(1_000);
+  expect(router.pathname()).toBe(ROOM_PATH);
+});
+
+test('a room joined again beneath the link leaves the chat over both alone', async () => {
+  const router = await enterRoom('teacher', LANDING);
+  await switchRoom();
+  mockAnswers.roomJoin = notOpenYet;
+  await pressLink(linkOf(MEETING));
+  await act(async () => nav.push('/teacher/today/report/1'));
+  await switchRoom();
+  await pass(1_000);
+  expect(router.pathname()).toBe('/teacher/today/report/1');
+  await back();
   await pass(1_000);
   expect(router.pathname()).toBe(ROOM_PATH);
 });

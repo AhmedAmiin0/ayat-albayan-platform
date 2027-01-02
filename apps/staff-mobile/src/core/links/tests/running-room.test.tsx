@@ -3,6 +3,7 @@ import { ApiError, currentServerNow } from '@ab/client-core';
 import { t } from '@ab/mobile-kit';
 import { act, fireEvent, screen } from 'expo-router/testing-library';
 import { router as nav } from 'expo-router';
+import { AccessibilityInfo, Platform } from 'react-native';
 import { openBrowserAsync } from 'expo-web-browser';
 import {
   back,
@@ -51,6 +52,20 @@ test.each([
     expect(nav.canGoBack()).toBe(false);
   },
 );
+
+test('an old link on its way back to the room says nothing, on screen or aloud', async () => {
+  const system = jest.replaceProperty(Platform, 'OS', 'ios');
+  const say = jest.mocked(AccessibilityInfo.announceForAccessibility);
+  const router = await enterRoom('teacher', LANDING);
+  mockAnswers.join = () => Promise.reject(new ApiError(404));
+  await pressLink(SENT);
+  expect(router.pathname()).toBe(`/link/join/${TOKEN}`);
+  expect(screen.queryByText(t.appLinks.invalidBody)).toBeNull();
+  await pass(1_000);
+  expect(router.pathname()).toBe(ROOM_PATH);
+  expect(say).not.toHaveBeenCalled();
+  system.restore();
+});
 
 test('a link that is none: back in the running room', async () => {
   const router = await enterRoom('teacher', LANDING);
